@@ -13,12 +13,14 @@
   // ---------- Trilha sonora (Web Audio para fade suave, inclusive no iPhone) ----------
   var actx = null, gain = null;
   function initAudio() {
+    if (actx || location.protocol === "file:") return;
     try {
       var AC = window.AudioContext || window.webkitAudioContext;
       if (!AC) return;
       actx = new AC();
       gain = actx.createGain();
-      gain.gain.value = 0;
+      gain.gain.value = music.paused ? 0 : music.volume;
+      music.volume = 1;
       actx.createMediaElementSource(music).connect(gain);
       gain.connect(actx.destination);
     } catch (e) { actx = null; }
@@ -45,8 +47,31 @@
     setTimeout(function () { if (!menuShown || muted) music.pause(); }, (secs || 0.8) * 1000 + 50);
   }
   function setSoundIcon() {
-    btnSound.innerHTML = '<svg class="ic"><use href="#' + (muted ? "i-mute" : "i-sound") + '"/></svg>';
+    var off = muted || (!opened && music.paused);
+    btnSound.innerHTML = '<svg class="ic"><use href="#' + (off ? "i-mute" : "i-sound") + '"/></svg>';
+    btnSound.classList.toggle("chama", !opened && !muted && music.paused);
   }
+
+  // ---------- Música já na tela inicial ----------
+  // Tenta tocar sozinha; se o navegador bloquear, começa no primeiro toque na tela.
+  function introMusic() {
+    if (opened || muted) return;
+    initAudio();
+    startMusic();
+  }
+  function onFirstTouch(e) {
+    if (btnSound.contains(e.target)) return;
+    ["pointerdown", "touchstart", "keydown"].forEach(function (t) { document.removeEventListener(t, onFirstTouch, true); });
+    if (music.paused) introMusic();
+  }
+  ["pointerdown", "touchstart", "keydown"].forEach(function (t) { document.addEventListener(t, onFirstTouch, true); });
+  music.addEventListener("play", setSoundIcon);
+  music.addEventListener("pause", setSoundIcon);
+  music.volume = MUSIC_VOL;
+  var auto = music.play();
+  if (auto && auto.catch) auto.catch(function () {});
+  btnSound.hidden = false;
+  setSoundIcon();
 
   // ---------- Links do menu ----------
   $("btnMaps").href = "https://www.google.com/maps/search/?api=1&query=" + encodeURIComponent(C.endereco || "");
@@ -148,9 +173,12 @@
     if (opened) return;
     opened = true;
     initAudio();
+    if (actx && actx.state === "suspended") actx.resume();
     // "Desbloqueia" o áudio da trilha dentro do toque (exigência do iPhone)
-    var mp = music.play();
-    if (mp && mp.then) mp.then(function () { if (!menuShown) music.pause(); }).catch(function () {});
+    if (music.paused) {
+      var mp = music.play();
+      if (mp && mp.then) mp.then(function () { if (!menuShown) music.pause(); }).catch(function () {});
+    }
     intro.classList.add("out");
     setTimeout(function () { intro.hidden = true; }, 1300);
     setSoundIcon();
@@ -164,10 +192,14 @@
     finishVideo();
   });
   btnSound.addEventListener("click", function () {
+    // Na tela inicial, se a música ainda não começou, o primeiro toque liga o som
+    if (!opened && music.paused && !muted) { introMusic(); return; }
     muted = !muted;
     video.muted = muted;
     setSoundIcon();
-    if (menuShown) { if (muted) stopMusic(0.4); else startMusic(); }
+    if (!opened) {
+      if (muted) stopMusic(0.4); else introMusic();
+    } else if (menuShown) { if (muted) stopMusic(0.4); else startMusic(); }
   });
   $("btnReplay").addEventListener("click", function () { play(true); });
 
@@ -401,4 +433,11 @@
     }
     setTimeout(function () { box.innerHTML = ""; }, 4500);
   }
+
+  // ---------- Extras (tela inicial) ----------
+  var extras = $("extras");
+  $("btnExtras").addEventListener("click", function () { extras.hidden = false; });
+  $("btnExtrasClose").addEventListener("click", function () { extras.hidden = true; });
+  extras.addEventListener("click", function (e) { if (e.target === extras) extras.hidden = true; });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") extras.hidden = true; });
 })();
