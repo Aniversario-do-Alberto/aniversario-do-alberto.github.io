@@ -149,7 +149,7 @@ body{
 .tile-ic .ic{width:22px;height:22px}
 .specials{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .adv-guia{background:linear-gradient(135deg,#b8560a,var(--orange) 55%,#ffb347)!important;box-shadow:0 4px 0 #8a3f05,0 8px 18px rgba(194,94,5,.3)!important}
-.intro-links{display:flex;gap:8px;justify-content:center;flex-wrap:wrap}
+.intro-specials{margin-top:12px;text-align:left;animation:rise .8s ease .7s both}
 .intro-guia{background:rgba(255,138,31,.6)!important}
 .adv{
   display:flex;align-items:center;gap:8px;padding:8px 10px 8px 8px;text-decoration:none;color:#fff;
