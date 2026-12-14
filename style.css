@@ -278,7 +278,14 @@ input[readonly]{background:#f3ecdc;color:var(--muted)}
 }
 .btn-extras:active{transform:translateY(3px)}
 .btn-extras .adv-txt b{font-size:17px}
-.paw{flex:none;width:20px;height:20px;color:#fff;opacity:.45;transform:rotate(-15deg)}
+.fossil{flex:none;width:30px;height:30px;color:#f3e3c3;opacity:.75;transform:rotate(-12deg);filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
+.btn-extras{justify-content:center}
+.btn-extras .adv-txt{flex:none}
+#extras{place-items:center;padding:16px}
+#extras .modal-box{border-radius:28px;width:min(400px, calc(100vw - 28px), calc(100dvh * 9 / 16 - 28px));max-height:calc(100dvh - 32px);padding:0 14px 16px}
+#extras .modal-head{margin:0 -14px 14px;padding:18px 56px 14px 16px}
+#extras .modal-head h2{font-size:22px}
+@media (max-width:340px){ #extras .extras-list{grid-template-columns:1fr} }
 .btn-sound.chama{animation:pulse 1.4s ease-in-out infinite}
 @keyframes pulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,255,255,.5)}50%{transform:scale(1.12);box-shadow:0 0 0 8px rgba(255,255,255,0)}}
 .extras-list{padding-bottom:4px}
