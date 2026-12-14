@@ -1,0 +1,302 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Quebra-cabeça do Alberto 🧩</title>
+<meta name="theme-color" content="#173f1d">
+<meta property="og:title" content="Quebra-cabeça do Alberto">
+<meta property="og:description" content="Monte as cenas das aventuras do Alberto!">
+<meta property="og:image" content="https://aniversario-do-alberto.github.io/assets/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--green:#2f8a3a;--green-d:#1e5e27;--orange:#ff8a1f;--orange-d:#c25e05;--cream:#fff8ec;--ink:#3b2412}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{font-family:Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;
+    background:radial-gradient(circle at 50% -10%,#3f8a35,#173f1d 70%) fixed;
+    padding:calc(10px + env(safe-area-inset-top,0px)) 14px calc(18px + env(safe-area-inset-bottom,0px))}
+  .wrap{max-width:480px;margin:0 auto}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .pill{display:inline-flex;align-items:center;gap:5px;background:rgba(255,248,236,.94);border-radius:999px;padding:7px 12px;font-weight:700;font-size:15px;color:var(--green-d);text-decoration:none;border:0;font-family:inherit;box-shadow:0 3px 0 rgba(0,0,0,.18);cursor:pointer;white-space:nowrap}
+  h1{color:#fff;text-align:center;margin:8px 0 2px;font-size:26px;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+  .sub{color:#d7efc4;text-align:center;margin:0 0 10px;font-size:14.5px}
+  .levels{display:flex;justify-content:center;gap:6px;margin:0 0 10px}
+  .levels button{border:0;font:inherit;font-weight:600;font-size:15px;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;cursor:pointer}
+  .levels button.on{background:var(--orange);box-shadow:0 3px 0 var(--orange-d)}
+  .scenes{display:flex;gap:8px;overflow-x:auto;padding:4px 2px 10px;scrollbar-width:none}
+  .scenes::-webkit-scrollbar{display:none}
+  .scenes button{flex:none;width:56px;height:74px;border-radius:12px;border:3px solid transparent;padding:0;background:#000 center/cover;cursor:pointer;position:relative;opacity:.75}
+  .scenes button.on{border-color:#ffc52e;opacity:1;transform:translateY(-2px)}
+  .scenes button.done::after{content:"✓";position:absolute;right:-6px;top:-6px;width:20px;height:20px;border-radius:50%;background:#ffc52e;color:#5a3a00;font-size:12px;font-weight:700;display:grid;place-items:center}
+  .stats{display:flex;justify-content:center;gap:8px;margin:0 0 10px;flex-wrap:wrap}
+  .stats .pill{font-size:14px}
+  .boardwrap{position:relative;margin:0 auto}
+  .board{position:relative;width:100%;aspect-ratio:3/4;border-radius:16px;overflow:hidden;background:#173f1d;box-shadow:0 10px 30px rgba(0,0,0,.4),0 0 0 4px #fff8ec;touch-action:none}
+  .tile{position:absolute;background-repeat:no-repeat;cursor:grab;transition:left .22s ease,top .22s ease,box-shadow .2s, transform .15s;
+    box-shadow:inset 0 0 0 1px rgba(255,255,255,.55);border-radius:4px;touch-action:none}
+  .tile.sel{box-shadow:inset 0 0 0 4px #ffc52e;z-index:3;transform:scale(.94)}
+  .tile.ok{box-shadow:inset 0 0 0 1px rgba(255,255,255,.15)}
+  .tile.drag{transition:none;z-index:5;box-shadow:0 10px 24px rgba(0,0,0,.45),inset 0 0 0 3px #ffc52e;transform:scale(1.06);cursor:grabbing}
+  .tile.pop{animation:ok .35s}
+  .board.solved .tile{box-shadow:none;border-radius:0;transition:box-shadow .4s}
+  .peek{position:absolute;inset:0;background:center/cover;opacity:0;transition:opacity .25s;pointer-events:none;z-index:6;border-radius:16px}
+  .peek.on{opacity:1}
+  .row{display:flex;gap:8px;margin-top:12px}
+  .row button{flex:1;border:0;border-radius:16px;padding:12px;font:inherit;font-weight:700;font-size:16px;cursor:pointer;background:rgba(255,248,236,.94);color:var(--green-d);box-shadow:0 4px 0 rgba(0,0,0,.25)}
+  .screen{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:rgba(10,30,14,.5);z-index:10}
+  .box{width:min(340px,100%);background:var(--cream);border-radius:28px;padding:20px 18px 16px;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.35);animation:pop .45s cubic-bezier(.2,1.5,.4,1) both}
+  .box h2{margin:0;color:var(--green-d);font-size:28px}
+  .box img{width:110px;border-radius:14px;margin:8px auto 2px;display:block;box-shadow:0 4px 12px rgba(0,0,0,.25)}
+  .box p{margin:6px 0;font-size:16px}
+  .btn{display:block;width:100%;border:0;border-radius:18px;padding:13px;font:inherit;font-weight:700;font-size:18px;color:#fff;cursor:pointer;background:linear-gradient(180deg,#5fbf4a,var(--green));box-shadow:0 5px 0 var(--green-d);margin-top:10px;text-decoration:none}
+  .btn.alt{background:#fff;color:var(--green-d);border:2px solid var(--green);box-shadow:none;font-size:16px;padding:10px}
+  .new{display:inline-block;background:var(--orange);color:#fff;border-radius:999px;padding:3px 12px;font-weight:700}
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
+  .confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall linear forwards}
+  [hidden]{display:none!important}
+  @keyframes pop{from{opacity:0;transform:scale(.8)}}
+  @keyframes ok{50%{transform:scale(1.08)}}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="pill" href="jogos.html">← Jogos</a>
+    <button class="pill" id="btnMute" aria-label="Som">🔊</button>
+  </div>
+  <h1>Quebra-cabeça do Alberto</h1>
+  <p class="sub">Arraste uma peça até outra para trocar de lugar 🧩</p>
+  <div class="levels" id="levels">
+    <button data-c="3" data-r="4" class="on">Fácil</button>
+    <button data-c="4" data-r="5">Médio</button>
+    <button data-c="5" data-r="6">Difícil</button>
+  </div>
+  <div class="scenes" id="scenes"></div>
+  <div class="stats">
+    <span class="pill">🔄 <span id="moves">0</span> trocas</span>
+    <span class="pill">⏱️ <span id="time">0:00</span></span>
+    <span class="pill">🧩 <span id="ok">0</span>/<span id="tot">12</span></span>
+  </div>
+  <div class="boardwrap" id="bw">
+    <div class="board" id="board"></div>
+    <div class="peek" id="peek"></div>
+  </div>
+  <div class="row">
+    <button id="btnPeek">👀 Segure para espiar</button>
+    <button id="btnShuffle">🔀 Embaralhar</button>
+  </div>
+</div>
+<div class="confetti" id="confetti"></div>
+
+<div class="screen" id="win" hidden>
+  <div class="box">
+    <h2>Montou! 🎉</h2>
+    <img id="winImg" alt="">
+    <p><b id="winName"></b></p>
+    <p>Em <b id="winMoves">0</b> trocas e <b id="winTime">0:00</b></p>
+    <p id="winBest"></p>
+    <button class="btn" id="btnNext">Próxima cena ➜</button>
+    <button class="btn alt" id="btnStay">Ver a cena montada</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var CENAS = [
+    { id: "o-bolo", nome: "O bolo 🎂" },
+    { id: "meu-amigo-t-rex-e-o-balaao-magico", nome: "O balão mágico ✨" },
+    { id: "cauboi", nome: "Caubói 🤠" },
+    { id: "meu-amigo-bratossauro", nome: "Meu amigo braquiossauro" },
+    { id: "a-pinhata", nome: "A pinhata 🎉" },
+    { id: "o-espirro", nome: "O espirro 🌼" },
+    { id: "pegue-o-bolo", nome: "Pegue o bolo" },
+    { id: "piquenique", nome: "Piquenique 🍌" },
+    { id: "ssdasdad-1", nome: "O portal" },
+    { id: "o-convite", nome: "O convite" }
+  ];
+  var cols = 3, rows = 4, cena = 0, pos = [], tiles = [], sel = null, moves = 0, t0 = 0, timer = null, solved = false;
+  var feitas = {};
+  try { feitas = JSON.parse(localStorage.getItem("quebra-alberto-feitas") || "{}"); } catch (e) {}
+
+  // ---------- som ----------
+  var actx = null, muted = false;
+  try { muted = localStorage.getItem("jogo-alberto-mudo") === "1"; } catch (e) {}
+  $("btnMute").textContent = muted ? "🔇" : "🔊";
+  $("btnMute").onclick = function () { muted = !muted; this.textContent = muted ? "🔇" : "🔊"; try { localStorage.setItem("jogo-alberto-mudo", muted ? "1" : "0"); } catch (e) {} };
+  function beep(f, d, type, v) {
+    if (muted) return;
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === "suspended") actx.resume();
+      var t = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || "triangle"; o.frequency.value = f;
+      g.gain.setValueAtTime(v || 0.1, t); g.gain.exponentialRampToValueAtTime(0.001, t + d);
+      o.connect(g); g.connect(actx.destination); o.start(t); o.stop(t + d + 0.02);
+    } catch (e) {}
+  }
+
+  // ---------- cenas ----------
+  function renderCenas() {
+    $("scenes").innerHTML = "";
+    CENAS.forEach(function (c, i) {
+      var b = document.createElement("button");
+      b.style.backgroundImage = "url(assets/quebra/" + c.id + ".jpg)";
+      b.className = (i === cena ? "on " : "") + (feitas[c.id] ? "done" : "");
+      b.setAttribute("aria-label", c.nome);
+      b.onclick = function () { cena = i; renderCenas(); novo(); };
+      $("scenes").appendChild(b);
+    });
+    var on = $("scenes").children[cena]; if (on && on.scrollIntoView) on.scrollIntoView({ inline: "center", block: "nearest", behavior: "smooth" });
+  }
+
+  function fmt(s) { return Math.floor(s / 60) + ":" + ("0" + (s % 60)).slice(-2); }
+  function secs() { return t0 ? Math.floor((Date.now() - t0) / 1000) : 0; }
+
+  function tamanho() {
+    var maxW = Math.min($("bw").parentNode.clientWidth, 480);
+    var maxH = window.innerHeight - $("bw").getBoundingClientRect().top - 80;
+    var w = Math.max(220, Math.min(maxW, maxH * 0.75));
+    $("bw").style.width = w + "px";
+    return w;
+  }
+
+  function novo() {
+    clearInterval(timer); timer = null; t0 = 0; moves = 0; sel = null; solved = false;
+    $("moves").textContent = 0; $("time").textContent = "0:00";
+    var n = cols * rows; $("tot").textContent = n;
+    var img = "assets/quebra/" + CENAS[cena].id + ".jpg";
+    $("peek").style.backgroundImage = "url(" + img + ")";
+    var b = $("board"); b.classList.remove("solved"); b.innerHTML = "";
+    tiles = [];
+    for (var i = 0; i < n; i++) {
+      var el = document.createElement("div");
+      el.className = "tile"; el.dataset.i = i;
+      el.style.backgroundImage = "url(" + img + ")";
+      el.style.backgroundSize = (cols * 100) + "% " + (rows * 100) + "%";
+      el.style.backgroundPosition = (cols > 1 ? (i % cols) / (cols - 1) * 100 : 0) + "% " + (rows > 1 ? Math.floor(i / cols) / (rows - 1) * 100 : 0) + "%";
+      el.style.width = (100 / cols) + "%"; el.style.height = (100 / rows) + "%";
+      b.appendChild(el); tiles.push(el);
+      ligar(el);
+    }
+    // embaralha (garante que poucas peças comecem no lugar certo)
+    do {
+      pos = tiles.map(function (_, i) { return i; });
+      for (var k = n - 1; k > 0; k--) { var j = Math.floor(Math.random() * (k + 1)), x = pos[k]; pos[k] = pos[j]; pos[j] = x; }
+    } while (pos.filter(function (p, i) { return p === i; }).length > Math.max(1, Math.floor(n / 8)));
+    tiles.forEach(function (el) { el.style.transition = "none"; });
+    layout();
+    requestAnimationFrame(function () { tiles.forEach(function (el) { el.style.transition = ""; }); });
+    tamanho();
+  }
+  // pos[slot] = índice da peça que está nesse lugar
+  function layout() {
+    var certo = 0;
+    pos.forEach(function (ti, slot) {
+      var el = tiles[ti];
+      el.style.left = (slot % cols) * (100 / cols) + "%";
+      el.style.top = Math.floor(slot / cols) * (100 / rows) + "%";
+      var ok = ti === slot; el.classList.toggle("ok", ok); if (ok) certo++;
+    });
+    $("ok").textContent = certo;
+    return certo;
+  }
+  function slotDe(ti) { return pos.indexOf(ti); }
+
+  function trocar(a, b) {   // a,b = slots
+    if (a === b || solved) return;
+    if (!timer) { t0 = Date.now(); timer = setInterval(function () { $("time").textContent = fmt(secs()); }, 500); }
+    var antes = [pos[a] === a, pos[b] === b];
+    var x = pos[a]; pos[a] = pos[b]; pos[b] = x;
+    moves++; $("moves").textContent = moves;
+    var certo = layout();
+    var acertou = (pos[a] === a && !antes[0]) || (pos[b] === b && !antes[1]);
+    if (acertou) { beep(880, 0.1); setTimeout(function () { beep(1175, 0.12); }, 70); [a, b].forEach(function (s) { if (pos[s] === s) { var el = tiles[pos[s]]; el.classList.remove("pop"); void el.offsetWidth; el.classList.add("pop"); } }); }
+    else beep(420, 0.06, "sine", 0.06);
+    if (certo === pos.length) setTimeout(fim, 300);
+  }
+
+  // ---------- arrastar / tocar ----------
+  function ligar(el) {
+    el.addEventListener("pointerdown", function (e) {
+      if (solved) return;
+      e.preventDefault();
+      var ti = +el.dataset.i, start = slotDe(ti), rect = $("board").getBoundingClientRect();
+      var sx = e.clientX, sy = e.clientY, moved = false;
+      var baseL = el.offsetLeft, baseT = el.offsetTop;
+      el.setPointerCapture(e.pointerId);
+      function move(ev) {
+        var dx = ev.clientX - sx, dy = ev.clientY - sy;
+        if (!moved && Math.hypot(dx, dy) < 8) return;
+        if (!moved) { moved = true; el.classList.add("drag"); if (sel !== null) { tiles[pos[sel]].classList.remove("sel"); sel = null; } }
+        el.style.left = (baseL + dx) + "px"; el.style.top = (baseT + dy) + "px";
+      }
+      function up(ev) {
+        el.removeEventListener("pointermove", move); el.removeEventListener("pointerup", up); el.removeEventListener("pointercancel", up);
+        if (moved) {
+          el.classList.remove("drag");
+          var cx = ev.clientX - rect.left, cy = ev.clientY - rect.top;
+          var c = Math.floor(cx / (rect.width / cols)), r = Math.floor(cy / (rect.height / rows));
+          if (c >= 0 && c < cols && r >= 0 && r < rows) trocar(start, r * cols + c); else layout();
+          return;
+        }
+        // toque: seleciona e depois troca com a próxima peça tocada
+        if (sel === null) { sel = start; el.classList.add("sel"); beep(600, 0.05, "sine", 0.05); }
+        else { var s0 = sel; tiles[pos[s0]].classList.remove("sel"); sel = null; if (s0 !== start) trocar(s0, start); }
+      }
+      el.addEventListener("pointermove", move); el.addEventListener("pointerup", up); el.addEventListener("pointercancel", up);
+    });
+  }
+
+  function fim() {
+    solved = true; clearInterval(timer);
+    $("board").classList.add("solved");
+    [523, 659, 784, 1047, 784, 1047].forEach(function (f, i) { setTimeout(function () { beep(f, 0.2); }, i * 120); });
+    confetti();
+    var c = CENAS[cena], s = secs(), key = "quebra-alberto-" + cols + "x" + rows, best = 0;
+    feitas[c.id] = 1; try { localStorage.setItem("quebra-alberto-feitas", JSON.stringify(feitas)); } catch (e) {}
+    try { best = Number(localStorage.getItem(key)) || 0; } catch (e) {}
+    if (!best || s < best) { try { localStorage.setItem(key, s); } catch (e) {} $("winBest").innerHTML = '<span class="new">Seu melhor tempo! 🏆</span>'; }
+    else $("winBest").textContent = "Seu recorde neste nível: " + fmt(best);
+    $("winImg").src = "assets/quebra/" + c.id + ".jpg"; $("winName").textContent = c.nome;
+    $("winMoves").textContent = moves; $("winTime").textContent = fmt(s);
+    renderCenas();
+    setTimeout(function () { $("win").hidden = false; }, 1100);
+  }
+  function confetti() {
+    var box = $("confetti"), colors = ["#ff8a1f", "#7cc142", "#e5484d", "#3fa7ff", "#ffd23f", "#c86bff"];
+    for (var i = 0; i < 80; i++) {
+      var c = document.createElement("i");
+      c.style.left = Math.random() * 100 + "vw"; c.style.background = colors[i % 6];
+      c.style.animationDuration = 1.8 + Math.random() * 1.8 + "s"; c.style.animationDelay = Math.random() * 0.5 + "s";
+      box.appendChild(c);
+    }
+    setTimeout(function () { box.innerHTML = ""; }, 4500);
+  }
+
+  // ---------- botões ----------
+  $("btnNext").onclick = function () { $("win").hidden = true; cena = (cena + 1) % CENAS.length; renderCenas(); novo(); };
+  $("btnStay").onclick = function () { $("win").hidden = true; };
+  $("btnShuffle").onclick = function () { novo(); };
+  var peek = $("peek");
+  ["pointerdown"].forEach(function (ev) { $("btnPeek").addEventListener(ev, function (e) { e.preventDefault(); peek.classList.add("on"); }); });
+  ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) { $("btnPeek").addEventListener(ev, function () { peek.classList.remove("on"); }); });
+  [].forEach.call(document.querySelectorAll("#levels button"), function (b) {
+    b.onclick = function () {
+      cols = +b.dataset.c; rows = +b.dataset.r;
+      [].forEach.call(document.querySelectorAll("#levels button"), function (x) { x.classList.toggle("on", x === b); });
+      novo();
+    };
+  });
+  window.addEventListener("resize", tamanho);
+
+  renderCenas();
+  novo();
+})();
+</script>
+</body>
+</html>
