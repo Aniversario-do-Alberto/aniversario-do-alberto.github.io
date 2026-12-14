@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">
+  <defs>
+    <linearGradient id="m" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#eef3f7"/><stop offset=".55" stop-color="#b9c6d2"/><stop offset="1" stop-color="#8797a8"/>
+    </linearGradient>
+    <linearGradient id="n" x1="0" y1="0" x2="1" y2="0">
+      <stop offset="0" stop-color="#c9d4de"/><stop offset="1" stop-color="#7d8ea0"/>
+    </linearGradient>
+    <radialGradient id="g" cx=".5" cy=".5" r=".5">
+      <stop offset="0" stop-color="#fff"/><stop offset=".35" stop-color="#5ff4ff"/><stop offset="1" stop-color="#0aa5d6"/>
+    </radialGradient>
+    <radialGradient id="bg" cx=".5" cy=".35" r=".7">
+      <stop offset="0" stop-color="#e8f7ff"/><stop offset="1" stop-color="#9fd4f2"/>
+    </radialGradient>
+    <clipPath id="c"><circle cx="50" cy="50" r="50"/></clipPath>
+  </defs>
+  <circle cx="50" cy="50" r="50" fill="url(#bg)"/>
+  <g clip-path="url(#c)">
+    <!-- pescoço comprido -->
+    <path d="M48 44 C56 60 58 80 54 104 L80 104 C82 78 76 56 66 40 Z" fill="url(#n)" stroke="#4e5d6e" stroke-width="2.2" stroke-linejoin="round"/>
+    <path d="M53 56 L71 52 M56 68 L76 65 M57 80 L79 78 M57 92 L80 91" stroke="#4e5d6e" stroke-width="1.8" stroke-linecap="round"/>
+    <circle cx="74" cy="58" r="1.8" fill="#4e5d6e"/><circle cx="77" cy="71" r="1.8" fill="#4e5d6e"/><circle cx="79" cy="85" r="1.8" fill="#4e5d6e"/>
+  </g>
+  <!-- antena na crista -->
+  <line x1="58" y1="17" x2="62" y2="6" stroke="#6d7d8f" stroke-width="3" stroke-linecap="round"/>
+  <circle cx="62.5" cy="5.5" r="4.2" fill="#ff4d5e" stroke="#b8243a" stroke-width="1.5"/>
+  <!-- cabeça: focinho para a esquerda e crista em cima -->
+  <path d="M14 38 Q12 28 24 27 L40 26 Q44 15 56 15 Q70 15 72 30 Q76 36 72 44 Q68 50 58 50 L24 50 Q14 50 14 38 Z" fill="url(#m)" stroke="#4e5d6e" stroke-width="2.2" stroke-linejoin="round"/>
+  <!-- placa azul na crista (cor do Braquiossauro) -->
+  <path d="M45 24 Q49 18 56 18 Q64 18 66 25 Z" fill="#3fa7ff" stroke="#1d6fb8" stroke-width="1.4" stroke-linejoin="round"/>
+  <!-- boca sorrindo -->
+  <path d="M17 42 Q30 47 44 43" fill="none" stroke="#4e5d6e" stroke-width="2" stroke-linecap="round"/>
+  <path d="M22 43.6 l1.6 3 l1.6 -3 M29 44.8 l1.6 3 l1.6 -3" fill="#fff" stroke="#4e5d6e" stroke-width="1" stroke-linejoin="round"/>
+  <!-- narina -->
+  <rect x="18" y="31" width="5" height="3" rx="1.5" fill="#4e5d6e"/>
+  <!-- parafusos -->
+  <circle cx="36" cy="32" r="1.8" fill="#6d7d8f"/><circle cx="66" cy="42" r="1.8" fill="#6d7d8f"/>
+  <!-- olho -->
+  <circle cx="54" cy="32" r="9" fill="#2b3644"/>
+  <circle cx="54" cy="32" r="6" fill="url(#g)"/>
+  <circle cx="52" cy="30" r="1.9" fill="#fff"/>
+  <!-- bochecha -->
+  <circle cx="42" cy="40" r="3" fill="#ff9db0" opacity=".7"/>
+</svg>
