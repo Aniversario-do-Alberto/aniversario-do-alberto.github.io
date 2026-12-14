@@ -8,6 +8,9 @@
   var ROTULOS = {
     "corrida": { titulo: "Corrida do Alberto", un: function (x) { return x.pontos + " 🎈"; } },
     "comilanca": { titulo: "Comilança do T-Rex", un: function (x) { return x.pontos + " pts"; } },
+    "quebra-12": { titulo: "Quebra-cabeça · Fácil", un: function (x) { return "⏱️ " + fmt(x.pontos) + " · " + x.tempo + " trocas"; } },
+    "quebra-20": { titulo: "Quebra-cabeça · Médio", un: function (x) { return "⏱️ " + fmt(x.pontos) + " · " + x.tempo + " trocas"; } },
+    "quebra-30": { titulo: "Quebra-cabeça · Difícil", un: function (x) { return "⏱️ " + fmt(x.pontos) + " · " + x.tempo + " trocas"; } },
     "memoria-6": { titulo: "Memória · Fácil", un: function (x) { return x.pontos + " jogadas · " + fmt(x.tempo); } },
     "memoria-8": { titulo: "Memória · Médio", un: function (x) { return x.pontos + " jogadas · " + fmt(x.tempo); } },
     "memoria-12": { titulo: "Memória · Desafio", un: function (x) { return x.pontos + " jogadas · " + fmt(x.tempo); } }
@@ -90,7 +93,7 @@
   function mostrar(jogos, onClose) {
     if (typeof jogos === "string") jogos = [jogos];
     var bg = modal('<div class="trof">🏆</div><h3>Ranking</h3>' +
-      (jogos.length > 1 ? '<div class="tabs">' + jogos.map(function (j, i) { return '<button data-j="' + j + '" class="' + (i ? "" : "on") + '">' + ROTULOS[j].titulo.replace("Memória · ", "Memória ") + "</button>"; }).join("") + "</div>" : "<p><b>" + ROTULOS[jogos[0]].titulo + "</b></p>") +
+      (jogos.length > 1 ? '<div class="tabs">' + jogos.map(function (j, i) { return '<button data-j="' + j + '" class="' + (i ? "" : "on") + '">' + ROTULOS[j].titulo.replace("Memória · ", "Memória ").replace("Quebra-cabeça · ", "Quebra ") + "</button>"; }).join("") + "</div>" : "<p><b>" + ROTULOS[jogos[0]].titulo + "</b></p>") +
       '<div id="rkLista" class="vazio">Carregando…</div><button class="ok" id="rkOk">Fechar</button>');
     function carregar(j) {
       var box = bg.querySelector("#rkLista"); box.className = "vazio"; box.textContent = "Carregando…";
