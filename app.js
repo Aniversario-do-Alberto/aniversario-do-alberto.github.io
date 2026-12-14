@@ -223,17 +223,107 @@
   form.addEventListener("change", function (e) { if (e.target.name === "presenca") syncPresenca(); });
 
   // Máscara de telefone
-  $("fFone").addEventListener("input", function (e) {
-    var d = e.target.value.replace(/\D/g, "").slice(0, 11), out = d;
+  function maskFone(v) {
+    var d = String(v).replace(/\D/g, "");
+    if (d.length === 13 && d.indexOf("55") === 0) d = d.slice(2);
+    d = d.slice(0, 11);
+    var out = d;
     if (d.length > 2) out = "(" + d.slice(0, 2) + ") " + d.slice(2);
     if (d.length > 7) out = "(" + d.slice(0, 2) + ") " + d.slice(2, d.length - 4) + "-" + d.slice(-4);
-    e.target.value = out;
+    return out;
+  }
+  ["fFone", "vFone"].forEach(function (id) {
+    $(id).addEventListener("input", function (e) { e.target.value = maskFone(e.target.value); });
+  });
+  $("vCod").addEventListener("input", function (e) {
+    var c = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    if (c.indexOf("ALB") === 0) c = c.slice(3);
+    e.target.value = c ? "ALB-" + c.slice(0, 5) : "";
+  });
+
+  // ---------- Modos do formulário: nova confirmação x alteração ----------
+  var verify = $("verify");
+  var editing = null; // { whatsapp, codigo } depois da dupla verificação
+
+  function showView(v) {
+    form.hidden = v !== "form"; verify.hidden = v !== "verify"; done.hidden = v !== "done";
+    $("modal").querySelector(".modal-box").scrollTop = 0;
+  }
+  function setMode(edit) {
+    editing = edit;
+    $("modalTitle").textContent = edit ? "Alterar confirmação" : "Confirmar presença";
+    $("fFone").readOnly = !!edit;
+    $("btnSend").textContent = edit ? "Salvar alteração" : "Enviar confirmação";
+    $("btnGoEdit").hidden = !!edit;
+    $("btnDupEdit").hidden = true;
+    $("formErr").textContent = "";
+  }
+  function openNewForm() {
+    setMode(null);
+    showView("form"); renderCounts(); syncPresenca();
+  }
+  function openVerify(fone, codigo) {
+    $("vFone").value = fone ? maskFone(fone) : "";
+    $("vCod").value = codigo || "";
+    $("vErr").textContent = "";
+    showView("verify");
+    setTimeout(function () { (fone ? $("vCod") : $("vFone")).focus(); }, 50);
+  }
+  function fillForm(d) {
+    $("fNome").value = d.nome || "";
+    $("fFone").value = maskFone(d.whatsapp || "");
+    (d.presenca === "Não" ? $("pNao") : $("pSim")).checked = true;
+    counts.adultos = Math.max(1, Number(d.adultos) || 1);
+    counts.criancas = Number(d.criancas) || 0;
+    $("fMsg").value = d.mensagem || "";
+    renderCounts(); syncPresenca();
+  }
+
+  $("btnGoEdit").addEventListener("click", function () {
+    openVerify($("fFone").value.replace(/\D/g, ""), "");
+  });
+  $("btnDupEdit").addEventListener("click", function () {
+    openVerify($("fFone").value.replace(/\D/g, ""), "");
+  });
+  $("btnBackForm").addEventListener("click", function () {
+    var s = loadSaved();
+    if (s) showDone(s, false); else openNewForm();
+  });
+  $("btnEdit").addEventListener("click", function () {
+    var s = loadSaved() || {};
+    openVerify(s.whatsapp || "", s.codigo || "");
+  });
+
+  verify.addEventListener("submit", function (e) {
+    e.preventDefault();
+    var err = $("vErr"); err.textContent = "";
+    var fone = $("vFone").value.replace(/\D/g, "");
+    var cod = $("vCod").value.trim();
+    if (fone.length < 10) { err.textContent = "Digite o WhatsApp com DDD."; $("vFone").focus(); return; }
+    if (cod.replace(/[^A-Z0-9]/gi, "").length < 8) { err.textContent = "Digite o código completo (ALB-XXXXX)."; $("vCod").focus(); return; }
+    var btn = $("btnVerify");
+    btn.disabled = true; btn.textContent = "Verificando…";
+    var reset = function () { btn.disabled = false; btn.textContent = "Verificar"; };
+    fetch(C.SCRIPT_URL, { method: "POST", body: JSON.stringify({ acao: "buscar", whatsapp: fone, codigo: cod }) })
+      .then(function (r) { return r.json(); })
+      .then(function (res) {
+        reset();
+        if (!res.ok) {
+          err.textContent = (res.error || "Não foi possível verificar.") +
+            (res.restantes >= 0 && res.restantes < 3 ? " Restam " + res.restantes + " tentativa(s)." : "");
+          return;
+        }
+        setMode({ whatsapp: res.dados.whatsapp, codigo: res.dados.codigo });
+        fillForm(res.dados);
+        showView("form");
+      })
+      .catch(function () { reset(); err.textContent = "Sem conexão. Verifique a internet e tente de novo."; });
   });
 
   function openModal() {
     var s = loadSaved();
     modal.hidden = false;
-    if (s) showDone(s, false); else { form.hidden = false; done.hidden = true; renderCounts(); syncPresenca(); }
+    if (s) showDone(s, false); else openNewForm();
   }
   function closeModal() { modal.hidden = true; refreshRsvpButton(); }
   $("btnRsvp").addEventListener("click", openModal);
@@ -244,15 +334,33 @@
   document.addEventListener("keydown", function (e) { if (e.key === "Escape" && !modal.hidden) closeModal(); });
 
   function showDone(d, fresh, note) {
-    form.hidden = true; done.hidden = false;
+    showView("done");
     var vai = d.presenca === "Sim";
     $("doneTitle").textContent = vai ? "Presença confirmada!" : "Resposta registrada";
     $("doneText").textContent = vai
       ? d.nome + ", esperamos " + (d.total === 1 ? "você" : "vocês (" + d.total + " pessoas)") + " no dia 19! 🎈"
       : "Obrigado por avisar, " + d.nome + ". Vamos sentir sua falta! 💚";
     $("doneNote").textContent = note || (fresh ? "" : "Este aparelho já enviou uma confirmação.");
+    $("codeBox").hidden = !d.codigo;
+    if (d.codigo) {
+      $("codeTxt").textContent = d.codigo;
+      $("btnCopy").textContent = "Copiar";
+      $("btnWaSave").href = "https://wa.me/?text=" + encodeURIComponent(
+        "🦖 Convite do aniversário do " + C.nome + "\nMeu código de confirmação: " + d.codigo +
+        "\n(use junto com este WhatsApp para alterar a resposta)\n" + location.href.split("#")[0]);
+    }
     if (fresh && vai) confetti();
   }
+  $("btnCopy").addEventListener("click", function () {
+    var t = $("codeTxt").textContent, b = this;
+    var ok = function () { b.textContent = "Copiado ✔"; };
+    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function () {});
+    else {
+      var r = document.createRange(); r.selectNodeContents($("codeTxt"));
+      var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      try { document.execCommand("copy"); ok(); } catch (e) {}
+    }
+  });
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
@@ -272,10 +380,14 @@
       mensagem: $("fMsg").value.trim()
     };
     data.total = data.adultos + data.criancas;
+    var edit = editing;
+    if (edit) { data.acao = "alterar"; data.whatsapp = edit.whatsapp; data.codigo = edit.codigo; }
 
     var btn = $("btnSend");
-    btn.disabled = true; btn.textContent = "Enviando…";
-    var reset = function () { btn.disabled = false; btn.textContent = "Enviar confirmação"; };
+    var label = btn.textContent;
+    btn.disabled = true; btn.textContent = edit ? "Salvando…" : "Enviando…";
+    var reset = function () { btn.disabled = false; btn.textContent = label; };
+    $("btnDupEdit").hidden = true;
 
     if (!C.SCRIPT_URL) {
       save(data); reset();
@@ -287,10 +399,15 @@
       .then(function (r) { return r.json(); })
       .then(function (res) {
         reset();
-        if (res.ok) { save(data); showDone(data, true); }
-        else if (res.duplicate) {
+        if (res.ok) {
+          var rec = { nome: data.nome, whatsapp: data.whatsapp, presenca: data.presenca, adultos: data.adultos,
+            criancas: data.criancas, mensagem: data.mensagem, total: data.total, codigo: res.codigo || (edit && edit.codigo) };
+          save(rec); setMode(null);
+          showDone(rec, !edit || rec.presenca === "Sim", edit ? "✔ Confirmação alterada com sucesso." : "");
+        } else if (res.duplicate) {
           err.textContent = "Este WhatsApp já confirmou presença" + (res.nome ? " (" + res.nome + ")" : "") +
-            ". Para alterar, fale com os pais do Alberto.";
+            ". Para mudar a resposta, use o código que você recebeu:";
+          $("btnDupEdit").hidden = false;
         } else err.textContent = res.error || "Não foi possível enviar. Tente novamente.";
       })
       .catch(function () { reset(); err.textContent = "Sem conexão. Verifique a internet e tente de novo."; });
