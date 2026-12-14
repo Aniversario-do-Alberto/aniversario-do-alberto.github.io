@@ -3,7 +3,7 @@
   var C = window.CONVITE || {};
   var $ = function (id) { return document.getElementById(id); };
   var STORE_KEY = "convite-alberto-rsvp";
-  var MENU_AT = 10.0;       // segundo do vídeo em que o menu aparece (placa já visível)
+  var MENU_AT = 9.0;      // segundo do vídeo em que o menu aparece (placa já visível)
   var MUSIC_VOL = 0.7;
 
   var video = $("video"), intro = $("intro"), menu = $("menu"), finalFrame = $("finalFrame");
@@ -94,6 +94,17 @@
         htmlIntro = box(d, d === 1 ? "dia" : "dias") + box(pad(h), "horas") + box(pad(m), "min") + box(pad(sec), "seg");
       }
     }
+    // Chamada que muda conforme a data
+    var dias = Math.floor((new Date(new Date(ini).toDateString()) - new Date(new Date().toDateString())) / 86400000);
+    var t1 = "O grande dia se aproxima!", t2 = "Confirme sua presença 🦖";
+    if (now >= fim) { t1 = "Que festa incrível!"; t2 = "Obrigado por celebrar com o Alberto 💚"; }
+    else if (dias <= 0) { t1 = "É hoje! 🎉"; t2 = "Te esperamos às 15h"; }
+    else if (dias === 1) { t1 = "É amanhã!"; t2 = "Confirme sua presença 🦖"; }
+    if ($("introCta").getAttribute("data-t") !== t1) {
+      $("introCta").innerHTML = t1 + "<span>" + t2 + "</span>";
+      $("introCta").setAttribute("data-t", t1);
+      $("menuCta").textContent = t1 + (now >= fim || dias <= 0 ? " " + t2 : " 🦖");
+    }
     $("countdown").innerHTML = html;
     if (!intro.hidden) $("introCountdown").innerHTML = htmlIntro;
   }
@@ -106,6 +117,7 @@
     menuShown = true;
     btnSkip.hidden = true;
     menu.hidden = false;
+    document.querySelector(".stage").classList.add("menu-on");
     refreshRsvpButton();
     startMusic();
   }
@@ -116,6 +128,7 @@
   function play(fromStart) {
     menuShown = false;
     menu.hidden = true;
+    document.querySelector(".stage").classList.remove("menu-on");
     finalFrame.classList.remove("show");
     stopMusic(0.6);
     if (fromStart) video.currentTime = 0;
