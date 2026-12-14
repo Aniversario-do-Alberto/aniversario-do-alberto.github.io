@@ -83,7 +83,7 @@
     /* Você sabia */
     .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
     .fact{background:#fff;border-radius:20px;padding:16px;box-shadow:0 8px 22px rgba(47,29,14,.08);border-top:5px solid var(--orange)}
-    .fact:nth-child(2){border-color:var(--green)}.fact:nth-child(3){border-color:var(--purple)}.fact:nth-child(4){border-color:var(--blue)}
+    .fact:nth-child(4n+2){border-color:var(--green)}.fact:nth-child(4n+3){border-color:var(--purple)}.fact:nth-child(4n){border-color:var(--blue)}
     .fact .em{font-size:30px}
     .fact b{display:block;font-size:17px;margin:4px 0;color:var(--green-d)}
     .fact p{margin:0;font-size:15px;color:#4b3a2a;line-height:1.4}
@@ -128,7 +128,7 @@
       <a class="pill" href="./"><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Convite</a>
       <a class="pill" href="aventuras.html">🎬 Aventuras</a>
     </div>
-    <span class="tag">🦕 9 amigos pré-históricos</span>
+    <span class="tag">🦕 10 amigos pré-históricos</span>
     <h1><small>Guia dos dinossauros do</small>Alberto</h1>
     <p>Conheça os dinossauros que aparecem nas aventuras do Alberto: tamanho, o que comiam e curiosidades incríveis!</p>
   </header>
@@ -158,6 +158,13 @@
       <div class="fact"><div class="em">⏳</div><b>Viagem no tempo</b><p>O T-Rex viveu mais perto de nós no tempo do que do Estegossauro. Entre os dois passaram mais de 80 milhões de anos!</p></div>
       <div class="fact"><div class="em">📍</div><b>Dinossauros no Brasil</b><p>O Estauricossauro, encontrado no Rio Grande do Sul, viveu há cerca de 233 milhões de anos e é um dos dinossauros mais antigos do mundo.</p></div>
       <div class="fact"><div class="em">☄️</div><b>165 milhões de anos</b><p>Os dinossauros dominaram a Terra por cerca de 165 milhões de anos, até um asteroide gigante cair há 66 milhões de anos.</p></div>
+      <div class="fact"><div class="em">🐟</div><b>Primos do Espinossauro no Brasil</b><p>Parentes do Espinossauro também viveram aqui: o Irritator, no Ceará, e o Oxalaia, no Maranhão. Eles também gostavam de peixe!</p></div>
+      <div class="fact"><div class="em">🥚</div><b>Todos nasciam de ovos</b><p>Os dinossauros botavam ovos, e alguns cuidavam dos filhotes no ninho, como o Maiassaura, cujo nome quer dizer “lagarto boa mãe”.</p></div>
+      <div class="fact"><div class="em">🚌</div><b>Os gigantes dos gigantes</b><p>Os maiores dinossauros foram os titanossauros, como o Argentinossauro: mais de 30 m, o comprimento de quase 3 ônibus!</p></div>
+      <div class="fact"><div class="em">🦅</div><b>Primos, não dinossauros</b><p>Os pterossauros, como o Pteranodonte, e os répteis gigantes do mar viveram na mesma época, mas não eram dinossauros.</p></div>
+      <div class="fact"><div class="em">💩</div><b>Até o cocô virou fóssil!</b><p>O cocô fossilizado se chama coprólito. Estudando ele, os cientistas descobrem o que cada dinossauro comia.</p></div>
+      <div class="fact"><div class="em">🎨</div><b>De que cor eles eram?</b><p>Em alguns fósseis com penas, os cientistas descobriram as cores: o Sinossauroptérix tinha a cauda listrada de laranja e branco!</p></div>
+      <div class="fact"><div class="em">🔤</div><b>“Lagarto terrível”</b><p>É isso que a palavra dinossauro quer dizer. O nome foi criado em 1842 pelo cientista inglês Richard Owen.</p></div>
     </section>
   </main>
 
@@ -189,6 +196,9 @@
       { id:"tiranossauro", nome:"Tiranossauro Rex", sci:"Tyrannosaurus rex", sig:"“Rei dos lagartos tiranos”", tipo:"carn",
         periodo:"Cretáceo", quando:"68 a 66 milhões de anos", ma:67, onde:"América do Norte", comp:12, compTxt:"até 12 m", peso:"cerca de 8 toneladas", dieta:"Carnívoro",
         cur:["Tinha uma das mordidas mais fortes de todos os animais terrestres que já existiram.","Seus maiores dentes, com raiz, tinham até 30 cm: maiores que uma banana!","Os bracinhos eram curtos, mas muito fortes."] },
+      { id:"espinossauro", nome:"Espinossauro", sci:"Spinosaurus aegyptiacus", sig:"“Lagarto com espinhos”, por causa da vela de espinhos nas costas", tipo:"carn",
+        periodo:"Cretáceo", quando:"99 a 93 milhões de anos", ma:96, onde:"Norte da África (Egito e Marrocos)", comp:14, compTxt:"cerca de 14 m", peso:"cerca de 7 toneladas", dieta:"Carnívoro (adorava peixes)",
+        cur:["É o maior dinossauro carnívoro já encontrado: era ainda mais comprido que o T-Rex!","Pescava como um crocodilo, com o focinho comprido e dentes em forma de cone, igualzinho ao vídeo “A pescaria”! 🐟","Os espinhos da vela nas costas tinham cerca de 1,6 m: a altura de uma pessoa adulta!","A cauda era larga como um remo e ajudava a nadar. Ele passava boa parte do tempo na água."] },
       { id:"braquiossauro", nome:"Braquiossauro", sci:"Brachiosaurus", sig:"“Lagarto braço”, porque as patas da frente eram mais compridas que as de trás", tipo:"herb",
         periodo:"Jurássico", quando:"154 a 150 milhões de anos", ma:152, onde:"América do Norte", comp:22, compTxt:"cerca de 22 m", peso:"mais de 30 toneladas", dieta:"Herbívoro",
         cur:["Com o pescoço esticado, alcançava cerca de 12 m de altura, como um prédio de 4 andares.","Comia folhas do alto das árvores, onde outros dinossauros não alcançavam.","Engolia as plantas quase sem mastigar!"] },
@@ -212,7 +222,7 @@
         cur:["Tinha penas, como um pássaro!","Era do tamanho de um peru, bem menor do que aparece nos filmes.","Tinha uma garra curva no pé com cerca de 6,5 cm."] },
       { id:"pteranodonte", nome:"Pteranodonte", sci:"Pteranodon", sig:"“Asa sem dentes”", tipo:"voa",
         periodo:"Cretáceo", quando:"86 a 84 milhões de anos", ma:85, onde:"América do Norte", comp:7, compTxt:"até 7 m de asa a asa", peso:"cerca de 25 kg", dieta:"Peixes",
-        cur:["Surpresa: não é um dinossauro! É um pterossauro, um réptil voador primo dos dinossauros.","Não tinha dentes e pegava peixes com o bico, como os pelicanos.","Os ossos eram ocos e leves, o que ajudava a planar sobre o mar."] }
+        cur:["Surpresa: não é um dinossauro! É um pterossauro, um réptil voador primo dos dinossauros.","Não tinha dentes e pegava peixes com o bico, como os pelicanos.","Os ossos eram ocos e leves, o que ajudava a planar sobre o mar.","Tinha uma crista comprida na cabeça, que podia ajudar a se exibir e a se equilibrar no voo."] }
     ];
     var BADGE = { carn:["b-carn","🍖 Carnívoro"], herb:["b-herb","🌿 Herbívoro"], voa:["b-voa","🦅 Voador"] };
     var $ = function(id){ return document.getElementById(id); };

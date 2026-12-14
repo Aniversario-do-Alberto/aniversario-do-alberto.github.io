@@ -30,6 +30,11 @@
   "duracao": 10
  },
  {
+  "id": "a-pescaria",
+  "titulo": "A pescaria",
+  "duracao": 10
+ },
+ {
   "id": "a-pinhata",
   "titulo": "A pinhata",
   "duracao": 10
@@ -97,6 +102,11 @@
  {
   "id": "o-passeio",
   "titulo": "O passeio",
+  "duracao": 10
+ },
+ {
+  "id": "o-voo-do-pteranodonte",
+  "titulo": "O voo do Pteranodonte",
   "duracao": 10
  },
  {
