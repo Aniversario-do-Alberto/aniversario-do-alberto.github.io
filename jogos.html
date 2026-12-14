@@ -34,6 +34,9 @@
   .txt span{display:block;font-size:15px;color:#6b4f33;margin-top:2px}
   .tag{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:#fff;background:var(--orange);border-radius:999px;padding:2px 10px}
   .go{margin-left:auto;font-size:26px;color:var(--green)}
+  .rank-btn{display:block;width:100%;border:0;border-radius:20px;padding:15px;font:inherit;font-weight:700;font-size:20px;color:#fff;cursor:pointer;
+    background:linear-gradient(180deg,#ffb347,var(--orange));box-shadow:0 5px 0 #c25e05;margin-top:4px}
+  .rank-btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c25e05}
 </style>
 </head>
 <body>
@@ -57,6 +60,12 @@
     <div class="txt"><b>Labirinto</b><span>Leve o T-Rex até o bolo de aniversário!</span><em class="tag">6 níveis</em></div>
     <span class="go">›</span>
   </a>
+  <button class="rank-btn" id="btnRank">🏆 Ranking da competição</button>
 </div>
+<script src="config.js"></script>
+<script src="rank.js"></script>
+<script>
+  document.getElementById("btnRank").onclick = function () { Rank.mostrar(["corrida", "memoria-6", "memoria-8", "memoria-12"]); };
+</script>
 </body>
 </html>

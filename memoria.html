@@ -60,6 +60,7 @@
 <body>
   <div class="top">
     <a class="pill" href="jogos.html">← Jogos</a>
+    <button class="pill" id="btnRank" aria-label="Ranking">🏆 Ranking</button>
     <button class="pill" id="btnMute" aria-label="Som">🔊</button>
   </div>
   <h1>Memória do Alberto</h1>
@@ -85,11 +86,14 @@
       <p>Você achou todos os pares em<br><b id="winMoves">0</b> jogadas e <b id="winTime">0:00</b></p>
       <p id="winBest"></p>
       <button class="btn" id="btnAgain">Jogar de novo</button>
+      <button class="btn alt" id="btnRankWin">🏆 Ver ranking</button>
       <button class="btn alt" id="btnNext">Próximo nível</button>
       <a class="btn alt" href="jogos.html">Outros jogos</a>
     </div>
   </div>
 
+<script src="config.js"></script>
+<script src="rank.js"></script>
 <script>
 (function () {
   "use strict";
@@ -211,7 +215,15 @@
     else $("winBest").textContent = "Recorde: " + best + " jogadas";
     $("btnNext").hidden = pares === 12;
     $("win").hidden = false; sfx.win(); confetti();
+    var nivel = { 6: "Fácil", 8: "Médio", 12: "Desafio" }[pares];
+    setTimeout(function () {
+      if (window.Rank) Rank.oferecer({ jogo: "memoria-" + pares, pontos: moves, tempo: s,
+        texto: "Nível " + nivel + ": " + moves + " jogadas em " + fmt(s) + "." });
+    }, 1400);
   }
+  var ABAS = ["memoria-6", "memoria-8", "memoria-12"];
+  $("btnRank").onclick = function () { Rank.mostrar(ABAS.slice(ABAS.indexOf("memoria-" + pares)).concat(ABAS.slice(0, ABAS.indexOf("memoria-" + pares)))); };
+  $("btnRankWin").onclick = $("btnRank").onclick;
   function confetti() {
     var box = $("confetti"), colors = ["#ff8a1f", "#7cc142", "#e5484d", "#3fa7ff", "#ffd23f", "#c86bff"];
     for (var i = 0; i < 80; i++) {

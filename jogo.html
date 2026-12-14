@@ -60,6 +60,7 @@
       <b>⚠️</b><span>Desvie das pedras e troncos</span>
     </div>
     <button class="btn" id="btnStart">Jogar!</button>
+    <button class="btn alt" id="btnRank1">🏆 Ver ranking</button>
     <p class="best" id="startBest"></p>
   </div>
 </div>
@@ -73,10 +74,13 @@
     <div id="overNew" class="new" hidden>Novo recorde! 🏆</div>
     <p class="best" id="overBest"></p>
     <button class="btn" id="btnAgain">Jogar de novo</button>
+    <button class="btn alt" id="btnRank2">🏆 Ver ranking</button>
     <a class="btn alt" href="jogos.html">Outros jogos</a>
   </div>
 </div>
 
+<script src="config.js"></script>
+<script src="rank.js"></script>
 <script>
 (function () {
   "use strict";
@@ -148,6 +152,7 @@
   }
   cv.addEventListener("pointerdown", function (e) { e.preventDefault(); jump(); });
   window.addEventListener("keydown", function (e) {
+    if (document.querySelector(".rk-bg")) return;   // janela do ranking aberta
     if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") {
       e.preventDefault();
       if (!st.running && !document.getElementById("start").hidden) start();
@@ -259,6 +264,8 @@
       document.getElementById("overNew").hidden = !novo || st.score === 0;
       document.getElementById("overBest").textContent = "Recorde: " + best + " balões";
       document.getElementById("over").hidden = false;
+      if (st.score > 0 && window.Rank) Rank.oferecer({ jogo: "corrida", pontos: st.score, tempo: Math.round(st.t),
+        texto: "Você pegou " + st.score + (st.score === 1 ? " balão" : " balões") + "!" });
     }, 600);
   }
   function updateHud() {
@@ -273,6 +280,7 @@
   }
   document.getElementById("btnStart").addEventListener("click", start);
   document.getElementById("btnAgain").addEventListener("click", start);
+  ["btnRank1", "btnRank2"].forEach(function (id) { document.getElementById(id).addEventListener("click", function () { Rank.mostrar("corrida"); }); });
   document.addEventListener("visibilitychange", function () { last = performance.now(); });
 
   // ---------- Desenho ----------
