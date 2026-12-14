@@ -7,6 +7,7 @@
   var NOME_KEY = "jogos-alberto-nome";
   var ROTULOS = {
     "corrida": { titulo: "Corrida do Alberto", un: function (x) { return x.pontos + " 🎈"; } },
+    "comilanca": { titulo: "Comilança do T-Rex", un: function (x) { return x.pontos + " pts"; } },
     "memoria-6": { titulo: "Memória · Fácil", un: function (x) { return x.pontos + " jogadas · " + fmt(x.tempo); } },
     "memoria-8": { titulo: "Memória · Médio", un: function (x) { return x.pontos + " jogadas · " + fmt(x.tempo); } },
     "memoria-12": { titulo: "Memória · Desafio", un: function (x) { return x.pontos + " jogadas · " + fmt(x.tempo); } }

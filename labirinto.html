@@ -49,7 +49,7 @@
     <button class="pill" id="btnMute" aria-label="Som">🔊</button>
   </div>
   <h1>Labirinto do Alberto</h1>
-  <p class="sub">Leve o T-Rex até o bolo! Deslize o dedo ou use as setas.</p>
+  <p class="sub">Pegue todos os balões 🎈 e leve o T-Rex até o bolo!</p>
   <div id="stage"><canvas id="c"></canvas></div>
   <div class="pad" aria-label="Controles">
     <button class="u" data-d="0,-1" aria-label="Cima">▲</button>
@@ -77,7 +77,7 @@
   var NIVEIS = [[5, 7], [6, 8], [7, 10], [8, 11], [9, 13], [10, 14]];
   var lvl = 1;
   try { lvl = Math.max(1, Number(localStorage.getItem("labirinto-alberto-nivel")) || 1); } catch (e) {}
-  var C, R, cell, walls, P, goal, balloons, trail, anim = null, queue = null, won = false, t = 0, pW, pH;
+  var C, R, cell, walls, P, goal, balloons, trail, anim = null, queue = null, won = false, t = 0, pW, pH, aviso = null;
 
   // ---------- som ----------
   var actx = null, muted = false;
@@ -140,32 +140,22 @@
   }
   window.addEventListener("resize", function () { if (C) resize(); });
 
-  // ---------- movimento: anda até a próxima curva/encruzilhada ----------
+  // ---------- movimento: uma casa por toque (segurar = continua andando) ----------
   var DIRS = { "0,-1": "n", "1,0": "e", "0,1": "s", "-1,0": "w" };
   function pode(x, y, dx, dy) { return !walls[y][x][DIRS[dx + "," + dy]]; }
   function mover(dx, dy) {
     if (won) return;
     if (anim) { queue = [dx, dy]; return; }
-    if (!pode(P.x, P.y, dx, dy)) { beep(160, 0.08, "sine", 0.05); return; }
     if (dx) P.face = dx;
-    var path = [], x = P.x, y = P.y, pdx = dx, pdy = dy;
-    while (true) {
-      x += pdx; y += pdy; path.push([x, y]);
-      if ((x === goal.x && y === goal.y) || temBalao(x, y)) break;
-      var w = walls[y][x], saidas = [];
-      [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(function (d) { if (!w[DIRS[d[0] + "," + d[1]]] && !(d[0] === -pdx && d[1] === -pdy)) saidas.push(d); });
-      if (saidas.length !== 1) break;              // encruzilhada ou beco: para
-      pdx = saidas[0][0]; pdy = saidas[0][1];      // corredor com curva: segue
-    }
-    anim = { path: path, i: 0, k: 0, from: [P.x, P.y] };
-    beep(440, 0.05, "sine", 0.05);
+    if (!pode(P.x, P.y, dx, dy)) { beep(160, 0.08, "sine", 0.05); return; }
+    anim = { path: [[P.x + dx, P.y + dy]], i: 0, k: 0, from: [P.x, P.y] };
+    beep(440, 0.04, "sine", 0.04);
   }
-  function temBalao(x, y) { for (var i = 0; i < balloons.length; i++) if (!balloons[i].got && balloons[i].x === x && balloons[i].y === y) return true; return false; }
 
   function step(dt) {
     t += dt;
     if (!anim) return;
-    anim.k += dt * 9;     // células por segundo
+    anim.k += dt * 7;     // casas por segundo
     while (anim.k >= 1 && anim) {
       anim.k -= 1;
       var c = anim.path[anim.i];
@@ -174,7 +164,11 @@
       anim.i++;
       if (anim.i >= anim.path.length) {
         anim = null;
-        if (P.x === goal.x && P.y === goal.y) { vitoria(); return; }
+        if (P.x === goal.x && P.y === goal.y) {
+          if (P.got >= balloons.length) { vitoria(); return; }
+          aviso = { txt: "Faltam " + (balloons.length - P.got) + " balões 🎈", life: 2 };
+          beep(200, 0.15, "sine", 0.06);
+        }
         if (queue) { var q = queue; queue = null; mover(q[0], q[1]); }
         return;
       }
@@ -208,7 +202,11 @@
     // bolo
     var gx = (goal.x + .5) * cell, gy = (goal.y + .5) * cell, s = 1 + Math.sin(t * 4) * 0.06;
     ctx.fillStyle = "rgba(255,200,60,.35)"; ctx.beginPath(); ctx.arc(gx, gy, cell * 0.42 * s, 0, 6.3); ctx.fill();
-    ctx.fillStyle = "#000"; ctx.font = Math.round(cell * 0.6 * s) + "px sans-serif"; ctx.fillText("🎂", gx, gy + 2);
+    var trancado = P.got < balloons.length;
+    ctx.fillStyle = "#000"; ctx.globalAlpha = trancado ? 0.45 : 1;
+    ctx.font = Math.round(cell * 0.6 * s) + "px sans-serif"; ctx.fillText("🎂", gx, gy + 2);
+    ctx.globalAlpha = 1;
+    if (trancado) { ctx.font = Math.round(cell * 0.32) + "px sans-serif"; ctx.fillText("🔒", gx + cell * 0.26, gy - cell * 0.24); }
     // balões "4"
     balloons.forEach(function (b) {
       if (b.got) return;
@@ -225,6 +223,20 @@
     ctx.fillStyle = "rgba(0,0,0,.15)"; ctx.beginPath(); ctx.ellipse(0, cell * 0.3 + hop, cell * 0.28, cell * 0.08, 0, 0, 6.3); ctx.fill();
     ctx.fillStyle = "#000"; ctx.font = Math.round(cell * 0.68) + "px sans-serif"; ctx.fillText("🦖", 0, 0);
     ctx.restore();
+    // aviso "faltam balões"
+    if (aviso) {
+      aviso.life -= 1 / 60;
+      if (aviso.life <= 0) aviso = null;
+      else {
+        var fs = Math.max(16, Math.min(24, pW / 16));
+        ctx.font = "700 " + fs + "px Fredoka, sans-serif";
+        var tw = Math.min(pW - 16, ctx.measureText(aviso.txt).width + 28), ay = pH / 2;
+        ctx.globalAlpha = Math.min(1, aviso.life * 2);
+        ctx.fillStyle = "#ff8a1f"; ctx.beginPath(); ctx.roundRect ? ctx.roundRect(pW / 2 - tw / 2, ay - fs, tw, fs * 2, fs) : ctx.rect(pW / 2 - tw / 2, ay - fs, tw, fs * 2); ctx.fill();
+        ctx.fillStyle = "#fff"; ctx.fillText(aviso.txt, pW / 2, ay + 1, pW - 30);
+        ctx.globalAlpha = 1;
+      }
+    }
   }
 
   var last = 0;
@@ -233,17 +245,26 @@
   // ---------- controles ----------
   window.addEventListener("keydown", function (e) {
     var m = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], KeyW: [0, -1], KeyS: [0, 1], KeyA: [-1, 0], KeyD: [1, 0] }[e.code];
-    if (m) { e.preventDefault(); mover(m[0], m[1]); }
+    if (m) { e.preventDefault(); if (!e.repeat || !anim) mover(m[0], m[1]); }
   });
+  // botões: toque = 1 casa; segurar = repete
+  var rep = null;
+  function pararRep() { clearTimeout(rep); clearInterval(rep); rep = null; }
   [].forEach.call(document.querySelectorAll(".pad button"), function (b) {
-    b.addEventListener("pointerdown", function (e) { e.preventDefault(); var d = b.dataset.d.split(","); mover(+d[0], +d[1]); });
+    b.addEventListener("pointerdown", function (e) {
+      e.preventDefault(); pararRep();
+      var d = b.dataset.d.split(","); mover(+d[0], +d[1]);
+      rep = setTimeout(function () { rep = setInterval(function () { if (!anim) mover(+d[0], +d[1]); }, 60); }, 320);
+    });
+    ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) { b.addEventListener(ev, pararRep); });
   });
+  window.addEventListener("blur", pararRep);
   var sx = null, sy = null;
   $("stage").addEventListener("pointerdown", function (e) { sx = e.clientX; sy = e.clientY; });
   $("stage").addEventListener("pointermove", function (e) {
     if (sx === null) return;
     var dx = e.clientX - sx, dy = e.clientY - sy;
-    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < Math.max(22, cell * 0.6)) return;
     if (Math.abs(dx) > Math.abs(dy)) mover(dx > 0 ? 1 : -1, 0); else mover(0, dy > 0 ? 1 : -1);
     sx = e.clientX; sy = e.clientY;
   });
