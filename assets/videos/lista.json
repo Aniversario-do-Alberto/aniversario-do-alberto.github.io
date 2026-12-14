@@ -1,8 +1,18 @@
 [
  {
+  "id": "a-grande-jornada",
+  "titulo": "A Grande Jornada do Alberto",
+  "duracao": 68
+ },
+ {
   "id": "o-convite",
   "titulo": "O convite",
   "duracao": 10
+ },
+ {
+  "id": "ssdasdad-1",
+  "titulo": "O portal",
+  "duracao": 8
  },
  {
   "id": "oi-alberto",
@@ -10,18 +20,13 @@
   "duracao": 30
  },
  {
+  "id": "aventura-nos-espera",
+  "titulo": "A aventura nos espera",
+  "duracao": 10
+ },
+ {
   "id": "a-descoberta",
   "titulo": "A descoberta",
-  "duracao": 10
- },
- {
-  "id": "a-grande-mira",
-  "titulo": "A grande mira",
-  "duracao": 10
- },
- {
-  "id": "a-hora-da-aventura",
-  "titulo": "A hora da aventura",
   "duracao": 10
  },
  {
@@ -42,11 +47,11 @@
  {
   "id": "aventura-cinematografica",
   "titulo": "Aventura cinematográfica",
-  "duracao": 10
+  "duracao": 7
  },
  {
-  "id": "aventura-magica",
-  "titulo": "Aventura mágica",
+  "id": "cauboi",
+  "titulo": "Caubói",
   "duracao": 10
  },
  {
@@ -57,6 +62,11 @@
  {
   "id": "meu-amigo-t-rex-e-o-balaao-magico",
   "titulo": "Meu amigo T-Rex e o balão mágico",
+  "duracao": 10
+ },
+ {
+  "id": "na-mosca",
+  "titulo": "Na mosca",
   "duracao": 10
  },
  {
@@ -107,6 +117,11 @@
  {
   "id": "pachelossauro-desastrado",
   "titulo": "Paquicefalossauro desastrado",
+  "duracao": 10
+ },
+ {
+  "id": "pegue-o-balao",
+  "titulo": "Pegue o balão",
   "duracao": 10
  },
  {
