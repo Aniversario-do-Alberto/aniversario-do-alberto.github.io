@@ -1,0 +1,20 @@
+BEGIN:VCALENDAR
+VERSION:2.0
+PRODID:-//Convite Alberto//PT-BR
+CALSCALE:GREGORIAN
+METHOD:PUBLISH
+BEGIN:VEVENT
+UID:aniversario-alberto-20261219@aniversario-do-alberto.github.io
+DTSTAMP:20261213T120000Z
+DTSTART:20261219T180000Z
+DTEND:20261219T220000Z
+SUMMARY:Aniversário do Alberto 🦖
+LOCATION:R. J - Vila Quininha\, São Luís de Montes Belos - GO\, 76100-000
+DESCRIPTION:Convite: https://aniversario-do-alberto.github.io/
+BEGIN:VALARM
+TRIGGER:-P1D
+ACTION:DISPLAY
+DESCRIPTION:Amanhã é o aniversário do Alberto!
+END:VALARM
+END:VEVENT
+END:VCALENDAR

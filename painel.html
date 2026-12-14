@@ -1,0 +1,177 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <title>Painel · Convite do Alberto</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📋</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--green:#2f8a3a;--green-d:#173f1d;--green-l:#eaf6df;--orange:#ff8a1f;--orange-d:#c25e05;--ink:#2f1d0e;--muted:#7a6248;--line:#ead6ae;--bg:#fbf5e9;--card:#fff;--red:#d93f44}
+    *{box-sizing:border-box}
+    body{margin:0;font-family:"Fredoka",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--bg)}
+    [hidden]{display:none!important}
+    header{
+      color:#fff;padding:22px 16px 60px;
+      background:linear-gradient(135deg,rgba(23,63,29,.94),rgba(47,138,58,.82)),url(assets/final.jpg) center 30%/cover;
+    }
+    .wrap{max-width:900px;margin:0 auto;padding:0 16px}
+    header .wrap{padding:0}
+    header h1{margin:0;font-size:26px}
+    header p{margin:2px 0 0;opacity:.9}
+    .top{display:flex;justify-content:space-between;align-items:flex-start;gap:12px;flex-wrap:wrap}
+    .actions{display:flex;gap:8px;flex-wrap:wrap}
+    .btn{font:inherit;font-weight:600;font-size:14px;border:0;cursor:pointer;border-radius:12px;padding:9px 13px;text-decoration:none;display:inline-flex;align-items:center;gap:6px}
+    .btn-light{background:rgba(255,255,255,.18);color:#fff;border:1px solid rgba(255,255,255,.35)}
+    .btn-light:hover{background:rgba(255,255,255,.28)}
+    .cards{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:-42px}
+    .card{background:var(--card);border-radius:18px;padding:14px;box-shadow:0 6px 20px rgba(47,29,14,.08);border:1px solid var(--line)}
+    .card b{display:block;font-size:34px;line-height:1.1;color:var(--green-d)}
+    .card span{font-size:14px;color:var(--muted);font-weight:500}
+    .card.hl{background:linear-gradient(180deg,#8fd457,var(--green));border:0;color:#fff}
+    .card.hl b,.card.hl span{color:#fff}
+    @media (max-width:640px){.cards{grid-template-columns:repeat(2,1fr)}}
+    .bar{display:flex;gap:8px;align-items:center;margin:18px 0 10px;flex-wrap:wrap}
+    .bar input{flex:1;min-width:180px;font:inherit;font-size:16px;padding:10px 12px;border:2px solid var(--line);border-radius:12px;background:#fff;outline:none}
+    .bar input:focus{border-color:var(--green)}
+    .seg{display:flex;background:#f0e4cc;border-radius:12px;padding:3px}
+    .seg button{font:inherit;font-weight:600;font-size:14px;border:0;background:none;padding:7px 12px;border-radius:9px;color:var(--muted);cursor:pointer}
+    .seg button.on{background:#fff;color:var(--green-d);box-shadow:0 1px 4px rgba(0,0,0,.1)}
+    .list{display:grid;gap:8px;margin-bottom:40px}
+    .row{background:#fff;border:1px solid var(--line);border-radius:16px;padding:12px 14px;display:grid;grid-template-columns:1fr auto;gap:4px 12px;align-items:center}
+    .row .nome{font-weight:600;font-size:17px}
+    .row .meta{font-size:13.5px;color:var(--muted)}
+    .row .recado{grid-column:1/-1;font-size:14px;background:var(--bg);border-radius:10px;padding:7px 10px;margin-top:4px}
+    .pill{font-weight:600;font-size:14px;border-radius:999px;padding:5px 11px;white-space:nowrap;text-align:center}
+    .pill.sim{background:var(--green-l);color:var(--green-d)}
+    .pill.nao{background:#f6e5e0;color:#8a3a2b}
+    .row a{color:var(--green);font-weight:600;text-decoration:none}
+    .empty,.msg{text-align:center;color:var(--muted);padding:40px 10px;background:#fff;border-radius:16px;border:1px dashed var(--line)}
+    .msg.err{color:var(--red)}
+    .upd{font-size:13px;color:var(--muted)}
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap top">
+      <div>
+        <h1>Painel de confirmações</h1>
+        <p>Aniversário do Alberto · 19/12 às 15h</p>
+      </div>
+      <div class="actions">
+        <button class="btn btn-light" id="btnReload">↻ Atualizar</button>
+        <button class="btn btn-light" id="btnCsv">⬇ Baixar Excel</button>
+        <a class="btn btn-light" id="lnkSheet" target="_blank" rel="noopener" hidden>📊 Planilha</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="wrap">
+    <section class="cards">
+      <div class="card hl"><b id="tPessoas">–</b><span>pessoas confirmadas</span></div>
+      <div class="card"><b id="tAdultos">–</b><span>adultos</span></div>
+      <div class="card"><b id="tCriancas">–</b><span>crianças</span></div>
+      <div class="card"><b id="tFam">–</b><span>confirmações · <span id="tNao">–</span> não vão</span></div>
+    </section>
+
+    <div class="bar">
+      <input id="q" type="search" placeholder="Buscar por nome ou telefone…">
+      <div class="seg" id="seg">
+        <button class="on" data-f="todos">Todos</button>
+        <button data-f="Sim">Vão</button>
+        <button data-f="Não">Não vão</button>
+      </div>
+    </div>
+    <p class="upd" id="upd"></p>
+    <div class="list" id="list"><div class="msg">Carregando…</div></div>
+  </main>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+  <script src="config.js"></script>
+  <script>
+  (function(){
+    var C = window.CONVITE || {};
+    var key = decodeURIComponent((location.hash || "").replace(/^#/, ""));
+    var $ = function(id){ return document.getElementById(id); };
+    var data = [], filtro = "todos";
+
+    function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+    function fone(f){ return f.length === 11 ? "(" + f.slice(0,2) + ") " + f.slice(2,7) + "-" + f.slice(7) : f.length === 10 ? "(" + f.slice(0,2) + ") " + f.slice(2,6) + "-" + f.slice(6) : f; }
+    function quando(iso){ var d = new Date(iso); return isNaN(d) ? "" : d.toLocaleDateString("pt-BR",{day:"2-digit",month:"2-digit"}) + " " + d.toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}); }
+
+    function render(){
+      var q = $("q").value.trim().toLowerCase(), qd = q.replace(/\D/g, "");
+      var items = data.filter(function(x){
+        if (filtro !== "todos" && x.presenca !== filtro) return false;
+        if (!q) return true;
+        return x.nome.toLowerCase().indexOf(q) >= 0 || (qd && x.whatsapp.indexOf(qd) >= 0);
+      });
+      if (!data.length) { $("list").innerHTML = '<div class="empty">Ainda não há confirmações. Assim que alguém responder, aparece aqui. 🦖</div>'; return; }
+      if (!items.length) { $("list").innerHTML = '<div class="empty">Nenhum resultado.</div>'; return; }
+      $("list").innerHTML = items.map(function(x){
+        var sim = x.presenca === "Sim";
+        var qtd = sim ? x.adultos + " adulto" + (x.adultos === 1 ? "" : "s") + (x.criancas ? " + " + x.criancas + " criança" + (x.criancas === 1 ? "" : "s") : "") : "";
+        return '<div class="row"><div><div class="nome">' + esc(x.nome) + '</div>' +
+          '<div class="meta"><a href="https://wa.me/55' + esc(x.whatsapp) + '" target="_blank" rel="noopener">' + esc(fone(x.whatsapp)) + '</a> · ' + esc(quando(x.data)) + (qtd ? ' · ' + qtd : '') + '</div></div>' +
+          '<span class="pill ' + (sim ? 'sim">' + x.total + (x.total === 1 ? ' pessoa' : ' pessoas') : 'nao">Não vai') + '</span>' +
+          (x.recado ? '<div class="recado">💬 ' + esc(x.recado) + '</div>' : '') + '</div>';
+      }).join("");
+    }
+
+    function load(){
+      if (!C.SCRIPT_URL) { $("list").innerHTML = '<div class="msg err">Planilha ainda não configurada em config.js.</div>'; return; }
+      if (!key) { $("list").innerHTML = '<div class="msg err">Link sem chave de acesso. Use o link completo do painel.</div>'; return; }
+      fetch(C.SCRIPT_URL + "?admin=" + encodeURIComponent(key) + "&t=" + Date.now())
+        .then(function(r){ return r.json(); })
+        .then(function(res){
+          if (!res.lista) { $("list").innerHTML = '<div class="msg err">Chave de acesso inválida.</div>'; return; }
+          data = res.lista.slice().reverse();
+          var t = res.totais;
+          $("tPessoas").textContent = t.pessoas; $("tAdultos").textContent = t.adultos;
+          $("tCriancas").textContent = t.criancas; $("tFam").textContent = t.confirmados; $("tNao").textContent = t.recusas;
+          if (res.planilha) { $("lnkSheet").href = res.planilha; $("lnkSheet").hidden = false; }
+          $("upd").textContent = "Atualizado às " + new Date().toLocaleTimeString("pt-BR",{hour:"2-digit",minute:"2-digit"}) + " · atualiza sozinho a cada minuto";
+          render();
+        })
+        .catch(function(){ $("list").innerHTML = '<div class="msg err">Não foi possível carregar. Verifique a internet e toque em Atualizar.</div>'; });
+    }
+
+    $("q").addEventListener("input", render);
+    $("seg").addEventListener("click", function(e){
+      var f = e.target.getAttribute("data-f"); if (!f) return;
+      filtro = f;
+      [].forEach.call(this.children, function(b){ b.classList.toggle("on", b === e.target); });
+      render();
+    });
+    $("btnReload").addEventListener("click", load);
+    $("btnCsv").addEventListener("click", function(){
+      if (!window.XLSX) { alert("Aguarde carregar e tente de novo."); return; }
+      var lista = data.slice().reverse().map(function(x){
+        return { "Data": x.data ? new Date(x.data) : "", "Nome": x.nome, "WhatsApp": fone(x.whatsapp), "Vai?": x.presenca,
+                 "Adultos": x.adultos, "Crianças": x.criancas, "Total": x.total, "Recado": x.recado };
+      });
+      var ws = XLSX.utils.json_to_sheet(lista, { cellDates: true, dateNF: "dd/mm/yyyy hh:mm" });
+      ws["!cols"] = [{wch:17},{wch:28},{wch:17},{wch:7},{wch:9},{wch:9},{wch:7},{wch:45}];
+      ws["!autofilter"] = { ref: ws["!ref"] || "A1:H1" };
+      var t = { conf:0, nao:0, ad:0, cr:0, tot:0 };
+      data.forEach(function(x){ if (x.presenca === "Sim") { t.conf++; t.ad += x.adultos; t.cr += x.criancas; t.tot += x.total; } else t.nao++; });
+      var rs = XLSX.utils.aoa_to_sheet([
+        ["Aniversário do Alberto · 19/12 às 15h"], [],
+        ["Confirmações (vão)", t.conf], ["Não vão", t.nao], ["Adultos", t.ad], ["Crianças", t.cr], ["TOTAL DE CONVIDADOS", t.tot], [],
+        ["Gerado em", new Date().toLocaleString("pt-BR")]
+      ]);
+      rs["!cols"] = [{wch:24},{wch:22}];
+      var wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Confirmações");
+      XLSX.utils.book_append_sheet(wb, rs, "Resumo");
+      XLSX.writeFile(wb, "confirmacoes-alberto.xlsx");
+    });
+    load();
+    setInterval(load, 60000);
+  })();
+  </script>
+</body>
+</html>

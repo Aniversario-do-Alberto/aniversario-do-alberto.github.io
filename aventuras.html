@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>As Aventuras do Alberto 🦖</title>
+  <meta name="description" content="Os vídeos das aventuras do Alberto no mundo jurássico.">
+  <meta name="theme-color" content="#173f1d">
+  <meta property="og:title" content="As Aventuras do Alberto 🦖">
+  <meta property="og:description" content="Assista aos vídeos das aventuras do Alberto no mundo jurássico!">
+  <meta property="og:image" content="https://aniversario-do-alberto.github.io/assets/og.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎬</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--green:#2f8a3a;--green-l:#8fd457;--green-d:#173f1d;--orange:#ff8a1f;--orange-d:#c25e05;--ink:#2f1d0e;--muted:#7a6248;--line:#ead6ae;--cream:#fffaf0}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{margin:0;font-family:"Fredoka",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:#fff;background:#0f1f10;min-height:100vh}
+    [hidden]{display:none!important}
+    .ic{width:1.2em;height:1.2em;flex:none}
+
+    .hero{
+      position:relative;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 26px;text-align:center;overflow:hidden;
+      background:linear-gradient(180deg,rgba(15,31,16,.2),rgba(15,31,16,.65) 60%,#0f1f10),url(assets/final.jpg) center 30%/cover;
+    }
+    .back{position:absolute;left:14px;top:calc(14px + env(safe-area-inset-top,0px));display:inline-flex;align-items:center;gap:4px;color:#fff;text-decoration:none;font-weight:600;font-size:14px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:7px 13px 7px 9px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+    .hero .tag{display:inline-block;margin-top:44px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);font-size:13px;font-weight:500}
+    .hero h1{margin:10px 0 4px;font-size:38px;line-height:1.05;color:#ffb347;text-shadow:0 3px 0 var(--orange-d),0 8px 20px rgba(0,0,0,.5)}
+    .hero h1 small{display:block;font-size:17px;color:#fff;text-transform:uppercase;letter-spacing:1px;text-shadow:0 2px 6px rgba(0,0,0,.6);margin-bottom:4px}
+    .hero p{margin:0 0 16px;opacity:.9}
+    .btn{font:inherit;font-weight:600;border:0;cursor:pointer;border-radius:18px;padding:13px 22px;font-size:17px;display:inline-flex;align-items:center;gap:8px;color:#fff;
+      background:linear-gradient(180deg,var(--green-l),#4fae3c 55%,var(--green));box-shadow:0 5px 0 var(--green-d),0 10px 20px rgba(0,0,0,.3);text-shadow:0 1px 2px rgba(0,0,0,.3)}
+    .btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--green-d)}
+
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:900px;margin:0 auto;padding:6px 14px calc(30px + env(safe-area-inset-bottom,0px))}
+    @media (min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
+    @media (min-width:860px){.grid{grid-template-columns:repeat(4,1fr)}}
+    .card{position:relative;display:block;width:100%;padding:0;border:0;cursor:pointer;border-radius:18px;overflow:hidden;aspect-ratio:9/14;background:#1d331d;
+      box-shadow:0 8px 20px rgba(0,0,0,.35);transition:transform .15s ease;font:inherit;color:#fff;text-align:left}
+    .card:hover{transform:translateY(-3px)}
+    .card:active{transform:scale(.97)}
+    .card img{width:100%;height:100%;object-fit:cover;display:block}
+    .card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(0,0,0,.8))}
+    .card .num{position:absolute;top:8px;left:8px;z-index:1;font-size:12px;font-weight:700;background:rgba(0,0,0,.45);border-radius:999px;padding:3px 8px}
+    .card .dur{position:absolute;top:8px;right:8px;z-index:1;font-size:12px;font-weight:600;background:rgba(0,0,0,.45);border-radius:999px;padding:3px 8px}
+    .card .play{position:absolute;left:50%;top:44%;z-index:1;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.88);color:var(--green);box-shadow:0 4px 14px rgba(0,0,0,.35)}
+    .card .play .ic{width:24px;height:24px;margin-left:3px}
+    .card .t{position:absolute;left:10px;right:10px;bottom:10px;z-index:1;font-weight:600;font-size:16px;line-height:1.15;text-shadow:0 1px 4px rgba(0,0,0,.6)}
+    .card.featured{grid-column:1/-1;aspect-ratio:16/10}
+    @media (min-width:600px){.card.featured{aspect-ratio:16/8}}
+    .card.featured .t{font-size:22px}
+    .card.featured img{object-position:center 30%}
+
+    /* Player estilo stories */
+    .player{position:fixed;inset:0;z-index:50;background:#000;display:grid;place-items:center;animation:fade .25s ease}
+    .pbox{position:relative;height:100vh;height:100dvh;width:min(100vw,calc(100dvh * 9 / 16));background:#000}
+    .pbox video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+    .bars{position:absolute;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:3;display:flex;gap:3px}
+    .bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}
+    .bars i b{display:block;height:100%;width:0;background:#fff}
+    .bars i.done b{width:100%}
+    .ptop{position:absolute;left:12px;right:12px;top:calc(22px + env(safe-area-inset-top,0px));z-index:3;display:flex;align-items:center;justify-content:space-between;gap:10px}
+    .ptitle{font-weight:600;font-size:16px;text-shadow:0 1px 4px rgba(0,0,0,.7)}
+    .ptitle small{display:block;font-weight:400;font-size:12px;opacity:.8}
+    .pbtns{display:flex;gap:8px}
+    .pbtn{width:40px;height:40px;border-radius:50%;border:0;display:grid;place-items:center;background:rgba(0,0,0,.4);color:#fff;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+    .zone{position:absolute;top:80px;bottom:90px;z-index:2;width:35%;border:0;background:none;cursor:pointer}
+    .zone.prev{left:0}.zone.next{right:0}
+    .pnav{position:absolute;left:0;right:0;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:3;display:flex;justify-content:center;gap:14px}
+    .pnav button{font:inherit;font-weight:600;font-size:15px;display:inline-flex;align-items:center;gap:6px;color:#fff;background:rgba(0,0,0,.45);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:9px 16px;cursor:pointer;backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px)}
+    .pnav button:disabled{opacity:.35;cursor:default}
+    .tapplay{position:absolute;inset:0;z-index:4;display:grid;place-items:center;border:0;background:rgba(0,0,0,.35);color:#fff;cursor:pointer}
+    .tapplay span{width:76px;height:76px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.9);color:var(--green)}
+    @keyframes fade{from{opacity:0}}
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <a class="back" href="./"><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Convite</a>
+    <span class="tag" id="count">🎬 Vídeos</span>
+    <h1><small>As aventuras do</small>Alberto</h1>
+    <p>Uma jornada pelo mundo jurássico 🦖</p>
+    <button class="btn" id="playAll"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Assistir todos</button>
+  </header>
+
+  <main class="grid" id="grid"></main>
+
+  <div class="player" id="player" hidden>
+    <div class="pbox">
+      <video id="pv" playsinline webkit-playsinline preload="auto"></video>
+      <div class="bars" id="bars"></div>
+      <div class="ptop">
+        <div class="ptitle" id="ptitle"></div>
+        <div class="pbtns">
+          <button class="pbtn" id="psound" aria-label="Som"></button>
+          <button class="pbtn" id="pclose" aria-label="Fechar"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+        </div>
+      </div>
+      <button class="zone prev" id="zprev" aria-label="Vídeo anterior"></button>
+      <button class="zone next" id="znext" aria-label="Próximo vídeo"></button>
+      <div class="pnav">
+        <button id="bprev"><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Anterior</button>
+        <button id="bnext">Próximo<svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      </div>
+      <button class="tapplay" id="tapplay" hidden aria-label="Tocar"><span><svg class="ic" viewBox="0 0 24 24" style="width:34px;height:34px;margin-left:4px"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg></span></button>
+    </div>
+  </div>
+
+  <script>
+  (function(){
+    var $ = function(id){ return document.getElementById(id); };
+    var list = [], cur = 0, muted = false;
+    var pv = $("pv"), player = $("player");
+    var SOUND = '<svg class="ic" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+    var MUTE = '<svg class="ic" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
+    var PLAY = '<svg class="ic" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>';
+    function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+    function dur(s){ return "0:" + (s < 10 ? "0" : "") + s; }
+
+    fetch("assets/videos/lista.json").then(function(r){ return r.json(); }).then(function(d){
+      list = d;
+      $("count").textContent = "🎬 " + list.length + " vídeos";
+      $("grid").innerHTML = list.map(function(v, i){
+        return '<button class="card' + (i === 0 ? ' featured' : '') + '" data-i="' + i + '">' +
+          '<img src="assets/videos/' + v.id + '.jpg" alt="" loading="' + (i < 5 ? 'eager' : 'lazy') + '">' +
+          '<span class="num">' + (i + 1) + '</span><span class="dur">' + dur(v.duracao) + '</span>' +
+          '<span class="play">' + PLAY + '</span><span class="t">' + esc(v.titulo) + '</span></button>';
+      }).join("");
+      $("bars").innerHTML = list.map(function(){ return "<i><b></b></i>"; }).join("");
+      var h = parseInt((location.hash || "").replace("#", ""), 10);
+      if (h >= 1 && h <= list.length) open(h - 1);
+    });
+
+    $("grid").addEventListener("click", function(e){
+      var c = e.target.closest(".card"); if (c) open(+c.getAttribute("data-i"));
+    });
+    $("playAll").addEventListener("click", function(){ open(0); });
+
+    function open(i){ player.hidden = false; document.body.style.overflow = "hidden"; go(i); }
+    function close(){ pv.pause(); player.hidden = true; document.body.style.overflow = ""; history.replaceState(null, "", location.pathname); }
+    function go(i){
+      if (i < 0 || i >= list.length) { if (i >= list.length) close(); return; }
+      cur = i;
+      var v = list[i];
+      pv.src = "assets/videos/" + v.id + ".mp4";
+      pv.poster = "assets/videos/" + v.id + ".jpg";
+      pv.muted = muted;
+      $("ptitle").innerHTML = esc(v.titulo) + "<small>" + (i + 1) + " de " + list.length + "</small>";
+      [].forEach.call($("bars").children, function(b, k){ b.className = k < i ? "done" : ""; b.firstChild.style.width = ""; });
+      $("bprev").disabled = i === 0;
+      $("bnext").innerHTML = (i === list.length - 1 ? "Fechar" : "Próximo") + '<svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      $("psound").innerHTML = muted ? MUTE : SOUND;
+      $("tapplay").hidden = true;
+      history.replaceState(null, "", "#" + (i + 1));
+      var p = pv.play();
+      if (p && p.catch) p.catch(function(){ $("tapplay").hidden = false; });
+      if (list[i + 1]) { var pre = new Image(); pre.src = "assets/videos/" + list[i + 1].id + ".jpg"; }
+    }
+    pv.addEventListener("timeupdate", function(){
+      var b = $("bars").children[cur];
+      if (b && pv.duration) b.firstChild.style.width = (pv.currentTime / pv.duration * 100) + "%";
+    });
+    pv.addEventListener("ended", function(){ go(cur + 1); });
+    $("zprev").addEventListener("click", function(){ go(cur - 1); });
+    $("znext").addEventListener("click", function(){ go(cur + 1); });
+    $("bprev").addEventListener("click", function(){ go(cur - 1); });
+    $("bnext").addEventListener("click", function(){ go(cur + 1); });
+    $("pclose").addEventListener("click", close);
+    $("tapplay").addEventListener("click", function(){ $("tapplay").hidden = true; pv.play(); });
+    $("psound").addEventListener("click", function(){ muted = !muted; pv.muted = muted; $("psound").innerHTML = muted ? MUTE : SOUND; });
+    document.addEventListener("keydown", function(e){
+      if (player.hidden) return;
+      if (e.key === "Escape") close(); else if (e.key === "ArrowRight") go(cur + 1); else if (e.key === "ArrowLeft") go(cur - 1);
+    });
+    // Arrastar para o lado
+    var x0 = null;
+    player.addEventListener("touchstart", function(e){ x0 = e.touches[0].clientX; }, {passive:true});
+    player.addEventListener("touchend", function(e){
+      if (x0 === null) return;
+      var dx = e.changedTouches[0].clientX - x0; x0 = null;
+      if (Math.abs(dx) > 50) go(cur + (dx < 0 ? 1 : -1));
+    });
+  })();
+  </script>
+</body>
+</html>
