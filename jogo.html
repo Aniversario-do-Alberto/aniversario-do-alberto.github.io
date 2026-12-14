@@ -86,6 +86,7 @@
   "use strict";
   var W = 400, H = 720;                 // mundo lógico (retrato)
   var GROUND = H * 0.79;
+  var MAX_VIDAS = 5;
   var cv = document.getElementById("c"), ctx = cv.getContext("2d");
   var scale = 1, offX = 0;
 
@@ -139,7 +140,7 @@
   var st, P;
   function reset() {
     st = { running: false, over: false, t: 0, speed: 250, dist: 0, score: 0, lives: 3, inv: 0, shake: 0,
-      obs: [], items: [], parts: [], floats: [], nextObs: 1.2, nextItem: 0.6, banner: null, nextMilestone: 10 };
+      obs: [], items: [], parts: [], floats: [], nextObs: 1.2, nextItem: 0.6, banner: null, nextMilestone: 10, nextLife: 100 };
     P = { x: 86, y: GROUND, vy: 0, onGround: true, jumps: 0, run: 0 };
     updateHud();
   }
@@ -247,8 +248,22 @@
   }
   function milestone() {
     var msgs = ["Uhuu! 🎉", "Rugido de campeão! 🦖", "Que aventura! ✨", "Parabéns, Alberto! 🎂", "Imbatível! 🏆"];
-    st.banner = { txt: st.nextMilestone + " balões! " + msgs[Math.floor(st.nextMilestone / 10 - 1) % msgs.length], life: 2.2 };
-    st.nextMilestone += 10; confetti(); sfx.roar();
+    var m = st.nextMilestone;
+    st.nextMilestone += 10;
+    if (st.score >= st.nextLife) { vidaExtra(); return; }
+    st.banner = { l1: m + " balões!", l2: msgs[Math.floor(m / 10 - 1) % msgs.length], life: 2.2 };
+    confetti(); sfx.roar();
+  }
+  // vida extra a cada 100 balões (até 5 corações)
+  function vidaExtra() {
+    var marco = st.nextLife;
+    st.nextLife += 100;
+    var ganhou = st.lives < MAX_VIDAS;
+    if (ganhou) st.lives++;
+    updateHud();
+    st.banner = { l1: marco + " balões! 🎉", l2: ganhou ? "Vida extra! ❤️" : "Corações cheios! ❤️", life: 2.6, life0: 2.6, cor: "#e5484d" };
+    sparkle(P.x, P.y - 60, "#e5484d", 22); confetti(); sfx.cake();
+    floatText(P.x, P.y - 110, "+1 ❤️", "#e5484d");
   }
   function hit() {
     st.lives--; st.inv = 1.6; st.shake = 0.35; sfx.hit(); updateHud();
@@ -270,7 +285,7 @@
   }
   function updateHud() {
     document.getElementById("hudScore").textContent = st.score;
-    var h = ""; for (var i = 0; i < 3; i++) h += i < st.lives ? "❤️" : "🤍";
+    var h = "", n = Math.max(3, st.lives); for (var i = 0; i < n; i++) h += i < st.lives ? "❤️" : "🤍";
     document.getElementById("hudLives").textContent = h;
   }
   function start() {
@@ -472,12 +487,22 @@
   }
   function drawBanner() {
     if (!st.banner) return;
-    var b = st.banner, a = Math.min(1, b.life * 2, (2.2 - b.life) * 4);
+    // duas linhas (número + mensagem), fonte reduzida até caber na largura da tela
+    var b = st.banner, L = b.life0 || 2.2, a = Math.min(1, b.life * 2, (L - b.life) * 4);
     ctx.save(); ctx.globalAlpha = a; ctx.translate(W / 2, H * 0.27); ctx.scale(0.9 + a * 0.1, 0.9 + a * 0.1);
-    ctx.font = "700 28px Fredoka, sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    var w = ctx.measureText(b.txt).width + 36;
-    ctx.fillStyle = "#ff8a1f"; rr(-w / 2, -26, w, 52, 26); ctx.fill();
-    ctx.fillStyle = "#fff"; ctx.fillText(b.txt, 0, 1);
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    var maxW = W - 56, f1 = 30, f2 = 22;
+    ctx.font = "700 " + f1 + "px Fredoka, sans-serif";
+    while (ctx.measureText(b.l1).width > maxW && f1 > 14) { f1--; ctx.font = "700 " + f1 + "px Fredoka, sans-serif"; }
+    var w1 = ctx.measureText(b.l1).width;
+    ctx.font = "600 " + f2 + "px Fredoka, sans-serif";
+    while (b.l2 && ctx.measureText(b.l2).width > maxW && f2 > 12) { f2--; ctx.font = "600 " + f2 + "px Fredoka, sans-serif"; }
+    var w2 = b.l2 ? ctx.measureText(b.l2).width : 0;
+    var w = Math.max(w1, w2) + 36, h = b.l2 ? f1 + f2 + 26 : f1 + 22;
+    ctx.fillStyle = b.cor || "#ff8a1f"; rr(-w / 2, -h / 2, w, h, Math.min(26, h / 2)); ctx.fill();
+    ctx.fillStyle = "#fff";
+    ctx.font = "700 " + f1 + "px Fredoka, sans-serif"; ctx.fillText(b.l1, 0, b.l2 ? -f2 / 2 - 2 : 1);
+    if (b.l2) { ctx.font = "600 " + f2 + "px Fredoka, sans-serif"; ctx.fillText(b.l2, 0, f1 / 2 + 3); }
     ctx.restore();
   }
   function drawTitle() {
