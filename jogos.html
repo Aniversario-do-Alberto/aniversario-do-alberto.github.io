@@ -6,7 +6,7 @@
 <title>Jogos do Alberto 🎮</title>
 <meta name="theme-color" content="#173f1d">
 <meta property="og:title" content="Jogos do Alberto 🎮">
-<meta property="og:description" content="Corrida, memória, quebra-cabeça e comilança com o Alberto e os dinossauros!">
+<meta property="og:description" content="Corrida, memória, quebra-cabeça, comilança e jogo da velha com o Alberto e os dinossauros!">
 <meta property="og:image" content="https://aniversario-do-alberto.github.io/assets/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
@@ -24,7 +24,7 @@
     box-shadow:0 6px 0 rgba(0,0,0,.25);transition:transform .12s}
   .game:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
   .art{flex:none;width:96px;height:96px;border-radius:18px;display:grid;place-items:center;font-size:44px;overflow:hidden;position:relative}
-  .a1{background:linear-gradient(180deg,#7cc6e8,#ffe2a8 60%,#7cc142 61%)}
+  .a1{background:url(assets/corrida-card.jpg) center/cover;box-shadow:inset 0 0 0 3px rgba(255,255,255,.6)}
   .a2{background:#2f8a3a;display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:6px}
   .a2 img{width:100%;height:100%;object-fit:cover;border-radius:7px}
   .a3{background:#e8cf9a;background-image:
@@ -36,6 +36,12 @@
       linear-gradient(transparent 32%,rgba(255,255,255,.8) 32% 34%,transparent 34% 65%,rgba(255,255,255,.8) 65% 67%,transparent 67%)}
   .a4{background:#ead3a0;box-shadow:inset 0 0 0 7px #2f7a2a}
   .a4 i{position:absolute;right:12px;bottom:10px;font-size:22px;font-style:normal}
+  .a6{background:#c9a66b;display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr);place-items:stretch;gap:4px;padding:6px;box-shadow:inset 0 0 0 3px #a7834a}
+  .a6 span{background:#f3e3c3;border-radius:7px;display:grid;place-items:center;box-shadow:inset 0 -2px 0 #dcc497}
+  .a6 span.w{background:#ffe27a;box-shadow:inset 0 -2px 0 #e0b93a}
+  .a6 i{width:92%;height:92%;border-radius:50%;background-size:cover;background-position:center}
+  .a6 .v0{background-image:url(assets/velha/trex.jpg);box-shadow:0 0 0 2px #ff8a1f}
+  .a6 .v1{background-image:url(assets/velha/braquio.jpg);box-shadow:0 0 0 2px #3fa7ff}
   .txt b{display:block;font-size:21px;color:var(--green-d)}
   .txt span{display:block;font-size:15px;color:#6b4f33;margin-top:2px}
   .tag{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:#fff;background:var(--orange);border-radius:999px;padding:2px 10px}
@@ -52,7 +58,7 @@
   <p class="sub">Escolha uma aventura!</p>
 
   <a class="game" href="jogo.html">
-    <div class="art a1">🦖</div>
+    <div class="art a1" role="img" aria-label="Alberto montado no T-Rex"></div>
     <div class="txt"><b>Corrida do Alberto</b><span>Pule as pedras e pegue os balões dourados!</span><em class="tag">Toque para pular</em></div>
     <span class="go">›</span>
   </a>
@@ -68,7 +74,12 @@
   </a>
   <a class="game" href="comilanca.html">
     <div class="art a4">🦖<i>🍫</i></div>
-    <div class="txt"><b>Comilança do T-Rex</b><span>Coma os brigadeiros e fuja dos pterodáctilos!</span><em class="tag">Novo!</em></div>
+    <div class="txt"><b>Comilança do T-Rex</b><span>Coma os brigadeiros e fuja dos pterodáctilos!</span><em class="tag">Com ranking 🏆</em></div>
+    <span class="go">›</span>
+  </a>
+  <a class="game" href="velha.html">
+    <div class="art a6"><span class="w"><i class="v0"></i></span><span><i class="v1"></i></span><span></span><span></span><span class="w"><i class="v0"></i></span><span><i class="v1"></i></span><span><i class="v1"></i></span><span></span><span class="w"><i class="v0"></i></span></div>
+    <div class="txt"><b>Jogo da Velha dos Dinos</b><span>T-Rex contra Braquiossauro! Jogue com um amigo ou contra o computador.</span><em class="tag">Novo! · 2 jogadores</em></div>
     <span class="go">›</span>
   </a>
   <button class="rank-btn" id="btnRank">🏆 Ranking da competição</button>

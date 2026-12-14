@@ -50,7 +50,11 @@ body{
   font-size:14px;font-weight:500;letter-spacing:.2px;
   animation:down .7s ease both;
 }
-.egg-btn{position:relative;display:block;margin:4px auto 0;width:92px;height:118px;border:0;background:none;padding:0;cursor:pointer}
+.egg-btn{position:relative;display:block;margin:4px auto 0;width:92px;height:118px;border:0;background:none;padding:0;cursor:pointer;animation:hop 2.2s ease-in-out infinite}
+.egg-shadow{animation:hopSombra 2.2s ease-in-out infinite}
+.intro.out .egg-btn,.intro.out .egg-shadow{animation:none}
+@keyframes hop{0%,55%,100%{transform:translateY(0)}63%{transform:translateY(-18px)}71%{transform:translateY(0)}77%{transform:translateY(-7px)}83%{transform:translateY(0)}}
+@keyframes hopSombra{0%,55%,100%{transform:translateY(0) scale(1);opacity:1}63%{transform:translateY(18px) scale(.65);opacity:.5}71%{transform:translateY(0) scale(1);opacity:1}77%{transform:translateY(7px) scale(.85);opacity:.75}83%{transform:translateY(0) scale(1);opacity:1}}
 .egg{width:100%;height:100%;overflow:visible;animation:wobble 2.2s ease-in-out infinite;transform-origin:50% 90%;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35))}
 .egg-top,.egg-bot{transition:transform .7s cubic-bezier(.3,1.4,.5,1), opacity .6s ease .3s;transform-box:fill-box;transform-origin:50% 100%}
 .egg-shadow{position:absolute;left:50%;bottom:-2px;width:80px;height:12px;margin-left:-40px;border-radius:50%;background:rgba(0,0,0,.35);filter:blur(3px)}
@@ -273,10 +277,13 @@ input[readonly]{background:#f3ecdc;color:var(--muted)}
 .btn-extras{
   display:flex;align-items:center;gap:10px;width:100%;margin-top:12px;padding:10px 14px;cursor:pointer;
   font:inherit;color:#fff;text-align:left;border:0;border-radius:18px;
-  background:linear-gradient(135deg,#5b2a86,#8b3fc7 55%,#c062e0);box-shadow:0 4px 0 #3d1a5c,0 8px 18px rgba(91,42,134,.3);
-  transition:transform .12s ease;animation:rise .8s ease .7s both;
+  background:rgba(255,255,255,.07);border:1.5px solid rgba(255,255,255,.3);
+  backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);
+  transition:transform .12s ease,background .2s ease;animation:rise .8s ease .7s both;
 }
-.btn-extras:active{transform:translateY(3px)}
+.btn-extras:hover{background:rgba(255,255,255,.14)}
+.btn-extras:active{transform:translateY(2px)}
+.btn-extras .adv-txt small{opacity:.75}
 .btn-extras .adv-txt b{font-size:17px}
 .fossil{flex:none;width:30px;height:30px;color:#f3e3c3;opacity:.75;transform:rotate(-12deg);filter:drop-shadow(0 1px 1px rgba(0,0,0,.3))}
 .btn-extras{justify-content:center}
@@ -286,6 +293,15 @@ input[readonly]{background:#f3ecdc;color:var(--muted)}
 #extras .modal-head{margin:0 -14px 14px;padding:18px 56px 14px 16px}
 #extras .modal-head h2{font-size:22px}
 @media (max-width:340px){ #extras .extras-list{grid-template-columns:1fr} }
-.btn-sound.chama{animation:pulse 1.4s ease-in-out infinite}
-@keyframes pulse{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,255,255,.5)}50%{transform:scale(1.12);box-shadow:0 0 0 8px rgba(255,255,255,0)}}
+.btn-sound.chama{animation:pulseSom 1.4s ease-in-out infinite}
+@keyframes pulseSom{0%,100%{transform:scale(1);box-shadow:0 0 0 0 rgba(255,255,255,.5)}50%{transform:scale(1.12);box-shadow:0 0 0 8px rgba(255,255,255,0)}}
 .extras-list{padding-bottom:4px}
+
+/* Extras: um abaixo do outro */
+#extras .extras-list{grid-template-columns:1fr;gap:10px;margin-top:0}
+#extras .adv{padding:12px 16px;min-height:78px;gap:14px}
+#extras .adv::after{content:"›";flex:none;font-size:30px;line-height:1;font-weight:700;opacity:.85}
+#extras .adv-txt b{font-size:19px}
+#extras .adv-txt small{font-size:14px}
+#extras .adv-thumbs img{width:40px;height:56px}
+#extras .adv-emoji{font-size:32px;min-width:66px;text-align:center}

@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Jogo da Velha dos Dinos 🦖</title>
+<meta name="theme-color" content="#173f1d">
+<meta property="og:title" content="Jogo da Velha dos Dinos">
+<meta property="og:description" content="T-Rex contra Braquiossauro! Jogue com um amigo ou contra o computador.">
+<meta property="og:image" content="https://aniversario-do-alberto.github.io/assets/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--green:#2f8a3a;--green-d:#1e5e27;--orange:#ff8a1f;--orange-d:#c25e05;--cream:#fff8ec;--ink:#3b2412}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{font-family:Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;
+    background:radial-gradient(circle at 50% -10%,#3f8a35,#173f1d 70%) fixed;
+    padding:calc(10px + env(safe-area-inset-top,0px)) 14px calc(18px + env(safe-area-inset-bottom,0px))}
+  .wrap{max-width:420px;margin:0 auto}
+  .top{display:flex;align-items:center;justify-content:space-between}
+  .pill{display:inline-flex;align-items:center;gap:5px;background:rgba(255,248,236,.94);border-radius:999px;padding:7px 12px;font-weight:700;font-size:15px;color:var(--green-d);text-decoration:none;border:0;font-family:inherit;box-shadow:0 3px 0 rgba(0,0,0,.18);cursor:pointer}
+  h1{color:#fff;text-align:center;margin:8px 0 10px;font-size:26px;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+  .opts{display:flex;justify-content:center;gap:6px;margin:0 0 8px;flex-wrap:wrap}
+  .opts button{border:0;font:inherit;font-weight:600;font-size:15px;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;cursor:pointer}
+  .opts button.on{background:var(--orange);box-shadow:0 3px 0 var(--orange-d)}
+  .opts.small button{font-size:13.5px;padding:5px 12px}
+  .score{display:flex;gap:8px;margin:6px 0 10px}
+  .pl{flex:1;display:flex;align-items:center;gap:8px;background:rgba(255,248,236,.94);border-radius:18px;padding:8px 10px;border:3px solid transparent;transition:border-color .2s,transform .2s}
+  .pl.turn{border-color:#ffc52e;transform:translateY(-2px)}
+  .pc{display:block;border-radius:50%;background-size:cover;background-position:center}
+  .pc.p0{background-image:url(assets/velha/trex.jpg);box-shadow:0 0 0 4px #ff8a1f,0 4px 8px rgba(0,0,0,.3)}
+  .pc.p1{background-image:url(assets/velha/braquio.jpg);box-shadow:0 0 0 4px #3fa7ff,0 4px 8px rgba(0,0,0,.3)}
+  .opts .bi{width:22px;height:22px;vertical-align:-5px;margin-right:4px}
+  .pl .pc{width:42px;height:42px;flex:none;margin:3px}
+  .pl .nm{font-size:13px;color:#6b4f33;line-height:1.1}
+  .pl b{display:block;font-size:22px;color:var(--green-d);line-height:1}
+  .pl.draws{flex:.6;justify-content:center;text-align:center}
+  .msg{color:#fff;text-align:center;font-size:18px;font-weight:600;min-height:26px;margin:0 0 10px;text-shadow:0 2px 4px rgba(0,0,0,.3)}
+  .board{position:relative;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:8px;border-radius:22px;
+    background:#c9a66b;box-shadow:0 10px 30px rgba(0,0,0,.4),inset 0 0 0 4px #a7834a}
+  .cell{aspect-ratio:1;border:0;border-radius:14px;background:#f3e3c3;box-shadow:inset 0 -4px 0 #dcc497;font-size:clamp(40px,17vw,70px);line-height:1;cursor:pointer;display:grid;place-items:center;padding:0;font-family:inherit}
+  .cell:disabled{cursor:default}
+  .cell .pc{width:80%;height:80%;animation:pop .35s cubic-bezier(.2,1.6,.4,1) both}
+  .cell.win{background:#ffe27a;box-shadow:inset 0 -4px 0 #e0b93a}
+  .cell.win .pc{animation:dance .6s ease-in-out infinite alternate}
+  .row{display:flex;gap:8px;margin-top:14px}
+  .row button{flex:1;border:0;border-radius:16px;padding:12px;font:inherit;font-weight:700;font-size:16px;cursor:pointer;background:rgba(255,248,236,.94);color:var(--green-d);box-shadow:0 4px 0 rgba(0,0,0,.25)}
+  .row button.main{background:linear-gradient(180deg,#5fbf4a,var(--green));color:#fff;box-shadow:0 4px 0 var(--green-d)}
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
+  .confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall linear forwards}
+  [hidden]{display:none!important}
+  @keyframes pop{from{opacity:0;transform:scale(.3) rotate(-20deg)}}
+  @keyframes dance{from{transform:rotate(-8deg) scale(1)}to{transform:rotate(8deg) scale(1.12)}}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top"><a class="pill" href="jogos.html">← Jogos</a></div>
+  <h1>Jogo da Velha dos Dinos</h1>
+
+  <div class="opts" id="modes">
+    <button data-m="cpu" class="on"><img class="bi" src="assets/velha/robo.svg" alt="">Contra o computador</button>
+    <button data-m="2p">👫 2 jogadores</button>
+  </div>
+  <div class="opts small" id="levels">
+    <button data-l="0">Fácil</button>
+    <button data-l="1" class="on">Médio</button>
+    <button data-l="2">Difícil</button>
+  </div>
+
+  <div class="score">
+    <div class="pl" id="p0"><span class="pc p0"></span><span><span class="nm" id="n0">Você</span><b id="s0">0</b></span></div>
+    <div class="pl draws"><span><span class="nm">Empates</span><b id="sd">0</b></span></div>
+    <div class="pl" id="p1"><span class="pc p1"></span><span><span class="nm" id="n1">Computador</span><b id="s1">0</b></span></div>
+  </div>
+
+  <p class="msg" id="msg"></p>
+  <div class="board" id="board"></div>
+
+  <div class="row">
+    <button id="btnReset">Zerar placar</button>
+    <button id="btnNew" class="main">Nova partida</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var ICON = ["🦖", "🦕"];
+  ["trex.jpg", "braquio.jpg", "robo.svg"].forEach(function (f) { new Image().src = "assets/velha/" + f; });
+  var LINES = [[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];
+  var mode = "cpu", level = 1;
+  var cells = [], board, turn, starter = 1, over = false, thinking = false, gameId = 0;
+  var score = { 0: 0, 1: 0, d: 0 };
+
+  for (var i = 0; i < 9; i++) {
+    var c = document.createElement("button");
+    c.className = "cell"; c.setAttribute("aria-label", "Casa " + (i + 1));
+    c.addEventListener("click", (function (k) { return function () { tap(k); }; })(i));
+    $("board").appendChild(c); cells.push(c);
+  }
+
+  function names() {
+    if (mode === "cpu") return ["Você", "Computador"];
+    return ["T-Rex", "Braquiossauro"];
+  }
+  function winner(b) {
+    for (var i = 0; i < LINES.length; i++) {
+      var l = LINES[i];
+      if (b[l[0]] !== null && b[l[0]] === b[l[1]] && b[l[1]] === b[l[2]]) return { p: b[l[0]], line: l };
+    }
+    return b.indexOf(null) < 0 ? { p: "d" } : null;
+  }
+
+  function newGame() {
+    board = [null, null, null, null, null, null, null, null, null];
+    over = false; thinking = false; gameId++;
+    starter = 1 - starter;           // alterna quem começa
+    turn = starter;
+    cells.forEach(function (c) { c.innerHTML = ""; c.className = "cell"; c.disabled = false; });
+    render();
+    if (mode === "cpu" && turn === 1) cpuMove();
+  }
+
+  function render() {
+    var n = names();
+    $("n0").textContent = n[0]; $("n1").textContent = n[1];
+    $("s0").textContent = score[0]; $("s1").textContent = score[1]; $("sd").textContent = score.d;
+    $("p0").classList.toggle("turn", !over && turn === 0);
+    $("p1").classList.toggle("turn", !over && turn === 1);
+    $("levels").hidden = mode !== "cpu";
+    if (!over) {
+      if (mode === "cpu") $("msg").textContent = turn === 0 ? "Sua vez! Você é o T-Rex " + ICON[0] : "O computador está pensando…";
+      else $("msg").textContent = "Vez do " + n[turn] + " " + ICON[turn];
+    }
+  }
+
+  function place(k, p) {
+    board[k] = p;
+    cells[k].innerHTML = '<span class="pc p' + p + '"></span>';
+    cells[k].disabled = true;
+    var w = winner(board);
+    if (w) return finish(w);
+    turn = 1 - p;
+    render();
+    if (mode === "cpu" && turn === 1) cpuMove();
+  }
+
+  function tap(k) {
+    if (over || thinking || board[k] !== null) return;
+    if (mode === "cpu" && turn !== 0) return;
+    place(k, turn);
+  }
+
+  function finish(w) {
+    over = true;
+    cells.forEach(function (c) { c.disabled = true; });
+    var n = names();
+    if (w.p === "d") {
+      score.d++;
+      $("msg").textContent = "Deu velha! Empate 🤝";
+    } else {
+      score[w.p]++;
+      w.line.forEach(function (k) { cells[k].classList.add("win"); });
+      if (mode === "cpu") $("msg").textContent = w.p === 0 ? "Você venceu! 🎉" : "O computador venceu! Tente de novo 💪";
+      else $("msg").textContent = n[w.p] + " venceu! " + ICON[w.p] + " 🎉";
+      if (mode === "2p" || w.p === 0) confetti();
+    }
+    render();
+  }
+
+  // ---------- Computador ----------
+  function free(b) { var r = []; for (var i = 0; i < 9; i++) if (b[i] === null) r.push(i); return r; }
+  function rand(a) { return a[Math.floor(Math.random() * a.length)]; }
+  function findWin(b, p) {
+    var f = free(b);
+    for (var i = 0; i < f.length; i++) { b[f[i]] = p; var w = winner(b); b[f[i]] = null; if (w && w.p === p) return f[i]; }
+    return -1;
+  }
+  function minimax(b, p, depth) {
+    var w = winner(b);
+    if (w) return w.p === 1 ? 10 - depth : w.p === 0 ? depth - 10 : 0;
+    var f = free(b), best = p === 1 ? -99 : 99;
+    for (var i = 0; i < f.length; i++) {
+      b[f[i]] = p;
+      var s = minimax(b, 1 - p, depth + 1);
+      b[f[i]] = null;
+      best = p === 1 ? Math.max(best, s) : Math.min(best, s);
+    }
+    return best;
+  }
+  function bestMove(b) {
+    var f = free(b), best = -99, moves = [];
+    for (var i = 0; i < f.length; i++) {
+      b[f[i]] = 1;
+      var s = minimax(b, 0, 1);
+      b[f[i]] = null;
+      if (s > best) { best = s; moves = [f[i]]; } else if (s === best) moves.push(f[i]);
+    }
+    return rand(moves);
+  }
+  function chooseMove() {
+    var b = board.slice(), f = free(b);
+    if (level === 0) {                       // Fácil: às vezes aproveita a vitória, resto aleatório
+      var w0 = findWin(b, 1);
+      return (w0 >= 0 && Math.random() < 0.5) ? w0 : rand(f);
+    }
+    if (level === 1) {                       // Médio: ganha, bloqueia, às vezes erra
+      var w = findWin(b, 1); if (w >= 0) return w;
+      var bl = findWin(b, 0); if (bl >= 0 && Math.random() < 0.85) return bl;
+      if (Math.random() < 0.35) return rand(f);
+      return bestMove(b);
+    }
+    return bestMove(b);                      // Difícil: não perde nunca
+  }
+  function cpuMove() {
+    thinking = true;
+    var g = gameId;
+    setTimeout(function () {
+      if (over || g !== gameId) return;
+      thinking = false;
+      place(chooseMove(), 1);
+    }, 550 + Math.random() * 350);
+  }
+
+  // ---------- Confete ----------
+  function confetti() {
+    var box = document.createElement("div"); box.className = "confetti";
+    var cols = ["#ffc52e", "#ff8a1f", "#5fbf4a", "#3fa7ff", "#c062e0", "#fff"];
+    for (var i = 0; i < 60; i++) {
+      var p = document.createElement("i");
+      p.style.left = Math.random() * 100 + "vw";
+      p.style.background = cols[i % cols.length];
+      p.style.animationDuration = 1.6 + Math.random() * 1.6 + "s";
+      p.style.animationDelay = Math.random() * .5 + "s";
+      box.appendChild(p);
+    }
+    document.body.appendChild(box);
+    setTimeout(function () { box.remove(); }, 4000);
+  }
+
+  // ---------- Botões ----------
+  function pick(groupId, attr, cb) {
+    [].forEach.call($(groupId).children, function (b) {
+      b.addEventListener("click", function () {
+        [].forEach.call($(groupId).children, function (x) { x.classList.toggle("on", x === b); });
+        cb(b.getAttribute(attr));
+      });
+    });
+  }
+  pick("modes", "data-m", function (m) {
+    if (m === mode) return;
+    mode = m; score = { 0: 0, 1: 0, d: 0 }; starter = 1; newGame();
+  });
+  pick("levels", "data-l", function (l) {
+    level = +l; score = { 0: 0, 1: 0, d: 0 }; starter = 1; newGame();
+  });
+  $("btnNew").addEventListener("click", newGame);
+  $("btnReset").addEventListener("click", function () { score = { 0: 0, 1: 0, d: 0 }; render(); });
+
+  newGame();
+})();
+</script>
+</body>
+</html>
