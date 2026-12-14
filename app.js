@@ -235,15 +235,10 @@
   ["fFone", "vFone"].forEach(function (id) {
     $(id).addEventListener("input", function (e) { e.target.value = maskFone(e.target.value); });
   });
-  $("vCod").addEventListener("input", function (e) {
-    var c = e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, "");
-    if (c.indexOf("ALB") === 0) c = c.slice(3);
-    e.target.value = c ? "ALB-" + c.slice(0, 5) : "";
-  });
 
   // ---------- Modos do formulário: nova confirmação x alteração ----------
   var verify = $("verify");
-  var editing = null; // { whatsapp, codigo } depois da dupla verificação
+  var editing = null; // { whatsapp } quando está alterando uma confirmação
 
   function showView(v) {
     form.hidden = v !== "form"; verify.hidden = v !== "verify"; done.hidden = v !== "done";
@@ -262,12 +257,12 @@
     setMode(null);
     showView("form"); renderCounts(); syncPresenca();
   }
-  function openVerify(fone, codigo) {
+  function openVerify(fone) {
     $("vFone").value = fone ? maskFone(fone) : "";
-    $("vCod").value = codigo || "";
     $("vErr").textContent = "";
     showView("verify");
-    setTimeout(function () { (fone ? $("vCod") : $("vFone")).focus(); }, 50);
+    if (fone && fone.length >= 10) buscar(fone);
+    else setTimeout(function () { $("vFone").focus(); }, 50);
   }
   function fillForm(d) {
     $("fNome").value = d.nome || "";
@@ -279,11 +274,9 @@
     renderCounts(); syncPresenca();
   }
 
-  $("btnGoEdit").addEventListener("click", function () {
-    openVerify($("fFone").value.replace(/\D/g, ""), "");
-  });
+  $("btnGoEdit").addEventListener("click", function () { openVerify(""); });
   $("btnDupEdit").addEventListener("click", function () {
-    openVerify($("fFone").value.replace(/\D/g, ""), "");
+    openVerify($("fFone").value.replace(/\D/g, ""));
   });
   $("btnBackForm").addEventListener("click", function () {
     var s = loadSaved();
@@ -291,20 +284,21 @@
   });
   $("btnEdit").addEventListener("click", function () {
     var s = loadSaved() || {};
-    openVerify(s.whatsapp || "", s.codigo || "");
+    openVerify(s.whatsapp || "");
   });
 
   verify.addEventListener("submit", function (e) {
     e.preventDefault();
-    var err = $("vErr"); err.textContent = "";
     var fone = $("vFone").value.replace(/\D/g, "");
-    var cod = $("vCod").value.trim();
-    if (fone.length < 10) { err.textContent = "Digite o WhatsApp com DDD."; $("vFone").focus(); return; }
-    if (cod.replace(/[^A-Z0-9]/gi, "").length < 8) { err.textContent = "Digite o código completo (ALB-XXXXX)."; $("vCod").focus(); return; }
+    if (fone.length < 10) { $("vErr").textContent = "Digite o WhatsApp com DDD."; $("vFone").focus(); return; }
+    buscar(fone);
+  });
+  function buscar(fone) {
+    var err = $("vErr"); err.textContent = "";
     var btn = $("btnVerify");
-    btn.disabled = true; btn.textContent = "Verificando…";
-    var reset = function () { btn.disabled = false; btn.textContent = "Verificar"; };
-    fetch(C.SCRIPT_URL, { method: "POST", body: JSON.stringify({ acao: "buscar", whatsapp: fone, codigo: cod }) })
+    btn.disabled = true; btn.textContent = "Buscando…";
+    var reset = function () { btn.disabled = false; btn.textContent = "Continuar"; };
+    fetch(C.SCRIPT_URL, { method: "POST", body: JSON.stringify({ acao: "buscar", whatsapp: fone }) })
       .then(function (r) { return r.json(); })
       .then(function (res) {
         reset();
@@ -313,12 +307,12 @@
             (res.restantes >= 0 && res.restantes < 3 ? " Restam " + res.restantes + " tentativa(s)." : "");
           return;
         }
-        setMode({ whatsapp: res.dados.whatsapp, codigo: res.dados.codigo });
+        setMode({ whatsapp: res.dados.whatsapp });
         fillForm(res.dados);
         showView("form");
       })
       .catch(function () { reset(); err.textContent = "Sem conexão. Verifique a internet e tente de novo."; });
-  });
+  }
 
   function openModal() {
     var s = loadSaved();
@@ -341,26 +335,8 @@
       ? d.nome + ", esperamos " + (d.total === 1 ? "você" : "vocês (" + d.total + " pessoas)") + " no dia 19! 🎈"
       : "Obrigado por avisar, " + d.nome + ". Vamos sentir sua falta! 💚";
     $("doneNote").textContent = note || (fresh ? "" : "Este aparelho já enviou uma confirmação.");
-    $("codeBox").hidden = !d.codigo;
-    if (d.codigo) {
-      $("codeTxt").textContent = d.codigo;
-      $("btnCopy").textContent = "Copiar";
-      $("btnWaSave").href = "https://wa.me/?text=" + encodeURIComponent(
-        "🦖 Convite do aniversário do " + C.nome + "\nMeu código de confirmação: " + d.codigo +
-        "\n(use junto com este WhatsApp para alterar a resposta)\n" + location.href.split("#")[0]);
-    }
     if (fresh && vai) confetti();
   }
-  $("btnCopy").addEventListener("click", function () {
-    var t = $("codeTxt").textContent, b = this;
-    var ok = function () { b.textContent = "Copiado ✔"; };
-    if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(t).then(ok, function () {});
-    else {
-      var r = document.createRange(); r.selectNodeContents($("codeTxt"));
-      var sel = getSelection(); sel.removeAllRanges(); sel.addRange(r);
-      try { document.execCommand("copy"); ok(); } catch (e) {}
-    }
-  });
 
   form.addEventListener("submit", function (e) {
     e.preventDefault();
@@ -381,7 +357,7 @@
     };
     data.total = data.adultos + data.criancas;
     var edit = editing;
-    if (edit) { data.acao = "alterar"; data.whatsapp = edit.whatsapp; data.codigo = edit.codigo; }
+    if (edit) { data.acao = "alterar"; data.whatsapp = edit.whatsapp; }
 
     var btn = $("btnSend");
     var label = btn.textContent;
@@ -401,12 +377,12 @@
         reset();
         if (res.ok) {
           var rec = { nome: data.nome, whatsapp: data.whatsapp, presenca: data.presenca, adultos: data.adultos,
-            criancas: data.criancas, mensagem: data.mensagem, total: data.total, codigo: res.codigo || (edit && edit.codigo) };
+            criancas: data.criancas, mensagem: data.mensagem, total: data.total };
           save(rec); setMode(null);
           showDone(rec, !edit || rec.presenca === "Sim", edit ? "✔ Confirmação alterada com sucesso." : "");
         } else if (res.duplicate) {
           err.textContent = "Este WhatsApp já confirmou presença" + (res.nome ? " (" + res.nome + ")" : "") +
-            ". Para mudar a resposta, use o código que você recebeu:";
+            ".";
           $("btnDupEdit").hidden = false;
         } else err.textContent = res.error || "Não foi possível enviar. Tente novamente.";
       })

@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="pt-BR">
 <head>
   <meta charset="utf-8">
@@ -65,11 +65,15 @@
         <div class="specials intro-specials">
           <a class="adv" href="aventuras.html">
             <span class="adv-thumbs" aria-hidden="true"><img src="assets/videos/oi-alberto.jpg" alt=""><img src="assets/videos/o-bolo.jpg" alt=""></span>
-            <span class="adv-txt"><b>Aventuras</b><small>30 vídeos 🎬</small></span>
+            <span class="adv-txt"><b>Aventuras</b><small>29 vídeos 🎬</small></span>
           </a>
           <a class="adv adv-guia" href="dinossauros.html">
             <span class="adv-thumbs" aria-hidden="true"><img src="assets/guia/triceratops.jpg" alt=""><img src="assets/guia/estegossauro.jpg" alt=""></span>
             <span class="adv-txt"><b>Guia dos Dinos</b><small>9 dinos 🦕</small></span>
+          </a>
+          <a class="adv adv-jogo" href="jogo.html">
+            <span class="adv-emoji" aria-hidden="true">🦖🎈</span>
+            <span class="adv-txt"><b>Corrida do Alberto</b><small>Jogue e pegue os balões! 🎮</small></span>
           </a>
         </div>
         <p class="hint"><svg class="ic"><use href="#i-sound"/></svg> Toque e ligue o som</p>
@@ -92,13 +96,17 @@
             <span class="adv-thumbs" aria-hidden="true">
               <img src="assets/videos/oi-alberto.jpg" alt=""><img src="assets/videos/o-bolo.jpg" alt="">
             </span>
-            <span class="adv-txt"><b>Aventuras</b><small>30 vídeos 🎬</small></span>
+            <span class="adv-txt"><b>Aventuras</b><small>29 vídeos 🎬</small></span>
           </a>
           <a class="adv adv-guia" href="dinossauros.html">
             <span class="adv-thumbs" aria-hidden="true">
               <img src="assets/guia/triceratops.jpg" alt=""><img src="assets/guia/estegossauro.jpg" alt="">
             </span>
             <span class="adv-txt"><b>Guia dos Dinos</b><small>9 dinos 🦕</small></span>
+          </a>
+          <a class="adv adv-jogo" href="jogo.html">
+            <span class="adv-emoji" aria-hidden="true">🦖🎈</span>
+            <span class="adv-txt"><b>Corrida do Alberto</b><small>Jogue e pegue os balões! 🎮</small></span>
           </a>
         </div>
         <div class="tiles">
@@ -185,21 +193,15 @@
 
       <form id="verify" novalidate hidden>
         <div class="modal-head">
-          <div class="lock-badge" aria-hidden="true">🔐</div>
           <h2>Alterar confirmação</h2>
-          <p>Para sua segurança, confirme o <b>WhatsApp</b> usado e o <b>código</b> que você recebeu ao confirmar.</p>
+          <p>Digite o <b>WhatsApp</b> usado quando você confirmou.</p>
         </div>
         <label class="field">
           <span>WhatsApp usado na confirmação</span>
           <input id="vFone" type="tel" inputmode="numeric" autocomplete="tel" maxlength="16" placeholder="(64) 99999-9999">
         </label>
-        <label class="field">
-          <span>Código de confirmação</span>
-          <input id="vCod" type="text" autocomplete="off" autocapitalize="characters" spellcheck="false" maxlength="12" placeholder="ALB-XXXXX" class="code-input">
-          <small>Começa com ALB-. Se perdeu o código, peça aos pais do Alberto.</small>
-        </label>
         <p id="vErr" class="err" role="alert"></p>
-        <button id="btnVerify" type="submit" class="btn btn-primary btn-big">Verificar</button>
+        <button id="btnVerify" type="submit" class="btn btn-primary btn-big">Continuar</button>
         <button id="btnBackForm" type="button" class="link-btn">Voltar</button>
       </form>
 
@@ -207,15 +209,6 @@
         <div class="done-badge" aria-hidden="true"><svg class="ic"><use href="#i-check"/></svg></div>
         <h2 id="doneTitle">Presença confirmada!</h2>
         <p id="doneText"></p>
-        <div id="codeBox" class="code-box" hidden>
-          <span>Seu código de confirmação</span>
-          <b id="codeTxt"></b>
-          <small>Guarde este código: com ele e seu WhatsApp você pode alterar a resposta depois.</small>
-          <div class="code-actions">
-            <button id="btnCopy" type="button" class="btn btn-ghost">Copiar</button>
-            <a id="btnWaSave" class="btn btn-ghost" target="_blank" rel="noopener">Guardar no WhatsApp</a>
-          </div>
-        </div>
         <p id="doneNote" class="note"></p>
         <button id="btnDoneOk" class="btn btn-primary">Voltar ao convite</button>
         <button id="btnEdit" type="button" class="link-btn"><u>Alterar minha confirmação</u></button>

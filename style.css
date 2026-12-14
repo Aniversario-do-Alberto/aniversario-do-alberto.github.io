@@ -169,6 +169,8 @@ body{
   transition:transform .12s ease;
 }
 .adv:active{transform:translateY(3px)}
+.adv-jogo{grid-column:1/-1;background:linear-gradient(135deg,#2c5fa8,#3fa7ff 60%,#7cc6e8)!important;box-shadow:0 4px 0 #1d3f73,0 8px 18px rgba(30,70,130,.3)!important}
+.adv-emoji{flex:none;font-size:26px;line-height:1;letter-spacing:-4px}
 .adv-thumbs{display:flex;flex:none}
 .adv-thumbs img{width:34px;height:48px;object-fit:cover;border-radius:8px;border:2px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.3)}
 .adv-thumbs img+img{margin-left:-14px}
