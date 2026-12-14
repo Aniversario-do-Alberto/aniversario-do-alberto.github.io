@@ -1,0 +1,282 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Labirinto do Alberto 🌿</title>
+<meta name="theme-color" content="#173f1d">
+<meta property="og:title" content="Labirinto do Alberto">
+<meta property="og:description" content="Leve o Alberto e o T-Rex até o bolo de aniversário!">
+<meta property="og:image" content="https://aniversario-do-alberto.github.io/assets/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--green:#2f8a3a;--green-d:#1e5e27;--orange:#ff8a1f;--orange-d:#c25e05;--cream:#fff8ec;--ink:#3b2412}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;height:100%;overflow:hidden}
+  body{font-family:Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;
+    background:radial-gradient(circle at 50% -10%,#3f8a35,#173f1d 70%);display:flex;flex-direction:column;align-items:center;
+    padding:calc(10px + env(safe-area-inset-top,0px)) 12px calc(12px + env(safe-area-inset-bottom,0px))}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:8px;width:100%;max-width:520px}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,248,236,.94);border-radius:999px;padding:7px 13px;font-weight:700;font-size:16px;color:var(--green-d);text-decoration:none;border:0;font-family:inherit;box-shadow:0 3px 0 rgba(0,0,0,.18);cursor:pointer}
+  h1{color:#fff;margin:6px 0 0;font-size:24px;text-shadow:0 3px 0 rgba(0,0,0,.25);text-align:center}
+  .sub{color:#d7efc4;margin:0 0 6px;font-size:14px;text-align:center}
+  #stage{flex:1;min-height:0;width:100%;max-width:520px;display:grid;place-items:center;touch-action:none}
+  canvas{display:block;border-radius:18px;box-shadow:0 10px 30px rgba(0,0,0,.35);touch-action:none}
+  .pad{display:grid;grid-template-columns:repeat(3,62px);grid-template-rows:repeat(2,52px);gap:6px;margin-top:8px}
+  .pad button{border:0;border-radius:16px;background:rgba(255,248,236,.94);font-size:24px;color:var(--green-d);box-shadow:0 4px 0 rgba(0,0,0,.25);cursor:pointer;font-family:inherit;font-weight:700}
+  .pad button:active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+  .pad .u{grid-column:2}.pad .l{grid-column:1;grid-row:2}.pad .d{grid-column:2;grid-row:2}.pad .r{grid-column:3;grid-row:2}
+  .screen{position:fixed;inset:0;display:grid;place-items:center;padding:20px;background:rgba(10,30,14,.55);z-index:10}
+  .box{width:min(340px,100%);background:var(--cream);border-radius:28px;padding:22px 20px 18px;text-align:center;box-shadow:0 18px 40px rgba(0,0,0,.35);animation:pop .45s cubic-bezier(.2,1.5,.4,1) both}
+  .box h2{margin:0;color:var(--green-d);font-size:28px}
+  .box p{margin:8px 0;font-size:16px}
+  .big{font-size:56px;line-height:1;margin:4px 0}
+  .btn{display:block;width:100%;border:0;border-radius:18px;padding:13px;font:inherit;font-weight:700;font-size:19px;color:#fff;cursor:pointer;background:linear-gradient(180deg,#5fbf4a,var(--green));box-shadow:0 5px 0 var(--green-d);margin-top:10px;text-decoration:none}
+  .btn.alt{background:#fff;color:var(--green-d);border:2px solid var(--green);box-shadow:none;font-size:16px;padding:10px}
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
+  .confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall linear forwards}
+  [hidden]{display:none!important}
+  @keyframes pop{from{opacity:0;transform:scale(.8)}}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+  <div class="top">
+    <a class="pill" href="jogos.html">← Jogos</a>
+    <span class="pill">Nível <span id="lvl">1</span></span>
+    <span class="pill">🎈 <span id="bal">0</span>/<span id="balT">3</span></span>
+    <button class="pill" id="btnMute" aria-label="Som">🔊</button>
+  </div>
+  <h1>Labirinto do Alberto</h1>
+  <p class="sub">Leve o T-Rex até o bolo! Deslize o dedo ou use as setas.</p>
+  <div id="stage"><canvas id="c"></canvas></div>
+  <div class="pad" aria-label="Controles">
+    <button class="u" data-d="0,-1" aria-label="Cima">▲</button>
+    <button class="l" data-d="-1,0" aria-label="Esquerda">◀</button>
+    <button class="d" data-d="0,1" aria-label="Baixo">▼</button>
+    <button class="r" data-d="1,0" aria-label="Direita">▶</button>
+  </div>
+  <div class="confetti" id="confetti"></div>
+
+  <div class="screen" id="win" hidden>
+    <div class="box">
+      <div class="big">🎂</div>
+      <h2 id="winTitle">Chegou no bolo!</h2>
+      <p id="winText"></p>
+      <button class="btn" id="btnNext">Próximo nível ➜</button>
+      <button class="btn alt" id="btnAgain">Jogar este nível de novo</button>
+    </div>
+  </div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var cv = $("c"), ctx = cv.getContext("2d");
+  var NIVEIS = [[5, 7], [6, 8], [7, 10], [8, 11], [9, 13], [10, 14]];
+  var lvl = 1;
+  try { lvl = Math.max(1, Number(localStorage.getItem("labirinto-alberto-nivel")) || 1); } catch (e) {}
+  var C, R, cell, walls, P, goal, balloons, trail, anim = null, queue = null, won = false, t = 0, pW, pH;
+
+  // ---------- som ----------
+  var actx = null, muted = false;
+  try { muted = localStorage.getItem("jogo-alberto-mudo") === "1"; } catch (e) {}
+  $("btnMute").textContent = muted ? "🔇" : "🔊";
+  $("btnMute").onclick = function () { muted = !muted; this.textContent = muted ? "🔇" : "🔊"; try { localStorage.setItem("jogo-alberto-mudo", muted ? "1" : "0"); } catch (e) {} };
+  function beep(f, d, type, v) {
+    if (muted) return;
+    try {
+      if (!actx) actx = new (window.AudioContext || window.webkitAudioContext)();
+      if (actx.state === "suspended") actx.resume();
+      var tt = actx.currentTime, o = actx.createOscillator(), g = actx.createGain();
+      o.type = type || "triangle"; o.frequency.value = f;
+      g.gain.setValueAtTime(v || 0.12, tt); g.gain.exponentialRampToValueAtTime(0.001, tt + d);
+      o.connect(g); g.connect(actx.destination); o.start(tt); o.stop(tt + d + 0.02);
+    } catch (e) {}
+  }
+
+  // ---------- labirinto (backtracking) ----------
+  // walls[y][x] = {n,e,s,w}
+  function gerar() {
+    var nv = NIVEIS[Math.min(lvl, NIVEIS.length) - 1];
+    C = nv[0]; R = nv[1];
+    walls = []; var seen = [];
+    for (var y = 0; y < R; y++) { walls.push([]); seen.push([]); for (var x = 0; x < C; x++) { walls[y].push({ n: 1, e: 1, s: 1, w: 1 }); seen[y].push(0); } }
+    var st = [[0, 0]]; seen[0][0] = 1;
+    var D = [[0, -1, "n", "s"], [1, 0, "e", "w"], [0, 1, "s", "n"], [-1, 0, "w", "e"]];
+    while (st.length) {
+      var cur = st[st.length - 1], opts = [];
+      D.forEach(function (d) { var nx = cur[0] + d[0], ny = cur[1] + d[1]; if (nx >= 0 && ny >= 0 && nx < C && ny < R && !seen[ny][nx]) opts.push([nx, ny, d]); });
+      if (!opts.length) { st.pop(); continue; }
+      var o = opts[Math.floor(Math.random() * opts.length)];
+      walls[cur[1]][cur[0]][o[2][2]] = 0; walls[o[1]][o[0]][o[2][3]] = 0; seen[o[1]][o[0]] = 1; st.push([o[0], o[1]]);
+    }
+    P = { x: 0, y: 0, fx: 0, fy: 0, face: 1 };
+    goal = { x: C - 1, y: R - 1 };
+    trail = {}; trail["0,0"] = 1;
+    // balões em becos sem saída (recompensa por explorar)
+    var becos = [];
+    for (var yy = 0; yy < R; yy++) for (var xx = 0; xx < C; xx++) {
+      var w = walls[yy][xx], n = w.n + w.e + w.s + w.w;
+      if (n === 3 && !(xx === 0 && yy === 0) && !(xx === goal.x && yy === goal.y)) becos.push({ x: xx, y: yy });
+    }
+    balloons = shuffleArr(becos).slice(0, Math.min(3, becos.length));
+    $("balT").textContent = balloons.length; $("bal").textContent = 0;
+    P.got = 0; won = false; anim = null; queue = null;
+    $("lvl").textContent = lvl;
+    resize();
+  }
+  function shuffleArr(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), k = a[i]; a[i] = a[j]; a[j] = k; } return a; }
+
+  function resize() {
+    var st = $("stage"), dpr = Math.min(window.devicePixelRatio || 1, 2);
+    var maxW = st.clientWidth, maxH = st.clientHeight;
+    cell = Math.floor(Math.min(maxW / C, maxH / R));
+    pW = cell * C; pH = cell * R;
+    cv.style.width = pW + "px"; cv.style.height = pH + "px";
+    cv.width = pW * dpr; cv.height = pH * dpr;
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  }
+  window.addEventListener("resize", function () { if (C) resize(); });
+
+  // ---------- movimento: anda até a próxima curva/encruzilhada ----------
+  var DIRS = { "0,-1": "n", "1,0": "e", "0,1": "s", "-1,0": "w" };
+  function pode(x, y, dx, dy) { return !walls[y][x][DIRS[dx + "," + dy]]; }
+  function mover(dx, dy) {
+    if (won) return;
+    if (anim) { queue = [dx, dy]; return; }
+    if (!pode(P.x, P.y, dx, dy)) { beep(160, 0.08, "sine", 0.05); return; }
+    if (dx) P.face = dx;
+    var path = [], x = P.x, y = P.y, pdx = dx, pdy = dy;
+    while (true) {
+      x += pdx; y += pdy; path.push([x, y]);
+      if ((x === goal.x && y === goal.y) || temBalao(x, y)) break;
+      var w = walls[y][x], saidas = [];
+      [[0, -1], [1, 0], [0, 1], [-1, 0]].forEach(function (d) { if (!w[DIRS[d[0] + "," + d[1]]] && !(d[0] === -pdx && d[1] === -pdy)) saidas.push(d); });
+      if (saidas.length !== 1) break;              // encruzilhada ou beco: para
+      pdx = saidas[0][0]; pdy = saidas[0][1];      // corredor com curva: segue
+    }
+    anim = { path: path, i: 0, k: 0, from: [P.x, P.y] };
+    beep(440, 0.05, "sine", 0.05);
+  }
+  function temBalao(x, y) { for (var i = 0; i < balloons.length; i++) if (!balloons[i].got && balloons[i].x === x && balloons[i].y === y) return true; return false; }
+
+  function step(dt) {
+    t += dt;
+    if (!anim) return;
+    anim.k += dt * 9;     // células por segundo
+    while (anim.k >= 1 && anim) {
+      anim.k -= 1;
+      var c = anim.path[anim.i];
+      anim.from = c; P.x = c[0]; P.y = c[1]; trail[c[0] + "," + c[1]] = 1;
+      balloons.forEach(function (b) { if (!b.got && b.x === P.x && b.y === P.y) { b.got = true; P.got++; $("bal").textContent = P.got; [880, 1175].forEach(function (f, i) { setTimeout(function () { beep(f, 0.12); }, i * 70); }); } });
+      anim.i++;
+      if (anim.i >= anim.path.length) {
+        anim = null;
+        if (P.x === goal.x && P.y === goal.y) { vitoria(); return; }
+        if (queue) { var q = queue; queue = null; mover(q[0], q[1]); }
+        return;
+      }
+    }
+    var nx = anim.path[anim.i];
+    var dxp = nx[0] - anim.from[0]; if (dxp) P.face = dxp;
+    P.fx = anim.from[0] + (nx[0] - anim.from[0]) * anim.k;
+    P.fy = anim.from[1] + (nx[1] - anim.from[1]) * anim.k;
+  }
+
+  // ---------- desenho ----------
+  function draw() {
+    ctx.fillStyle = "#e8cf9a"; ctx.fillRect(0, 0, pW, pH);
+    // grama nas laterais das células visitadas = trilha
+    for (var k in trail) { var p = k.split(","); ctx.fillStyle = "rgba(255,190,90,.45)"; ctx.beginPath(); ctx.arc((+p[0] + .5) * cell, (+p[1] + .5) * cell, cell * 0.12, 0, 6.3); ctx.fill(); }
+    // paredes = arbustos
+    var lw = Math.max(5, cell * 0.2);
+    ctx.lineCap = "round"; ctx.strokeStyle = "#2f7a2a"; ctx.lineWidth = lw;
+    ctx.beginPath();
+    for (var y = 0; y < R; y++) for (var x = 0; x < C; x++) {
+      var w = walls[y][x], X = x * cell, Y = y * cell;
+      if (w.n) { ctx.moveTo(X, Y); ctx.lineTo(X + cell, Y); }
+      if (w.w) { ctx.moveTo(X, Y); ctx.lineTo(X, Y + cell); }
+      if (y === R - 1 && w.s) { ctx.moveTo(X, Y + cell); ctx.lineTo(X + cell, Y + cell); }
+      if (x === C - 1 && w.e) { ctx.moveTo(X + cell, Y); ctx.lineTo(X + cell, Y + cell); }
+    }
+    ctx.stroke();
+    ctx.strokeStyle = "#5fae3e"; ctx.lineWidth = lw * 0.45; ctx.stroke();   // brilho das folhas
+    // emoji helpers
+    ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    // bolo
+    var gx = (goal.x + .5) * cell, gy = (goal.y + .5) * cell, s = 1 + Math.sin(t * 4) * 0.06;
+    ctx.fillStyle = "rgba(255,200,60,.35)"; ctx.beginPath(); ctx.arc(gx, gy, cell * 0.42 * s, 0, 6.3); ctx.fill();
+    ctx.fillStyle = "#000"; ctx.font = Math.round(cell * 0.6 * s) + "px sans-serif"; ctx.fillText("🎂", gx, gy + 2);
+    // balões "4"
+    balloons.forEach(function (b) {
+      if (b.got) return;
+      var bx = (b.x + .5) * cell, by = (b.y + .5) * cell + Math.sin(t * 3 + b.x) * cell * 0.05;
+      ctx.font = "700 " + Math.round(cell * 0.62) + "px Fredoka, sans-serif";
+      ctx.lineWidth = 3; ctx.strokeStyle = "#a96a05"; ctx.strokeText("4", bx, by);
+      ctx.fillStyle = "#ffc52e"; ctx.fillText("4", bx, by);
+    });
+    // T-Rex (jogador)
+    var px = ((anim ? P.fx : P.x) + .5) * cell, py = ((anim ? P.fy : P.y) + .5) * cell;
+    var hop = anim ? Math.abs(Math.sin(t * 18)) * cell * 0.06 : 0;
+    ctx.save(); ctx.translate(px, py - hop);
+    if (P.face > 0) ctx.scale(-1, 1);       // o emoji olha para a esquerda; vira para a direita
+    ctx.fillStyle = "rgba(0,0,0,.15)"; ctx.beginPath(); ctx.ellipse(0, cell * 0.3 + hop, cell * 0.28, cell * 0.08, 0, 0, 6.3); ctx.fill();
+    ctx.fillStyle = "#000"; ctx.font = Math.round(cell * 0.68) + "px sans-serif"; ctx.fillText("🦖", 0, 0);
+    ctx.restore();
+  }
+
+  var last = 0;
+  function frame(ts) { var dt = Math.min(0.05, (ts - last) / 1000 || 0); last = ts; step(dt); draw(); requestAnimationFrame(frame); }
+
+  // ---------- controles ----------
+  window.addEventListener("keydown", function (e) {
+    var m = { ArrowUp: [0, -1], ArrowDown: [0, 1], ArrowLeft: [-1, 0], ArrowRight: [1, 0], KeyW: [0, -1], KeyS: [0, 1], KeyA: [-1, 0], KeyD: [1, 0] }[e.code];
+    if (m) { e.preventDefault(); mover(m[0], m[1]); }
+  });
+  [].forEach.call(document.querySelectorAll(".pad button"), function (b) {
+    b.addEventListener("pointerdown", function (e) { e.preventDefault(); var d = b.dataset.d.split(","); mover(+d[0], +d[1]); });
+  });
+  var sx = null, sy = null;
+  $("stage").addEventListener("pointerdown", function (e) { sx = e.clientX; sy = e.clientY; });
+  $("stage").addEventListener("pointermove", function (e) {
+    if (sx === null) return;
+    var dx = e.clientX - sx, dy = e.clientY - sy;
+    if (Math.max(Math.abs(dx), Math.abs(dy)) < 24) return;
+    if (Math.abs(dx) > Math.abs(dy)) mover(dx > 0 ? 1 : -1, 0); else mover(0, dy > 0 ? 1 : -1);
+    sx = e.clientX; sy = e.clientY;
+  });
+  window.addEventListener("pointerup", function () { sx = sy = null; });
+
+  // ---------- vitória ----------
+  function vitoria() {
+    won = true;
+    [523, 659, 784, 1047].forEach(function (f, i) { setTimeout(function () { beep(f, 0.2); }, i * 110); });
+    confetti();
+    var msgs = ["Muito bem!", "Que explorador!", "Rugido de campeão! 🦖", "Incrível!", "Mestre do labirinto!", "Parabéns, Alberto! 🎉"];
+    $("winTitle").textContent = msgs[(lvl - 1) % msgs.length];
+    $("winText").textContent = "Nível " + lvl + " completo" + (balloons.length ? " · " + P.got + " de " + balloons.length + " balões 🎈" : "") + ".";
+    $("btnNext").textContent = lvl >= NIVEIS.length ? "Novo labirinto ➜" : "Próximo nível ➜";
+    try { localStorage.setItem("labirinto-alberto-nivel", Math.min(lvl + 1, NIVEIS.length)); } catch (e) {}
+    setTimeout(function () { $("win").hidden = false; }, 700);
+  }
+  $("btnNext").onclick = function () { $("win").hidden = true; lvl = Math.min(lvl + 1, NIVEIS.length); gerar(); };
+  $("btnAgain").onclick = function () { $("win").hidden = true; gerar(); };
+  function confetti() {
+    var box = $("confetti"), colors = ["#ff8a1f", "#7cc142", "#e5484d", "#3fa7ff", "#ffd23f", "#c86bff"];
+    for (var i = 0; i < 70; i++) {
+      var c = document.createElement("i");
+      c.style.left = Math.random() * 100 + "vw"; c.style.background = colors[i % 6];
+      c.style.animationDuration = 1.8 + Math.random() * 1.8 + "s"; c.style.animationDelay = Math.random() * 0.5 + "s";
+      box.appendChild(c);
+    }
+    setTimeout(function () { box.innerHTML = ""; }, 4500);
+  }
+
+  gerar();
+  requestAnimationFrame(frame);
+})();
+</script>
+</body>
+</html>

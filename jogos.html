@@ -1,0 +1,62 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Jogos do Alberto 🎮</title>
+<meta name="theme-color" content="#173f1d">
+<meta property="og:title" content="Jogos do Alberto 🎮">
+<meta property="og:description" content="Corrida, memória e labirinto com o Alberto e os dinossauros!">
+<meta property="og:image" content="https://aniversario-do-alberto.github.io/assets/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--green:#2f8a3a;--green-d:#1e5e27;--orange:#ff8a1f;--cream:#fff8ec;--ink:#3b2412}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  body{margin:0;min-height:100vh;font-family:Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,rgba(23,63,29,.55),#173f1d 75%),url(assets/final.jpg) center top/cover fixed;
+    padding:calc(14px + env(safe-area-inset-top,0px)) 16px calc(24px + env(safe-area-inset-bottom,0px))}
+  .wrap{max-width:520px;margin:0 auto}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,248,236,.94);border-radius:999px;padding:7px 13px;font-weight:700;font-size:16px;color:var(--green-d);text-decoration:none;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+  h1{color:#fff;text-align:center;font-size:34px;margin:18px 0 2px;text-shadow:0 3px 0 rgba(0,0,0,.3)}
+  .sub{color:#e3f3d5;text-align:center;margin:0 0 18px;font-size:16px}
+  .game{display:flex;align-items:center;gap:14px;background:var(--cream);border-radius:24px;padding:12px;margin-bottom:14px;text-decoration:none;color:inherit;
+    box-shadow:0 6px 0 rgba(0,0,0,.25);transition:transform .12s}
+  .game:active{transform:translateY(4px);box-shadow:0 2px 0 rgba(0,0,0,.25)}
+  .art{flex:none;width:96px;height:96px;border-radius:18px;display:grid;place-items:center;font-size:44px;overflow:hidden;position:relative}
+  .a1{background:linear-gradient(180deg,#7cc6e8,#ffe2a8 60%,#7cc142 61%)}
+  .a2{background:#2f8a3a;display:grid;grid-template-columns:1fr 1fr;gap:3px;padding:6px}
+  .a2 img{width:100%;height:100%;object-fit:cover;border-radius:7px}
+  .a3{background:#e8cf9a;background-image:
+      linear-gradient(#2f7a2a 0 0),linear-gradient(#2f7a2a 0 0),linear-gradient(#2f7a2a 0 0),linear-gradient(#2f7a2a 0 0);
+    background-size:60% 8px,8px 50%,50% 8px,8px 40%;background-position:0 30%,70% 0,100% 70%,30% 100%;background-repeat:no-repeat}
+  .txt b{display:block;font-size:21px;color:var(--green-d)}
+  .txt span{display:block;font-size:15px;color:#6b4f33;margin-top:2px}
+  .tag{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:#fff;background:var(--orange);border-radius:999px;padding:2px 10px}
+  .go{margin-left:auto;font-size:26px;color:var(--green)}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <a class="pill" href="./">← Convite</a>
+  <h1>Jogos do Alberto 🎮</h1>
+  <p class="sub">Escolha uma aventura!</p>
+
+  <a class="game" href="jogo.html">
+    <div class="art a1">🦖</div>
+    <div class="txt"><b>Corrida do Alberto</b><span>Pule as pedras e pegue os balões dourados!</span><em class="tag">Toque para pular</em></div>
+    <span class="go">›</span>
+  </a>
+  <a class="game" href="memoria.html">
+    <div class="art a2"><img src="assets/memoria/cauboi.jpg" alt=""><img src="assets/memoria/o-bolo.jpg" alt=""><img src="assets/memoria/o-espirro.jpg" alt=""><img src="assets/memoria/meu-amigo-bratossauro.jpg" alt=""></div>
+    <div class="txt"><b>Jogo da Memória</b><span>Ache os pares das aventuras. Cada par vira vídeo!</span><em class="tag">3 níveis</em></div>
+    <span class="go">›</span>
+  </a>
+  <a class="game" href="labirinto.html">
+    <div class="art a3">🎂</div>
+    <div class="txt"><b>Labirinto</b><span>Leve o T-Rex até o bolo de aniversário!</span><em class="tag">6 níveis</em></div>
+    <span class="go">›</span>
+  </a>
+</div>
+</body>
+</html>
