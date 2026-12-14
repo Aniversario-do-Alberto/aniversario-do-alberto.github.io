@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>De quem é a sombra? 🦕</title>
+<meta name="theme-color" content="#173f1d">
+<meta property="og:title" content="De quem é a sombra?">
+<meta property="og:description" content="Olhe a sombra e descubra qual dinossauro está escondido!">
+<meta property="og:image" content="https://aniversario-do-alberto.github.io/assets/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--green:#2f8a3a;--green-d:#1e5e27;--orange:#ff8a1f;--orange-d:#c25e05;--cream:#fff8ec;--ink:#3b2412}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{font-family:Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;
+    background:radial-gradient(circle at 50% -10%,#3f8a35,#173f1d 70%) fixed;
+    padding:calc(10px + env(safe-area-inset-top,0px)) 14px calc(18px + env(safe-area-inset-bottom,0px))}
+  .wrap{max-width:420px;margin:0 auto}
+  .top{display:flex;align-items:center;justify-content:space-between}
+  .pill{display:inline-flex;align-items:center;gap:5px;background:rgba(255,248,236,.94);border-radius:999px;padding:7px 12px;font-weight:700;font-size:15px;color:var(--green-d);text-decoration:none;border:0;font-family:inherit;box-shadow:0 3px 0 rgba(0,0,0,.18);cursor:pointer}
+  h1{color:#fff;text-align:center;margin:8px 0 2px;font-size:26px;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+  .msg{color:#fff;text-align:center;font-size:18px;font-weight:600;margin:0 0 10px;min-height:26px;text-shadow:0 2px 4px rgba(0,0,0,.3)}
+
+  .stars{display:flex;justify-content:center;gap:3px;margin:2px 0 8px}
+  .stars i{width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.16);display:grid;place-items:center;font-style:normal;font-size:13px;transition:transform .3s}
+  .stars i.now{box-shadow:0 0 0 2px #ffd23f}
+  .stars i.st{background:#ffd23f;box-shadow:0 2px 0 #c99a12;animation:pop .4s cubic-bezier(.2,1.6,.4,1) both}
+  .stars i.ok{background:#f3e3c3;box-shadow:0 2px 0 #dcc497}
+
+  /* palco da sombra */
+  .stage{position:relative;aspect-ratio:10/7;border-radius:24px;overflow:hidden;
+    background:radial-gradient(circle at 78% 18%,#fff6c9 0 9%,#ffe27a 10% 14%,transparent 15%),linear-gradient(180deg,#bfe6f7,#e9f6ec 62%,#e8cf9a 62.2%,#d9b97c);
+    box-shadow:0 10px 30px rgba(0,0,0,.4),inset 0 0 0 4px #a7834a}
+  .stage::before{content:"";position:absolute;left:-10%;right:-10%;bottom:30%;height:22%;background:
+      radial-gradient(ellipse at 20% 100%,#9ccf86 0 40%,transparent 41%),radial-gradient(ellipse at 70% 100%,#8cc276 0 45%,transparent 46%);opacity:.8}
+  .stage svg.sil{position:absolute;left:6%;top:8%;width:88%;height:84%;transition:opacity .6s}
+  .stage svg.sil path{fill:#1f2d1f}
+  .stage .q{position:absolute;right:14px;top:12px;width:44px;height:44px;border-radius:50%;background:var(--orange);color:#fff;font-weight:700;font-size:28px;display:grid;place-items:center;box-shadow:0 4px 0 var(--orange-d);animation:bob 1s ease-in-out infinite alternate}
+  .stage img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;transform:scale(1.08);transition:opacity .6s,transform .8s}
+  .stage.show img{opacity:1;transform:scale(1)}
+  .stage.show svg.sil,.stage.show .q{opacity:0}
+  .stage .nm{position:absolute;left:50%;bottom:12px;transform:translate(-50%,20px);opacity:0;background:rgba(255,248,236,.96);border-radius:999px;padding:6px 16px;font-weight:700;font-size:20px;color:var(--green-d);white-space:nowrap;box-shadow:0 4px 0 rgba(0,0,0,.25);transition:opacity .4s .3s,transform .4s .3s}
+  .stage.show .nm{opacity:1;transform:translate(-50%,0)}
+  .stage.wob svg.sil{animation:shake .4s}
+
+  /* opções */
+  .opts{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:14px}
+  .op{border:0;padding:6px 6px 8px;border-radius:20px;background:var(--cream);font:inherit;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.25);transition:transform .12s,opacity .3s,filter .3s}
+  .op:active{transform:translateY(4px);box-shadow:0 1px 0 rgba(0,0,0,.25)}
+  .op img{display:block;width:100%;aspect-ratio:1;object-fit:cover;object-position:center 45%;border-radius:15px}
+  .op span{display:block;margin-top:5px;font-weight:700;font-size:13.5px;color:var(--green-d);line-height:1.1;min-height:30px;display:grid;place-items:center}
+  .op.no{opacity:.45;filter:grayscale(1);animation:shake .4s;pointer-events:none}
+  .op.yes{box-shadow:0 0 0 4px #5fbf4a,0 5px 0 4px var(--green-d);animation:pop .45s cubic-bezier(.2,1.6,.4,1)}
+
+  .row{display:flex;gap:8px;margin-top:14px}
+  .row button{flex:1;border:0;border-radius:16px;padding:13px;font:inherit;font-weight:700;font-size:17px;cursor:pointer;background:linear-gradient(180deg,#5fbf4a,var(--green));color:#fff;box-shadow:0 4px 0 var(--green-d)}
+  .row button:active{transform:translateY(3px);box-shadow:0 1px 0 var(--green-d)}
+
+  /* fim */
+  .end{position:fixed;inset:0;z-index:10;display:grid;place-items:center;background:rgba(15,31,16,.6);padding:18px}
+  .end .card{width:100%;max-width:380px;background:var(--cream);border-radius:26px;padding:20px 18px 18px;text-align:center;box-shadow:0 8px 0 rgba(0,0,0,.25);animation:up .45s cubic-bezier(.2,1.3,.4,1) both}
+  .end h2{margin:0;color:var(--green-d);font-size:28px}
+  .end .big{font-size:52px;line-height:1.1;margin:8px 0 2px;letter-spacing:2px}
+  .end p{margin:6px 0 14px;font-size:17px;color:#6b4f33}
+  .end .row{margin-top:0}
+  .end a{flex:1;border-radius:16px;padding:13px;font-weight:700;font-size:17px;background:#fff;color:var(--green-d);text-decoration:none;box-shadow:0 4px 0 rgba(0,0,0,.18)}
+
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
+  .confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall linear forwards}
+  [hidden]{display:none!important}
+  @keyframes pop{from{opacity:0;transform:scale(.3) rotate(-20deg)}}
+  @keyframes up{from{opacity:0;transform:translateY(60px)}}
+  @keyframes bob{to{transform:translateY(-5px) rotate(8deg)}}
+  @keyframes shake{20%{transform:translateX(-8px)}40%{transform:translateX(8px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="pill" href="jogos.html">← Jogos</a>
+    <button class="pill" id="btnSom" aria-label="Som">🔊</button>
+  </div>
+  <h1>De quem é a sombra?</h1>
+  <div class="stars" id="stars"></div>
+  <p class="msg" id="msg">Qual dinossauro tem essa sombra?</p>
+
+  <div class="stage" id="stage">
+    <svg class="sil" id="sil" viewBox="0 0 200 140" preserveAspectRatio="xMidYMid meet"></svg>
+    <div class="q">?</div>
+    <img id="photo" alt="">
+    <div class="nm" id="nm"></div>
+  </div>
+
+  <div class="opts" id="opts"></div>
+  <div class="row" id="nextRow" hidden><button id="btnNext">Próxima sombra ›</button></div>
+</div>
+
+<div class="end" id="end" hidden>
+  <div class="card">
+    <h2>Você é demais! 🎉</h2>
+    <div class="big" id="endStars"></div>
+    <p id="endTxt"></p>
+    <div class="row"><a href="jogos.html">← Jogos</a><button id="btnAgain">Jogar de novo</button></div>
+  </div>
+</div>
+
+<script src="assets/dinos-art.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var IDS = DINO_ORDER.slice(), ROUNDS = 10;
+  IDS.forEach(function (id) { new Image().src = "assets/guia/" + id + ".jpg"; });
+  function shuffle(a) { for (var i = a.length - 1; i > 0; i--) { var j = Math.floor(Math.random() * (i + 1)), t = a[i]; a[i] = a[j]; a[j] = t; } return a; }
+  function short(n) { return n.replace(" Rex", "-Rex").replace("Tiranossauro-Rex", "T-Rex"); }
+
+  /* som */
+  var ac = null, muted = localStorage.getItem("sombras-mudo") === "1";
+  $("btnSom").textContent = muted ? "🔇" : "🔊";
+  $("btnSom").onclick = function () { muted = !muted; this.textContent = muted ? "🔇" : "🔊"; try { localStorage.setItem("sombras-mudo", muted ? "1" : "0"); } catch (e) {} };
+  function tone(notes, type, vol) {
+    if (muted) return;
+    try { ac = ac || new (window.AudioContext || window.webkitAudioContext)(); if (ac.state === "suspended") ac.resume(); } catch (e) { return; }
+    notes.forEach(function (f, i) {
+      var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .1;
+      o.type = type; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(vol, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .4);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .45);
+    });
+  }
+
+  var order, round, tries, stars, locked;
+  function begin() {
+    order = shuffle(IDS.slice()).slice(0, ROUNDS); round = 0; stars = [];
+    $("end").hidden = true; renderStars(); next();
+  }
+  function renderStars() {
+    var box = $("stars"); box.innerHTML = "";
+    for (var i = 0; i < ROUNDS; i++) {
+      var s = document.createElement("i");
+      if (stars[i] === 2) { s.className = "st"; s.textContent = "⭐"; }
+      else if (stars[i] === 1) { s.className = "ok"; s.textContent = "✓"; }
+      else if (i === round) s.className = "now";
+      box.appendChild(s);
+    }
+  }
+  function next() {
+    if (round >= ROUNDS) return finish();
+    var id = order[round]; tries = 0; locked = false;
+    var st = $("stage"); st.classList.remove("show");
+    $("sil").innerHTML = DINO_ART[id].parts.filter(function (p) { return p.r !== "pupil"; }).map(function (p) { return '<path d="' + p.d + '"/>'; }).join("");
+    $("photo").src = "assets/guia/" + id + ".jpg";
+    $("nm").textContent = DINO_ART[id].nome;
+    var others = shuffle(IDS.filter(function (x) { return x !== id; })).slice(0, 2);
+    var choices = shuffle([id].concat(others));
+    var box = $("opts"); box.innerHTML = "";
+    choices.forEach(function (c) {
+      var b = document.createElement("button"); b.className = "op";
+      b.innerHTML = '<img src="assets/guia/' + c + '.jpg" alt=""><span></span>';
+      b.lastChild.textContent = short(DINO_ART[c].nome);
+      b.onclick = function () { answer(b, c === id); };
+      box.appendChild(b);
+    });
+    $("nextRow").hidden = true;
+    $("msg").textContent = "Qual dinossauro tem essa sombra?";
+    renderStars();
+  }
+  function answer(b, ok) {
+    if (locked) return;
+    tries++;
+    if (!ok) {
+      b.classList.add("no"); tone([300, 220], "square", .06);
+      var st = $("stage"); st.classList.remove("wob"); void st.offsetWidth; st.classList.add("wob");
+      $("msg").textContent = tries === 1 ? "Hmm, não é esse… tente outro!" : "Quase! Só falta um 😉";
+      return;
+    }
+    locked = true;
+    b.classList.add("yes");
+    [].forEach.call($("opts").children, function (x) { if (x !== b) x.style.opacity = ".35"; });
+    $("stage").classList.add("show");
+    stars[round] = tries === 1 ? 2 : 1;
+    tone([523, 659, 784, 1047], "triangle", .16);
+    $("msg").textContent = tries === 1 ? "Acertou de primeira! ⭐" : "Isso! Acertou! 🎉";
+    if (tries === 1) confetti(30);
+    round++; renderStars();
+    $("btnNext").textContent = round >= ROUNDS ? "Ver resultado 🏅" : "Próxima sombra ›";
+    $("nextRow").hidden = false;
+  }
+  function finish() {
+    var n = stars.filter(function (s) { return s === 2; }).length;
+    $("endStars").textContent = "⭐ " + n + " de " + ROUNDS;
+    $("endTxt").textContent = n === ROUNDS ? "Acertou todas de primeira! Você conhece todos os dinossauros!" :
+      n >= 6 ? "Muito bem! Você é um expert em dinossauros!" : "Muito bem! Jogue de novo para ganhar mais estrelas!";
+    $("end").hidden = false; confetti(80);
+    tone([523, 659, 784, 1047, 1319], "triangle", .16);
+  }
+  $("btnNext").onclick = next;
+  $("btnAgain").onclick = begin;
+
+  function confetti(k) {
+    var box = document.createElement("div"); box.className = "confetti";
+    var cols = ["#ff8a1f", "#ffd23f", "#5fbf4a", "#3fa7ff", "#ff6fa8", "#9b5de5"];
+    for (var i = 0; i < k; i++) {
+      var p = document.createElement("i");
+      p.style.left = Math.random() * 100 + "vw"; p.style.background = cols[i % cols.length];
+      p.style.animationDuration = (1.8 + Math.random() * 1.8) + "s"; p.style.animationDelay = Math.random() * .4 + "s";
+      box.appendChild(p);
+    }
+    document.body.appendChild(box); setTimeout(function () { box.remove(); }, 4200);
+  }
+  begin();
+})();
+</script>
+</body>
+</html>

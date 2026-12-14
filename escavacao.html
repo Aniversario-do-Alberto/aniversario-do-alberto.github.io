@@ -1,0 +1,432 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Escavação de Fósseis 🦴</title>
+<meta name="theme-color" content="#173f1d">
+<meta property="og:title" content="Escavação de Fósseis">
+<meta property="og:description" content="Pegue o pincel e descubra os dinossauros escondidos na terra!">
+<meta property="og:image" content="https://aniversario-do-alberto.github.io/assets/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--green:#2f8a3a;--green-d:#1e5e27;--orange:#ff8a1f;--orange-d:#c25e05;--cream:#fff8ec;--ink:#3b2412;--soil:#8a5a35;--soil-d:#5e3a1f}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{font-family:Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;
+    background:radial-gradient(circle at 50% -10%,#3f8a35,#173f1d 70%) fixed;
+    padding:calc(10px + env(safe-area-inset-top,0px)) 14px calc(18px + env(safe-area-inset-bottom,0px))}
+  .wrap{max-width:420px;margin:0 auto}
+  .top{display:flex;align-items:center;justify-content:space-between}
+  .pill{display:inline-flex;align-items:center;gap:5px;background:rgba(255,248,236,.94);border-radius:999px;padding:7px 12px;font-weight:700;font-size:15px;color:var(--green-d);text-decoration:none;border:0;font-family:inherit;box-shadow:0 3px 0 rgba(0,0,0,.18);cursor:pointer}
+  h1{color:#fff;text-align:center;margin:8px 0 2px;font-size:26px;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+  .msg{color:#e3f3d5;text-align:center;font-size:16px;margin:0 0 10px;min-height:22px}
+
+  /* sítio de escavação */
+  .site{position:relative;border-radius:24px;padding:10px;background:#c9a66b;
+    box-shadow:0 10px 30px rgba(0,0,0,.4),inset 0 0 0 4px #a7834a}
+  .site::before,.site::after{content:"";position:absolute;top:-7px;width:14px;height:14px;border-radius:50%;background:#ffd23f;box-shadow:0 2px 0 #c99a12;z-index:3}
+  .site::before{left:14px}.site::after{right:14px}
+  .tape{position:absolute;left:-6px;right:-6px;top:-3px;height:0;z-index:2}
+  .dig{position:relative;aspect-ratio:4/5;border-radius:16px;overflow:hidden;background:#3b2412;touch-action:none;cursor:none}
+  .dig img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;display:block}
+  .dig canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+  #soil{transition:opacity .9s ease}
+  #soil.gone{opacity:0}
+  .brush{position:absolute;left:0;top:0;width:58px;height:58px;margin:-6px 0 0 -6px;pointer-events:none;z-index:4;opacity:0;transition:opacity .2s;
+    filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
+  .brush.on{opacity:1}
+  .hint{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none;z-index:5}
+  .hint div{background:rgba(255,248,236,.95);border-radius:999px;padding:9px 18px;font-weight:700;font-size:18px;color:var(--soil-d);box-shadow:0 4px 0 rgba(0,0,0,.25);
+    animation:bob 1.2s ease-in-out infinite alternate}
+  .hint svg{position:absolute;width:64px;height:64px;left:50%;top:62%;animation:sweep 1.6s ease-in-out infinite;filter:drop-shadow(0 4px 4px rgba(0,0,0,.35))}
+
+  /* barra de progresso */
+  .prog{display:flex;align-items:center;gap:8px;margin:10px 2px 0}
+  .bar{flex:1;height:16px;border-radius:999px;background:rgba(0,0,0,.25);overflow:hidden;box-shadow:inset 0 2px 0 rgba(0,0,0,.2)}
+  .bar i{display:block;height:100%;width:0;border-radius:999px;background:linear-gradient(180deg,#ffc35c,var(--orange));box-shadow:inset 0 -3px 0 rgba(0,0,0,.15);transition:width .25s}
+  .prog b{color:#fff;font-size:15px;min-width:40px;text-align:right}
+
+  /* museu */
+  .mus{margin-top:14px;background:rgba(255,248,236,.94);border-radius:20px;padding:10px 12px 12px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+  .mus h2{margin:0 0 8px;font-size:17px;color:var(--green-d);display:flex;justify-content:space-between;align-items:center}
+  .mus h2 span{font-size:14px;color:#6b4f33;font-weight:600}
+  .slots{display:grid;grid-template-columns:repeat(5,1fr);gap:7px}
+  .slot{aspect-ratio:1;border-radius:50%;border:0;padding:0;background:#e9d7b2 center/cover;box-shadow:inset 0 3px 0 rgba(0,0,0,.12);display:grid;place-items:center;font:inherit;font-weight:700;font-size:20px;color:#b8996a;cursor:default}
+  .slot.ok{box-shadow:0 0 0 3px var(--orange),0 3px 0 3px var(--orange-d);color:transparent;cursor:pointer;animation:pop .45s cubic-bezier(.2,1.6,.4,1) both}
+  .slot.now{box-shadow:0 0 0 3px #ffd23f,0 0 0 6px rgba(255,210,63,.35)}
+
+  /* cartão de descoberta */
+  .sheet{position:fixed;inset:0;z-index:10;display:grid;place-items:end center;background:rgba(15,31,16,.55);padding:14px;padding-bottom:calc(14px + env(safe-area-inset-bottom,0px))}
+  .card{width:100%;max-width:420px;background:var(--cream);border-radius:26px;padding:14px 16px 16px;box-shadow:0 8px 0 rgba(0,0,0,.25);animation:up .45s cubic-bezier(.2,1.3,.4,1) both;position:relative}
+  .card .badge{position:absolute;top:-30px;left:50%;transform:translateX(-50%);width:60px;height:60px;border-radius:50%;background:var(--orange);display:grid;place-items:center;box-shadow:0 4px 0 var(--orange-d),0 0 0 5px var(--cream)}
+  .card .badge svg{width:36px;height:36px}
+  .card .k{text-align:center;color:var(--orange-d);font-weight:700;font-size:15px;margin:30px 0 0;letter-spacing:.3px}
+  .card h3{text-align:center;margin:0;font-size:28px;color:var(--green-d);line-height:1.15}
+  .card .sci{text-align:center;font-style:italic;color:#8a6c4a;font-size:14px;margin:2px 0 10px}
+  .card .row1{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin-bottom:10px}
+  .card .chip{background:#efe0c0;border-radius:999px;padding:4px 10px;font-size:13.5px;font-weight:600;color:#6b4f33}
+  .card .fact{background:#fff;border-radius:16px;padding:10px 12px;font-size:16px;line-height:1.35;border:2px dashed #e3c891}
+  .card .fact b{color:var(--orange-d)}
+  .btns{display:flex;gap:8px;margin-top:12px}
+  .btns a,.btns button{flex:1;border:0;border-radius:16px;padding:12px;font:inherit;font-weight:700;font-size:16px;cursor:pointer;text-align:center;text-decoration:none;
+    background:#fff;color:var(--green-d);box-shadow:0 4px 0 rgba(0,0,0,.18)}
+  .btns .main{background:linear-gradient(180deg,#5fbf4a,var(--green));color:#fff;box-shadow:0 4px 0 var(--green-d)}
+  .btns :active{transform:translateY(3px);box-shadow:0 1px 0 rgba(0,0,0,.2)}
+
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
+  .confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall linear forwards}
+  [hidden]{display:none!important}
+  @keyframes pop{from{opacity:0;transform:scale(.3) rotate(-20deg)}}
+  @keyframes up{from{opacity:0;transform:translateY(60px)}}
+  @keyframes bob{to{transform:translateY(-6px)}}
+  @keyframes sweep{0%,100%{transform:translate(-90%,0) rotate(-18deg)}50%{transform:translate(10%,-8px) rotate(14deg)}}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <!-- pincel de paleontólogo -->
+    <symbol id="icoBrush" viewBox="0 0 64 64">
+      <g transform="rotate(-35 32 32)">
+        <rect x="27" y="2" width="10" height="30" rx="5" fill="#c77a3a" stroke="#6b3d17" stroke-width="2.2"/>
+        <rect x="29.5" y="5" width="3" height="22" rx="1.5" fill="#e9a35f"/>
+        <rect x="25" y="30" width="14" height="8" rx="2" fill="#cfd8df" stroke="#5c6a75" stroke-width="2.2"/>
+        <path d="M25 38 Q22 52 24 61 Q32 64 40 61 Q42 52 39 38 Z" fill="#f2d27a" stroke="#8a6416" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M29 41 L28 59 M32 41 L32 61 M35 41 L36 59" stroke="#c99a2e" stroke-width="1.6" stroke-linecap="round"/>
+      </g>
+    </symbol>
+    <!-- osso -->
+    <symbol id="icoBone" viewBox="0 0 40 40">
+      <g transform="rotate(-35 20 20)" fill="#fff8ec" stroke="#8a4a10" stroke-width="2.4" stroke-linejoin="round">
+        <path d="M9 16 a5 5 0 1 1 6 -4 L25 12 a5 5 0 1 1 6 4 a5 5 0 1 1 -6 4 L15 20 a5 5 0 1 1 -6 -4 Z"/>
+      </g>
+    </symbol>
+  </defs>
+</svg>
+
+<div class="wrap">
+  <div class="top">
+    <a class="pill" href="jogos.html">← Jogos</a>
+    <button class="pill" id="btnSom" aria-label="Som">🔊</button>
+  </div>
+  <h1>Escavação de Fósseis</h1>
+  <p class="msg" id="msg">Que dinossauro está escondido na terra?</p>
+
+  <div class="site">
+    <div class="dig" id="dig">
+      <img id="photo" alt="">
+      <canvas id="soil"></canvas>
+      <canvas id="fx"></canvas>
+      <svg class="brush" id="brush"><use href="#icoBrush"/></svg>
+      <div class="hint" id="hint"><div>Esfregue para escavar!</div><svg><use href="#icoBrush"/></svg></div>
+    </div>
+  </div>
+
+  <div class="prog"><div class="bar"><i id="bar"></i></div><b id="pct">0%</b></div>
+
+  <section class="mus">
+    <h2>🏛️ Meu museu <span id="count">0 de 10</span></h2>
+    <div class="slots" id="slots"></div>
+  </section>
+</div>
+
+<div class="sheet" id="sheet" hidden>
+  <div class="card">
+    <div class="badge"><svg><use href="#icoBone"/></svg></div>
+    <p class="k" id="cKick">VOCÊ DESCOBRIU</p>
+    <h3 id="cName"></h3>
+    <div class="sci" id="cSci"></div>
+    <div class="row1" id="cChips"></div>
+    <div class="fact" id="cFact"></div>
+    <div class="btns">
+      <a href="dinossauros.html" id="cGuide">📖 Ver no guia</a>
+      <button class="main" id="cNext">Escavar outro ⛏️</button>
+    </div>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var D = [
+    { id:"tiranossauro", nome:"Tiranossauro Rex", sci:"Tyrannosaurus rex", sig:"“Rei dos lagartos tiranos”", dieta:"Carnívoro", comp:"até 12 m",
+      cur:["Tinha uma das mordidas mais fortes de todos os animais terrestres que já existiram.","Seus maiores dentes, com raiz, tinham até 30 cm: maiores que uma banana!","Os bracinhos eram curtos, mas muito fortes."] },
+    { id:"espinossauro", nome:"Espinossauro", sci:"Spinosaurus aegyptiacus", sig:"“Lagarto com espinhos”", dieta:"Carnívoro", comp:"cerca de 14 m",
+      cur:["É o maior dinossauro carnívoro já encontrado: era ainda mais comprido que o T-Rex!","Pescava como um crocodilo, com o focinho comprido e dentes em forma de cone. 🐟","Os espinhos da vela nas costas tinham cerca de 1,6 m: a altura de uma pessoa adulta!"] },
+    { id:"braquiossauro", nome:"Braquiossauro", sci:"Brachiosaurus", sig:"“Lagarto braço”", dieta:"Herbívoro", comp:"cerca de 22 m",
+      cur:["Com o pescoço esticado, alcançava cerca de 12 m de altura, como um prédio de 4 andares.","Comia folhas do alto das árvores, onde outros dinossauros não alcançavam.","Engolia as plantas quase sem mastigar!"] },
+    { id:"triceratops", nome:"Triceratops", sci:"Triceratops horridus", sig:"“Cara com três chifres”", dieta:"Herbívoro", comp:"cerca de 9 m",
+      cur:["Tinha um dos maiores crânios de todos os animais terrestres, com mais de 2 m.","A boca terminava em um bico parecido com o de um papagaio.","Viveu na mesma época e no mesmo lugar que o T-Rex."] },
+    { id:"anquilossauro", nome:"Anquilossauro", sci:"Ankylosaurus magniventris", sig:"“Lagarto rígido”", dieta:"Herbívoro", comp:"6 a 8 m",
+      cur:["O corpo era coberto por placas de osso, como uma armadura de tanque.","Na ponta da cauda tinha uma clava de osso para se defender.","Era baixinho e largo, difícil de derrubar."] },
+    { id:"estegossauro", nome:"Estegossauro", sci:"Stegosaurus", sig:"“Lagarto com telhado”", dieta:"Herbívoro", comp:"cerca de 9 m",
+      cur:["As placas grandes nas costas podiam ajudar a controlar a temperatura e a se exibir.","A cauda tinha 4 espinhos pontudos para se defender.","O cérebro era bem pequeno para um animal tão grande."] },
+    { id:"paquicefalossauro", nome:"Paquicefalossauro", sci:"Pachycephalosaurus", sig:"“Lagarto de cabeça grossa”", dieta:"Herbívoro", comp:"cerca de 4,5 m",
+      cur:["O topo da cabeça era um domo de osso com até 25 cm de espessura!","Os cientistas ainda discutem se eles davam cabeçadas uns nos outros.","Tinha pequenos espinhos ao redor da cabeça."] },
+    { id:"parassaurolofo", nome:"Parassaurolofo", sci:"Parasaurolophus", sig:"“Quase lagarto com crista”", dieta:"Herbívoro", comp:"cerca de 9,5 m",
+      cur:["A crista na cabeça era oca e funcionava como uma trombeta, fazendo sons graves.","Podia andar em duas ou em quatro patas.","Tinha centenas de dentes para mastigar plantas duras."] },
+    { id:"velociraptor", nome:"Velociraptor", sci:"Velociraptor mongoliensis", sig:"“Ladrão veloz”", dieta:"Carnívoro", comp:"cerca de 2 m",
+      cur:["Tinha penas, como um pássaro!","Era do tamanho de um peru, bem menor do que aparece nos filmes.","Tinha uma garra curva no pé com cerca de 6,5 cm."] },
+    { id:"pteranodonte", nome:"Pteranodonte", sci:"Pteranodon", sig:"“Asa sem dentes”", dieta:"Peixes", comp:"7 m de asa a asa",
+      cur:["Surpresa: não é um dinossauro! É um pterossauro, um réptil voador primo dos dinossauros.","Não tinha dentes e pegava peixes com o bico, como os pelicanos.","Os ossos eram ocos e leves, o que ajudava a planar sobre o mar."] }
+  ];
+  D.forEach(function (d) { new Image().src = "assets/guia/" + d.id + ".jpg"; });
+
+  var KEY = "escavacao-museu";
+  var found = {};
+  try { found = JSON.parse(localStorage.getItem(KEY)) || {}; } catch (e) {}
+  function save() { try { localStorage.setItem(KEY, JSON.stringify(found)); } catch (e) {} }
+
+  var dig = $("dig"), soil = $("soil"), fx = $("fx"), sx = soil.getContext("2d"), fxx = fx.getContext("2d");
+  var brush = $("brush"), W = 0, H = 0, DPR = 1, cur = null, done = false, touched = false, lastPt = null;
+
+  /* ---------- terra ---------- */
+  function rnd(seed) { return function () { seed = (seed * 16807) % 2147483647; return (seed - 1) / 2147483646; }; }
+  function drawSoil() {
+    var r = rnd(Math.floor(Math.random() * 1e6) + 7);
+    var w = soil.width, h = soil.height, u = w / 100;
+    sx.globalCompositeOperation = "source-over"; sx.globalAlpha = 1;
+    var layers = ["#6e4526", "#82552f", "#9a6a3c", "#b07f4c", "#c4975f", "#a87444"];
+    sx.fillStyle = layers[0]; sx.fillRect(0, 0, w, h);
+    var y = h * .06;
+    for (var i = 1; i < layers.length; i++) {
+      var next = (i === layers.length - 1) ? h + 20 : y + h * (0.13 + r() * 0.08);
+      sx.fillStyle = layers[i];
+      sx.beginPath(); sx.moveTo(0, h + 20); sx.lineTo(0, y);
+      for (var x = 0; x <= w + 20; x += 18 * u) sx.quadraticCurveTo(x + 9 * u, y + (r() - .5) * 6 * u, x + 18 * u, y + (r() - .5) * 4 * u);
+      sx.lineTo(w, h + 20); sx.closePath(); sx.fill();
+      y = next;
+    }
+    // grãos
+    for (i = 0; i < 1400; i++) {
+      sx.fillStyle = r() < .5 ? "rgba(255,240,210,.18)" : "rgba(40,20,5,.2)";
+      sx.fillRect(r() * w, r() * h, (0.4 + r()) * u * .6, (0.4 + r()) * u * .6);
+    }
+    // pedrinhas
+    for (i = 0; i < 38; i++) {
+      var px = r() * w, py = r() * h, rr = (1 + r() * 2.6) * u, g = 90 + Math.floor(r() * 70);
+      sx.fillStyle = "rgb(" + g + "," + (g - 8) + "," + (g - 20) + ")";
+      sx.beginPath(); sx.ellipse(px, py, rr * 1.3, rr, r() * 3, 0, 7); sx.fill();
+      sx.fillStyle = "rgba(255,255,255,.25)";
+      sx.beginPath(); sx.ellipse(px - rr * .35, py - rr * .35, rr * .45, rr * .3, 0, 0, 7); sx.fill();
+    }
+    // conchas espirais (amonites)
+    for (i = 0; i < 4; i++) {
+      var cx = (10 + r() * 80) * u, cy = (10 + r() * 80) * h / 100, s = (3 + r() * 3) * u;
+      sx.strokeStyle = "rgba(255,235,200,.45)"; sx.lineWidth = .9 * u; sx.beginPath();
+      for (var t = 0; t < 18; t += .2) { var rad = s * t / 18; sx.lineTo(cx + Math.cos(t) * rad, cy + Math.sin(t) * rad); }
+      sx.stroke();
+    }
+    // ossinhos
+    for (i = 0; i < 3; i++) {
+      sx.save(); sx.translate((12 + r() * 76) * u, (12 + r() * 76) * h / 100); sx.rotate(r() * 3);
+      sx.fillStyle = "rgba(250,236,205,.5)"; var L = (5 + r() * 4) * u, k = 1.6 * u;
+      sx.fillRect(-L, -k * .6, L * 2, k * 1.2);
+      [[-L, -k * .8], [-L, k * .8], [L, -k * .8], [L, k * .8]].forEach(function (p) { sx.beginPath(); sx.arc(p[0], p[1], k, 0, 7); sx.fill(); });
+      sx.restore();
+    }
+    // rachaduras
+    sx.strokeStyle = "rgba(40,20,5,.35)"; sx.lineWidth = .7 * u; sx.lineCap = "round";
+    for (i = 0; i < 6; i++) {
+      var x0 = r() * w, y0 = r() * h; sx.beginPath(); sx.moveTo(x0, y0);
+      for (var j = 0; j < 4; j++) { x0 += (r() - .5) * 14 * u; y0 += (r() - .3) * 10 * u; sx.lineTo(x0, y0); }
+      sx.stroke();
+    }
+  }
+
+  function size() {
+    var rc = dig.getBoundingClientRect();
+    DPR = Math.min(window.devicePixelRatio || 1, 2);
+    W = rc.width; H = rc.height;
+    [soil, fx].forEach(function (c) { c.width = Math.round(W * DPR); c.height = Math.round(H * DPR); });
+  }
+
+  /* ---------- som (pincel e descoberta) ---------- */
+  var ac = null, noiseGain = null, muted = localStorage.getItem("escavacao-mudo") === "1";
+  $("btnSom").textContent = muted ? "🔇" : "🔊";
+  $("btnSom").onclick = function () { muted = !muted; this.textContent = muted ? "🔇" : "🔊"; try { localStorage.setItem("escavacao-mudo", muted ? "1" : "0"); } catch (e) {} if (noiseGain) noiseGain.gain.value = 0; };
+  function audio() {
+    if (ac || muted) return;
+    try {
+      ac = new (window.AudioContext || window.webkitAudioContext)();
+      var len = ac.sampleRate * 2, buf = ac.createBuffer(1, len, ac.sampleRate), d = buf.getChannelData(0);
+      for (var i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
+      var src = ac.createBufferSource(); src.buffer = buf; src.loop = true;
+      var bp = ac.createBiquadFilter(); bp.type = "bandpass"; bp.frequency.value = 2400; bp.Q.value = .7;
+      noiseGain = ac.createGain(); noiseGain.gain.value = 0;
+      src.connect(bp); bp.connect(noiseGain); noiseGain.connect(ac.destination); src.start();
+    } catch (e) { ac = null; }
+  }
+  function scratch(speed) {
+    if (!noiseGain || muted) return;
+    var v = Math.min(.12, speed * .004);
+    noiseGain.gain.setTargetAtTime(v, ac.currentTime, .02);
+    noiseGain.gain.setTargetAtTime(0, ac.currentTime + .08, .06);
+  }
+  function chime() {
+    if (!ac || muted) return;
+    [523, 659, 784, 1047].forEach(function (f, i) {
+      var o = ac.createOscillator(), g = ac.createGain(), t = ac.currentTime + i * .11;
+      o.type = "triangle"; o.frequency.value = f;
+      g.gain.setValueAtTime(0, t); g.gain.linearRampToValueAtTime(.18, t + .02); g.gain.exponentialRampToValueAtTime(.001, t + .5);
+      o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + .55);
+    });
+  }
+
+  /* ---------- pincel ---------- */
+  var parts = [], anim = 0;
+  function stamp(x, y) {
+    var R = W * 0.11 * DPR, X = x * DPR, Y = y * DPR;
+    var g = sx.createRadialGradient(X, Y, 0, X, Y, R);
+    g.addColorStop(0, "rgba(0,0,0,.55)"); g.addColorStop(.6, "rgba(0,0,0,.3)"); g.addColorStop(1, "rgba(0,0,0,0)");
+    sx.globalCompositeOperation = "destination-out";
+    sx.fillStyle = g; sx.beginPath(); sx.arc(X, Y, R, 0, 7); sx.fill();
+    sx.globalCompositeOperation = "source-over";
+    if (parts.length < 140 && Math.random() < .7) {
+      var cols = ["#9a6a3c", "#c4975f", "#6e4526", "#e0c08a"];
+      for (var i = 0; i < 2; i++) parts.push({ x: X + (Math.random() - .5) * R, y: Y + (Math.random() - .5) * R * .6,
+        vx: (Math.random() - .5) * 3 * DPR, vy: (-1.5 - Math.random() * 2.5) * DPR, s: (1.2 + Math.random() * 2.2) * DPR, life: 1, c: cols[Math.floor(Math.random() * 4)] });
+    }
+    if (!anim) anim = requestAnimationFrame(tick);
+  }
+  function tick() {
+    fxx.clearRect(0, 0, fx.width, fx.height);
+    parts = parts.filter(function (p) { return p.life > 0; });
+    parts.forEach(function (p) {
+      p.x += p.vx; p.y += p.vy; p.vy += .18 * DPR; p.life -= .03;
+      fxx.globalAlpha = Math.max(0, p.life); fxx.fillStyle = p.c;
+      fxx.beginPath(); fxx.arc(p.x, p.y, p.s, 0, 7); fxx.fill();
+    });
+    fxx.globalAlpha = 1;
+    anim = parts.length ? requestAnimationFrame(tick) : 0;
+  }
+  function pos(e) { var rc = dig.getBoundingClientRect(); return { x: e.clientX - rc.left, y: e.clientY - rc.top }; }
+  function moveBrush(p) { brush.style.transform = "translate(" + p.x + "px," + (p.y - 52) + "px)"; }
+
+  var down = false;
+  dig.addEventListener("pointerdown", function (e) {
+    if (done) return;
+    audio(); if (ac && ac.state === "suspended") ac.resume();
+    down = true; dig.setPointerCapture(e.pointerId);
+    if (!touched) { touched = true; $("hint").hidden = true; }
+    var p = pos(e); lastPt = p; moveBrush(p); brush.classList.add("on"); stamp(p.x, p.y);
+  });
+  dig.addEventListener("pointermove", function (e) {
+    var p = pos(e);
+    if (e.pointerType === "mouse" && !done) { moveBrush(p); brush.classList.add("on"); }
+    if (!down || done) return;
+    moveBrush(p);
+    var dx = p.x - lastPt.x, dy = p.y - lastPt.y, dist = Math.sqrt(dx * dx + dy * dy), step = W * .03;
+    for (var t = step; t < dist; t += step) stamp(lastPt.x + dx * t / dist, lastPt.y + dy * t / dist);
+    stamp(p.x, p.y); scratch(dist); lastPt = p;
+  });
+  function up() { down = false; check(); }
+  dig.addEventListener("pointerup", function (e) { up(); if (e.pointerType !== "mouse") brush.classList.remove("on"); });
+  dig.addEventListener("pointercancel", function () { up(); brush.classList.remove("on"); });
+  dig.addEventListener("pointerleave", function () { if (!down) brush.classList.remove("on"); });
+
+  /* ---------- progresso ---------- */
+  var lastCheck = 0;
+  function cleared() {
+    var d = sx.getImageData(0, 0, soil.width, soil.height).data, n = 0, c = 0, stepPx = 4 * 12;
+    for (var i = 3; i < d.length; i += stepPx) { n++; if (d[i] < 70) c++; }
+    return c / n;
+  }
+  function check() {
+    if (done) return;
+    var f = cleared(), pct = Math.min(100, Math.round(f / .55 * 100));
+    $("bar").style.width = pct + "%"; $("pct").textContent = pct + "%";
+    if (pct >= 30 && pct < 100) $("msg").textContent = pct < 65 ? "Isso! Continue escavando… 🦴" : "Quase lá! Estou vendo alguma coisa…";
+    if (pct >= 100) reveal();
+  }
+  setInterval(function () { if (down && Date.now() - lastCheck > 350) { lastCheck = Date.now(); check(); } }, 120);
+
+  function reveal() {
+    done = true; down = false; brush.classList.remove("on");
+    soil.classList.add("gone"); chime();
+    var first = !found[cur.id]; found[cur.id] = 1; save(); renderMuseum(cur.id);
+    var total = Object.keys(found).length;
+    $("msg").textContent = "Fóssil encontrado! 🎉";
+    setTimeout(function () {
+      confetti();
+      var all = total === D.length;
+      $("cKick").textContent = all && first ? "MUSEU COMPLETO! 🏅" : (first ? "VOCÊ DESCOBRIU" : "VOCÊ ACHOU DE NOVO");
+      $("cName").textContent = cur.nome;
+      $("cSci").textContent = cur.sci;
+      $("cChips").innerHTML = "";
+      ["🍽️ " + cur.dieta, "📏 " + cur.comp, "🔤 " + cur.sig].forEach(function (t) {
+        var s = document.createElement("span"); s.className = "chip"; s.textContent = t; $("cChips").appendChild(s);
+      });
+      var fact = cur.cur[Math.floor(Math.random() * cur.cur.length)];
+      $("cFact").innerHTML = "<b>Você sabia?</b> ";
+      $("cFact").appendChild(document.createTextNode(all && first ? "Você achou todos os " + D.length + " fósseis! Você é um paleontólogo de verdade, igual aos cientistas que descobrem dinossauros!" : fact));
+      $("cNext").textContent = all && first ? "Escavar de novo ⛏️" : "Escavar outro ⛏️";
+      $("sheet").hidden = false;
+    }, 1000);
+  }
+
+  /* ---------- museu ---------- */
+  function renderMuseum(justNow) {
+    var box = $("slots"); box.innerHTML = "";
+    D.forEach(function (d) {
+      var b = document.createElement("button");
+      b.className = "slot" + (found[d.id] ? " ok" : "") + (cur && d.id === cur.id && !done ? " now" : "");
+      if (found[d.id]) { b.style.backgroundImage = "url(assets/guia/" + d.id + ".jpg)"; b.setAttribute("aria-label", d.nome); if (d.id !== justNow) b.style.animation = "none"; }
+      else { b.textContent = "?"; b.disabled = true; }
+      b.onclick = function () { if (found[d.id] && !down) start(d); };
+      box.appendChild(b);
+    });
+    $("count").textContent = Object.keys(found).length + " de " + D.length;
+  }
+
+  /* ---------- rodada ---------- */
+  var lastId = null;
+  function pick() {
+    var pool = D.filter(function (d) { return !found[d.id] && d.id !== lastId; });
+    if (!pool.length) pool = D.filter(function (d) { return d.id !== lastId; });
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  function start(d) {
+    cur = d || pick(); lastId = cur.id; done = false;
+    $("sheet").hidden = true;
+    $("photo").src = "assets/guia/" + cur.id + ".jpg";
+    soil.classList.remove("gone");
+    size(); drawSoil();
+    $("bar").style.width = "0"; $("pct").textContent = "0%";
+    $("msg").textContent = "Que dinossauro está escondido na terra?";
+    $("cGuide").href = "dinossauros.html";
+    renderMuseum();
+  }
+  $("cNext").onclick = function () {
+    if (Object.keys(found).length === D.length && $("cKick").textContent.indexOf("COMPLETO") >= 0) { found = {}; save(); }
+    start();
+  };
+  $("sheet").addEventListener("click", function (e) { if (e.target === this) start(); });
+
+  var rt;
+  window.addEventListener("resize", function () {
+    clearTimeout(rt);
+    rt = setTimeout(function () { if (!done && Math.abs(dig.getBoundingClientRect().width - W) > 2) { var keep = cur; cur = keep; size(); drawSoil(); check(); } }, 200);
+  });
+
+  function confetti() {
+    var box = document.createElement("div"); box.className = "confetti";
+    var cols = ["#ff8a1f", "#ffd23f", "#5fbf4a", "#3fa7ff", "#ff6fa8", "#9b5de5"];
+    for (var i = 0; i < 70; i++) {
+      var p = document.createElement("i");
+      p.style.left = Math.random() * 100 + "vw"; p.style.background = cols[i % cols.length];
+      p.style.animationDuration = (1.8 + Math.random() * 1.8) + "s"; p.style.animationDelay = Math.random() * .4 + "s";
+      box.appendChild(p);
+    }
+    document.body.appendChild(box); setTimeout(function () { box.remove(); }, 4200);
+  }
+
+  start();
+})();
+</script>
+</body>
+</html>

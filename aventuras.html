@@ -208,7 +208,7 @@
       var swap = function(){
         nxt.classList.add("on"); old.classList.remove("on");
         ramp(nxt, 0, 1, FADE);
-        if (!old.paused) ramp(old, old.volume, 0, FADE);
+        if (!old.paused && !old.ended) ramp(old, old.volume, 0, FADE);
         setTimeout(function(){
           old.pause();
           if (list[i + 1]) load(old, i + 1); // pré-carrega o próximo no player livre
@@ -233,8 +233,8 @@
         if (el !== vids[act] || !el.duration) return;
         var b = $("bars").children[cur];
         if (b) b.firstChild.style.width = (el.currentTime / el.duration * 100) + "%";
-        // começa a fusão um pouco antes do fim
-        if (!busy && cur < list.length - 1 && el.duration - el.currentTime < FADE / 1000) go(cur + 1);
+        // o vídeo passa inteiro; a fusão começa só no último quadro (que fica parado enquanto o próximo aparece)
+        if (!busy && cur < list.length - 1 && el.duration - el.currentTime < 0.12) go(cur + 1);
       });
       el.addEventListener("ended", function(){
         if (el !== vids[act] || busy) return;

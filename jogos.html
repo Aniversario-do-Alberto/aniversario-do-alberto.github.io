@@ -6,7 +6,7 @@
 <title>Jogos do Alberto 🎮</title>
 <meta name="theme-color" content="#173f1d">
 <meta property="og:title" content="Jogos do Alberto 🎮">
-<meta property="og:description" content="Corrida, memória, quebra-cabeça, comilança e jogo da velha com o Alberto e os dinossauros!">
+<meta property="og:description" content="Corrida, memória, quebra-cabeça, comilança, jogo da velha, escavação, sombras e colorir com o Alberto e os dinossauros!">
 <meta property="og:image" content="https://aniversario-do-alberto.github.io/assets/og.jpg">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
@@ -42,6 +42,10 @@
   .a6 i{width:92%;height:92%;border-radius:50%;background-size:cover;background-position:center}
   .a6 .v0{background-image:url(assets/velha/trex.jpg);box-shadow:0 0 0 2px #ff8a1f}
   .a6 .v1{background-image:url(assets/velha/braquio.jpg);box-shadow:0 0 0 2px #3fa7ff}
+  .a7{background:#82552f}
+  .a7 svg,.a8 svg,.a9 svg{display:block;width:100%;height:100%}
+  .a8{background:linear-gradient(180deg,#bfe6f7,#e9f6ec 62%,#e8cf9a 62.5%,#d9b97c)}
+  .a9{background:#fff;box-shadow:inset 0 0 0 3px #e8d8b8}
   .txt b{display:block;font-size:21px;color:var(--green-d)}
   .txt span{display:block;font-size:15px;color:#6b4f33;margin-top:2px}
   .tag{display:inline-block;margin-top:6px;font-size:13px;font-weight:700;color:#fff;background:var(--orange);border-radius:999px;padding:2px 10px}
@@ -99,7 +103,38 @@
   </a>
   <a class="game" href="velha.html">
     <div class="art a6"><span class="w"><i class="v0"></i></span><span><i class="v1"></i></span><span></span><span></span><span class="w"><i class="v0"></i></span><span><i class="v1"></i></span><span><i class="v1"></i></span><span></span><span class="w"><i class="v0"></i></span></div>
-    <div class="txt"><b>Jogo da Velha dos Dinos</b><span>T-Rex contra Braquiossauro! Jogue com um amigo ou contra o computador.</span><em class="tag">Novo! · 2 jogadores</em></div>
+    <div class="txt"><b>Jogo da Velha dos Dinos</b><span>T-Rex contra Braquiossauro! Jogue com um amigo ou contra o computador.</span><em class="tag">2 jogadores</em></div>
+    <span class="go">›</span>
+  </a>
+  <a class="game" href="escavacao.html">
+    <div class="art a7"><svg viewBox="0 0 96 96" aria-hidden="true">
+      <defs><clipPath id="cDig"><path d="M14 30 C18 14 44 10 60 16 C80 22 86 44 80 62 C74 80 50 86 32 80 C14 74 10 48 14 30 Z"/></clipPath></defs>
+      <rect width="96" height="96" fill="#6e4526"/><path d="M0 30 C30 24 60 36 96 28 V96 H0Z" fill="#9a6a3c"/><path d="M0 64 C30 58 60 70 96 62 V96 H0Z" fill="#c4975f"/>
+      <circle cx="84" cy="14" r="4" fill="#a59a8c"/><circle cx="10" cy="86" r="5" fill="#8e8476"/><circle cx="88" cy="84" r="3" fill="#b3a898"/>
+      <image href="assets/guia/triceratops.jpg" x="0" y="0" width="96" height="120" clip-path="url(#cDig)" preserveAspectRatio="xMidYMid slice"/>
+      <path d="M14 30 C18 14 44 10 60 16 C80 22 86 44 80 62 C74 80 50 86 32 80 C14 74 10 48 14 30 Z" fill="none" stroke="#5e3a1f" stroke-width="3" stroke-dasharray="5 4"/>
+      <g transform="translate(58 46) rotate(-35) scale(.9)"><rect x="-4" y="-34" width="8" height="24" rx="4" fill="#c77a3a" stroke="#6b3d17" stroke-width="2"/><rect x="-6" y="-12" width="12" height="7" rx="2" fill="#cfd8df" stroke="#5c6a75" stroke-width="2"/><path d="M-6 -5 Q-8 8 -6 15 Q0 18 6 15 Q8 8 6 -5Z" fill="#f2d27a" stroke="#8a6416" stroke-width="2"/></g>
+    </svg></div>
+    <div class="txt"><b>Escavação de Fósseis</b><span>Use o pincel e descubra o dinossauro escondido!</span><em class="tag">Novo! · Monte seu museu</em></div>
+    <span class="go">›</span>
+  </a>
+  <a class="game" href="sombras.html">
+    <div class="art a8"><svg viewBox="0 0 96 96" aria-hidden="true">
+      <circle cx="76" cy="18" r="9" fill="#ffe27a"/>
+      <g transform="translate(4 18) scale(.44)"><path d="M8 78 C30 72 58 58 88 52 C104 49 116 44 126 34 C132 26 140 22 152 21 C168 20 182 24 190 30 L192 42 L176 45 L186 49 L184 56 C172 59 160 58 150 56 C146 64 140 70 134 74 C130 84 124 90 118 92 L124 110 L132 126 L144 128 L144 133 L118 133 L112 112 L104 98 C96 101 88 101 80 99 L86 114 L92 128 L104 130 L104 134 L78 134 L72 114 L64 94 C46 90 26 84 8 78 Z M132 70 L146 76 L148 83 L142 80 L134 77 Z" fill="#1f2d1f"/></g>
+      <circle cx="22" cy="20" r="13" fill="#ff8a1f"/><text x="22" y="27.5" font-size="20" font-weight="700" text-anchor="middle" fill="#fff" font-family="Fredoka,sans-serif">?</text>
+    </svg></div>
+    <div class="txt"><b>De quem é a sombra?</b><span>Olhe a sombra e ache o dinossauro certo!</span><em class="tag">Novo! · Ganhe estrelas</em></div>
+    <span class="go">›</span>
+  </a>
+  <a class="game" href="colorir.html">
+    <div class="art a9"><svg viewBox="0 0 96 96" aria-hidden="true">
+      <g transform="translate(2 14) scale(.46)" stroke="#3b2412" stroke-width="4" stroke-linejoin="round">
+        <path d="M118 80 C108 54 122 28 146 30 C160 32 166 44 160 58 C150 66 136 76 118 80 Z" fill="#ff8a1f"/><path d="M8 96 C28 90 50 74 80 70 C100 67 116 70 128 76 C138 64 156 58 170 62 C178 66 186 72 194 82 L184 88 C178 92 168 94 158 92 C150 96 142 98 136 100 L138 132 L126 132 L122 104 C116 106 110 106 104 106 L106 130 L94 130 L92 106 C86 106 80 104 76 104 L76 132 L64 132 L60 102 C56 102 52 102 48 100 L48 130 L36 130 L34 100 C24 100 16 98 8 96 Z" fill="#9fd37a"/><path d="M150 62 L180 40 L162 66 Z M162 62 L190 46 L172 68 Z M184 74 L194 62 L190 80 Z" fill="#fff"/>
+        <circle cx="164" cy="70" r="4" fill="#fff"/></g>
+      <circle cx="14" cy="84" r="7" fill="#ff5a5a"/><circle cx="30" cy="86" r="7" fill="#ffd23f"/><circle cx="46" cy="86" r="7" fill="#3fa7ff"/><circle cx="62" cy="84" r="7" fill="#9b5de5"/>
+    </svg></div>
+    <div class="txt"><b>Colorir Dinossauros</b><span>Pinte os 10 dinos do guia e salve o seu desenho!</span><em class="tag">Novo! · Salva a imagem</em></div>
     <span class="go">›</span>
   </a>
   <button class="rank-btn" id="btnRank">🏆 Ranking da competição</button>
