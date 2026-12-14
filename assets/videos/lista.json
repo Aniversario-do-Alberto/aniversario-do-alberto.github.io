@@ -1,5 +1,10 @@
 [
  {
+  "id": "o-convite",
+  "titulo": "O convite",
+  "duracao": 10
+ },
+ {
   "id": "oi-alberto",
   "titulo": "Oi, Alberto!",
   "duracao": 30
@@ -62,11 +67,6 @@
  {
   "id": "o-bolo",
   "titulo": "O bolo",
-  "duracao": 10
- },
- {
-  "id": "o-convite",
-  "titulo": "O convite",
   "duracao": 10
  },
  {
