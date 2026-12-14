@@ -1,0 +1,287 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Guia dos Dinossauros do Alberto 🦕</title>
+  <meta name="description" content="Conheça os dinossauros das aventuras do Alberto: curiosidades, tamanhos e muito mais.">
+  <meta name="theme-color" content="#173f1d">
+  <meta property="og:title" content="Guia dos Dinossauros do Alberto 🦕">
+  <meta property="og:description" content="Curiosidades e fotos dos dinossauros das aventuras do Alberto!">
+  <meta property="og:image" content="https://aniversario-do-alberto.github.io/assets/guia/capa.jpg">
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🦕</text></svg>">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root{--green:#2f8a3a;--green-l:#8fd457;--green-d:#173f1d;--leaf:#eaf6df;--orange:#ff8a1f;--orange-d:#c25e05;--ink:#2f1d0e;--muted:#7a6248;--line:#ead6ae;--cream:#fffaf0;--sand:#fbf3e3;--purple:#8b3fc7;--blue:#2f6fcf}
+    *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+    body{margin:0;font-family:"Fredoka",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);background:var(--sand);min-height:100vh}
+    [hidden]{display:none!important}
+    .ic{width:1.2em;height:1.2em;flex:none}
+
+    .hero{
+      position:relative;padding:calc(18px + env(safe-area-inset-top,0px)) 16px 70px;text-align:center;color:#fff;
+      background:linear-gradient(180deg,rgba(15,31,16,.25),rgba(15,31,16,.55) 55%,rgba(15,31,16,.9)),url(assets/guia/capa.jpg) center 30%/cover;
+    }
+    .nav{position:absolute;left:14px;right:14px;top:calc(14px + env(safe-area-inset-top,0px));display:flex;justify-content:space-between;gap:8px}
+    .pill{display:inline-flex;align-items:center;gap:5px;color:#fff;text-decoration:none;font-weight:600;font-size:14px;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.3);border-radius:999px;padding:7px 13px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+    .hero .tag{display:inline-block;margin-top:56px;padding:5px 12px;border-radius:999px;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.3);font-size:13px;font-weight:500}
+    .hero h1{margin:10px 0 4px;font-size:42px;line-height:1.02;color:#ffb347;text-shadow:0 3px 0 var(--orange-d),0 8px 20px rgba(0,0,0,.5)}
+    .hero h1 small{display:block;font-size:17px;color:#fff;text-transform:uppercase;letter-spacing:1px;text-shadow:0 2px 6px rgba(0,0,0,.6);margin-bottom:4px}
+    .hero p{margin:0 auto;max-width:420px;opacity:.95;font-size:16px}
+
+    .wrap{max-width:960px;margin:0 auto;padding:0 14px}
+    .filters{display:flex;gap:6px;justify-content:center;flex-wrap:wrap;margin:-26px auto 16px;position:relative;z-index:2}
+    .filters button{font:inherit;font-weight:600;font-size:14px;border:2px solid var(--line);background:#fff;color:var(--muted);border-radius:999px;padding:8px 14px;cursor:pointer;box-shadow:0 4px 12px rgba(47,29,14,.1)}
+    .filters button.on{background:var(--green);border-color:var(--green);color:#fff}
+
+    .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+    @media (min-width:640px){.grid{grid-template-columns:repeat(3,1fr)}}
+    .card{font:inherit;color:inherit;text-align:left;cursor:pointer;padding:0;border:0;background:#fff;border-radius:22px;overflow:hidden;box-shadow:0 8px 22px rgba(47,29,14,.1);transition:transform .15s ease,box-shadow .15s ease;display:flex;flex-direction:column}
+    .card:hover{transform:translateY(-3px);box-shadow:0 14px 28px rgba(47,29,14,.16)}
+    .card:active{transform:scale(.98)}
+    .card .ph{position:relative;aspect-ratio:4/5;overflow:hidden}
+    .card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease}
+    .card:hover img{transform:scale(1.04)}
+    .badge{position:absolute;top:8px;left:8px;font-size:12px;font-weight:600;border-radius:999px;padding:4px 9px;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
+    .b-carn{background:#d9534f}.b-herb{background:var(--green)}.b-voa{background:var(--blue)}
+    .card .body{padding:10px 12px 12px}
+    .card h3{margin:0;font-size:18px;line-height:1.1;color:var(--green-d)}
+    .card .sci{font-size:12.5px;color:var(--muted);font-style:italic}
+    .card .mini{display:flex;gap:6px;margin-top:8px;flex-wrap:wrap}
+    .card .mini span{font-size:12px;font-weight:600;background:var(--sand);border-radius:8px;padding:3px 7px;color:var(--muted)}
+
+    h2.sec{margin:34px 0 12px;font-size:26px;color:var(--green-d);text-align:center}
+    h2.sec small{display:block;font-size:15px;font-weight:500;color:var(--muted)}
+
+    /* Linha do tempo */
+    .timeline{background:#fff;border-radius:22px;padding:16px;box-shadow:0 8px 22px rgba(47,29,14,.08)}
+    .eras{display:grid;grid-template-columns:51fr 56fr 79fr;border-radius:14px;overflow:hidden;font-weight:600;font-size:13px;color:#fff;text-align:center}
+    .eras div{padding:10px 4px;line-height:1.15}
+    .eras small{display:block;font-weight:400;font-size:11px;opacity:.9}
+    .e1{background:#c9894a}.e2{background:#4fae3c}.e3{background:#2f6f5a}
+    .tl-cols{display:grid;grid-template-columns:1fr 1fr 1.4fr;gap:8px}
+    .tl-col{min-width:0}
+    .era{padding:10px 6px;border-radius:14px;color:#fff;font-weight:600;font-size:14px;text-align:center;line-height:1.15;margin-bottom:8px}
+    .era small{display:block;font-weight:400;font-size:11px;opacity:.9}
+    .chips{display:flex;flex-direction:column;gap:6px}
+    @media (max-width:640px){
+      .tl-cols{grid-template-columns:1fr;gap:14px}
+      .era{display:flex;justify-content:space-between;align-items:center;text-align:left;padding:9px 12px}
+      .era small{font-size:12px}
+      .chips{flex-direction:row;flex-wrap:wrap}
+    }
+    .tl-dot{display:flex;align-items:center;gap:6px;font:inherit;font-size:12.5px;font-weight:600;color:var(--ink);text-align:left;line-height:1.1;background:var(--sand);border:1px solid var(--line);border-radius:999px;padding:3px 8px 3px 3px;cursor:pointer;min-width:0}
+    .tl-dot img,.tl-dot .noimg{width:30px;height:30px;flex:none;border-radius:50%;object-fit:cover;border:2px solid #fff;box-shadow:0 1px 4px rgba(0,0,0,.2)}
+    .tl-dot .noimg{display:grid;place-items:center;background:#f3e1c4;font-size:16px}
+    .tl-dot span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+    .tl-dot small{display:block;font-weight:400;font-size:10.5px;color:var(--muted)}
+    .tl-dot.static{cursor:default}
+    .tl-note{margin:8px 0 0;font-size:13.5px;color:var(--muted);text-align:center}
+
+    /* Você sabia */
+    .facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+    .fact{background:#fff;border-radius:20px;padding:16px;box-shadow:0 8px 22px rgba(47,29,14,.08);border-top:5px solid var(--orange)}
+    .fact:nth-child(2){border-color:var(--green)}.fact:nth-child(3){border-color:var(--purple)}.fact:nth-child(4){border-color:var(--blue)}
+    .fact .em{font-size:30px}
+    .fact b{display:block;font-size:17px;margin:4px 0;color:var(--green-d)}
+    .fact p{margin:0;font-size:15px;color:#4b3a2a;line-height:1.4}
+
+    footer{text-align:center;padding:34px 16px calc(30px + env(safe-area-inset-bottom,0px));color:var(--muted);font-size:14px}
+    footer a{color:var(--green);font-weight:600}
+
+    /* Ficha (modal) */
+    .modal{position:fixed;inset:0;z-index:50;display:grid;place-items:end center;background:rgba(5,15,8,.6);backdrop-filter:blur(3px);-webkit-backdrop-filter:blur(3px);animation:fade .25s ease}
+    @media (min-width:700px){.modal{place-items:center}}
+    .sheet{position:relative;width:min(560px,100%);max-height:94dvh;overflow:auto;background:var(--cream);border-radius:28px 28px 0 0;animation:rise .4s cubic-bezier(.2,1.1,.4,1)}
+    @media (min-width:700px){.sheet{border-radius:28px}}
+    .sheet .ph{position:relative;aspect-ratio:4/3.4;overflow:hidden}
+    .sheet .ph img{width:100%;height:100%;object-fit:cover;object-position:center 30%}
+    .sheet .ph::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 55%,rgba(255,250,240,1))}
+    .close{position:absolute;top:12px;right:12px;z-index:2;width:40px;height:40px;border-radius:50%;border:0;background:rgba(0,0,0,.45);color:#fff;cursor:pointer;display:grid;place-items:center}
+    .sheet .in{padding:0 18px calc(22px + env(safe-area-inset-bottom,0px));margin-top:-40px;position:relative;z-index:1}
+    .sheet h2{margin:0;font-size:32px;line-height:1;color:var(--green-d)}
+    .sheet .sci{color:var(--muted);font-style:italic;margin:4px 0 2px}
+    .sheet .mean{font-size:15px;margin:0 0 14px;color:#4b3a2a}
+    .stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+    .stat{background:#fff;border:2px solid var(--line);border-radius:14px;padding:8px 10px}
+    .stat span{display:block;font-size:12px;color:var(--muted);font-weight:500}
+    .stat b{font-size:16px}
+    .size{margin:14px 0;background:var(--leaf);border-radius:16px;padding:12px}
+    .size p{margin:0 0 8px;font-weight:600;color:var(--green-d)}
+    .albs{display:flex;flex-wrap:wrap;gap:3px}
+    .albs i{font-style:normal;font-size:20px;line-height:1}
+    .cur h3{margin:16px 0 8px;font-size:19px;color:var(--orange-d)}
+    .cur ul{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+    .cur li{background:#fff;border-radius:14px;padding:10px 12px 10px 40px;position:relative;font-size:15.5px;line-height:1.35;border:1px solid var(--line)}
+    .cur li::before{content:"🦴";position:absolute;left:12px;top:9px}
+    .sheet .nav2{display:flex;justify-content:space-between;gap:10px;margin-top:16px}
+    .sheet .nav2 button{flex:1;font:inherit;font-weight:600;font-size:15px;border:2px solid var(--line);background:#fff;border-radius:14px;padding:10px;cursor:pointer;color:var(--ink)}
+    @keyframes fade{from{opacity:0}}
+    @keyframes rise{from{opacity:0;transform:translateY(40px)}}
+  </style>
+</head>
+<body>
+  <header class="hero">
+    <div class="nav">
+      <a class="pill" href="./"><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Convite</a>
+      <a class="pill" href="aventuras.html">🎬 Aventuras</a>
+    </div>
+    <span class="tag">🦕 9 amigos pré-históricos</span>
+    <h1><small>Guia dos dinossauros do</small>Alberto</h1>
+    <p>Conheça os dinossauros que aparecem nas aventuras do Alberto: tamanho, o que comiam e curiosidades incríveis!</p>
+  </header>
+
+  <main class="wrap">
+    <div class="filters" id="filters">
+      <button class="on" data-f="todos">Todos</button>
+      <button data-f="carn">🍖 Carnívoros</button>
+      <button data-f="herb">🌿 Herbívoros</button>
+      <button data-f="voa">🦅 Voadores</button>
+    </div>
+    <section class="grid" id="grid"></section>
+
+    <h2 class="sec">Linha do tempo<small>Os dinossauros viveram em 3 grandes eras</small></h2>
+    <div class="timeline">
+      <div class="tl-cols">
+        <div class="tl-col"><div class="era e1">Triássico<small>252–201 milhões de anos</small></div><div class="chips" id="tl-tri"></div></div>
+        <div class="tl-col"><div class="era e2">Jurássico<small>201–145 milhões de anos</small></div><div class="chips" id="tl-jur"></div></div>
+        <div class="tl-col"><div class="era e3">Cretáceo<small>145–66 milhões de anos</small></div><div class="chips" id="tl-cre"></div></div>
+      </div>
+      <p class="tl-note">Toque em um dinossauro para ver a ficha dele.</p>
+    </div>
+
+    <h2 class="sec">Você sabia?</h2>
+    <section class="facts">
+      <div class="fact"><div class="em">🐔</div><b>As aves são dinossauros!</b><p>Os pássaros que vemos hoje são descendentes dos dinossauros. A galinha é parente distante do T-Rex!</p></div>
+      <div class="fact"><div class="em">⏳</div><b>Viagem no tempo</b><p>O T-Rex viveu mais perto de nós no tempo do que do Estegossauro. Entre os dois passaram mais de 80 milhões de anos!</p></div>
+      <div class="fact"><div class="em">📍</div><b>Dinossauros no Brasil</b><p>O Estauricossauro, encontrado no Rio Grande do Sul, viveu há cerca de 233 milhões de anos e é um dos dinossauros mais antigos do mundo.</p></div>
+      <div class="fact"><div class="em">☄️</div><b>165 milhões de anos</b><p>Os dinossauros dominaram a Terra por cerca de 165 milhões de anos, até um asteroide gigante cair há 66 milhões de anos.</p></div>
+    </section>
+  </main>
+
+  <footer>
+    Fotos: cenas das aventuras do Alberto 🎬<br>
+    <a href="./">Voltar ao convite</a> · <a href="aventuras.html">Ver as aventuras</a>
+  </footer>
+
+  <div class="modal" id="modal" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="dName">
+      <button class="close" id="close" aria-label="Fechar"><svg class="ic" viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"/></svg></button>
+      <div class="ph"><img id="dImg" alt=""></div>
+      <div class="in">
+        <h2 id="dName"></h2>
+        <p class="sci" id="dSci"></p>
+        <p class="mean" id="dMean"></p>
+        <div class="stats" id="dStats"></div>
+        <div class="size"><p id="dSizeTxt"></p><div class="albs" id="dAlbs"></div></div>
+        <div class="cur"><h3>Curiosidades</h3><ul id="dCur"></ul></div>
+        <div class="nav2"><button id="dPrev">‹ Anterior</button><button id="dNext">Próximo ›</button></div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+  (function(){
+    var ALBERTO = 1.05; // altura aproximada de uma criança de 4 anos (m)
+    var D = [
+      { id:"tiranossauro", nome:"Tiranossauro Rex", sci:"Tyrannosaurus rex", sig:"“Rei dos lagartos tiranos”", tipo:"carn",
+        periodo:"Cretáceo", quando:"68 a 66 milhões de anos", ma:67, onde:"América do Norte", comp:12, compTxt:"até 12 m", peso:"cerca de 8 toneladas", dieta:"Carnívoro",
+        cur:["Tinha uma das mordidas mais fortes de todos os animais terrestres que já existiram.","Seus maiores dentes, com raiz, tinham até 30 cm: maiores que uma banana!","Os bracinhos eram curtos, mas muito fortes."] },
+      { id:"braquiossauro", nome:"Braquiossauro", sci:"Brachiosaurus", sig:"“Lagarto braço”, porque as patas da frente eram mais compridas que as de trás", tipo:"herb",
+        periodo:"Jurássico", quando:"154 a 150 milhões de anos", ma:152, onde:"América do Norte", comp:22, compTxt:"cerca de 22 m", peso:"mais de 30 toneladas", dieta:"Herbívoro",
+        cur:["Com o pescoço esticado, alcançava cerca de 12 m de altura, como um prédio de 4 andares.","Comia folhas do alto das árvores, onde outros dinossauros não alcançavam.","Engolia as plantas quase sem mastigar!"] },
+      { id:"triceratops", nome:"Triceratops", sci:"Triceratops horridus", sig:"“Cara com três chifres”", tipo:"herb",
+        periodo:"Cretáceo", quando:"68 a 66 milhões de anos", ma:67.6, onde:"América do Norte", comp:9, compTxt:"cerca de 9 m", peso:"6 a 12 toneladas", dieta:"Herbívoro",
+        cur:["Tinha um dos maiores crânios de todos os animais terrestres, com mais de 2 m.","A boca terminava em um bico parecido com o de um papagaio.","Viveu na mesma época e no mesmo lugar que o T-Rex."] },
+      { id:"anquilossauro", nome:"Anquilossauro", sci:"Ankylosaurus magniventris", sig:"“Lagarto rígido”", tipo:"herb",
+        periodo:"Cretáceo", quando:"68 a 66 milhões de anos", ma:66.6, onde:"América do Norte", comp:7, compTxt:"6 a 8 m", peso:"cerca de 5 toneladas", dieta:"Herbívoro",
+        cur:["O corpo era coberto por placas de osso, como uma armadura de tanque.","Na ponta da cauda tinha uma clava de osso para se defender.","Era baixinho e largo, difícil de derrubar."] },
+      { id:"estegossauro", nome:"Estegossauro", sci:"Stegosaurus", sig:"“Lagarto com telhado”, por causa das placas nas costas", tipo:"herb",
+        periodo:"Jurássico", quando:"155 a 150 milhões de anos", ma:155, onde:"América do Norte e Portugal", comp:9, compTxt:"cerca de 9 m", peso:"cerca de 5 toneladas", dieta:"Herbívoro",
+        cur:["As placas grandes nas costas podiam ajudar a controlar a temperatura e a se exibir.","A cauda tinha 4 espinhos pontudos para se defender.","O cérebro era bem pequeno para um animal tão grande."] },
+      { id:"paquicefalossauro", nome:"Paquicefalossauro", sci:"Pachycephalosaurus", sig:"“Lagarto de cabeça grossa”", tipo:"herb",
+        periodo:"Cretáceo", quando:"70 a 66 milhões de anos", ma:69.4, onde:"América do Norte", comp:4.5, compTxt:"cerca de 4,5 m", peso:"cerca de 450 kg", dieta:"Herbívoro",
+        cur:["O topo da cabeça era um domo de osso com até 25 cm de espessura!","Os cientistas ainda discutem se eles davam cabeçadas uns nos outros.","Tinha pequenos espinhos ao redor da cabeça."] },
+      { id:"parassaurolofo", nome:"Parassaurolofo", sci:"Parasaurolophus", sig:"“Quase lagarto com crista”", tipo:"herb",
+        periodo:"Cretáceo", quando:"76 a 73 milhões de anos", ma:75, onde:"América do Norte", comp:9.5, compTxt:"cerca de 9,5 m", peso:"cerca de 2,5 toneladas", dieta:"Herbívoro",
+        cur:["A crista na cabeça era oca e funcionava como uma trombeta, fazendo sons graves.","Podia andar em duas ou em quatro patas.","Tinha centenas de dentes para mastigar plantas duras."] },
+      { id:"velociraptor", nome:"Velociraptor", sci:"Velociraptor mongoliensis", sig:"“Ladrão veloz”", tipo:"carn",
+        periodo:"Cretáceo", quando:"75 a 71 milhões de anos", ma:73, onde:"Mongólia (Ásia)", comp:2, compTxt:"cerca de 2 m", peso:"cerca de 15 kg", dieta:"Carnívoro",
+        cur:["Tinha penas, como um pássaro!","Era do tamanho de um peru, bem menor do que aparece nos filmes.","Tinha uma garra curva no pé com cerca de 6,5 cm."] },
+      { id:"pteranodonte", nome:"Pteranodonte", sci:"Pteranodon", sig:"“Asa sem dentes”", tipo:"voa",
+        periodo:"Cretáceo", quando:"86 a 84 milhões de anos", ma:85, onde:"América do Norte", comp:7, compTxt:"até 7 m de asa a asa", peso:"cerca de 25 kg", dieta:"Peixes",
+        cur:["Surpresa: não é um dinossauro! É um pterossauro, um réptil voador primo dos dinossauros.","Não tinha dentes e pegava peixes com o bico, como os pelicanos.","Os ossos eram ocos e leves, o que ajudava a planar sobre o mar."] }
+    ];
+    var BADGE = { carn:["b-carn","🍖 Carnívoro"], herb:["b-herb","🌿 Herbívoro"], voa:["b-voa","🦅 Voador"] };
+    var $ = function(id){ return document.getElementById(id); };
+    function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
+    var filtro = "todos", cur = 0, visiveis = D;
+
+    function render(){
+      visiveis = D.filter(function(d){ return filtro === "todos" || d.tipo === filtro; });
+      $("grid").innerHTML = visiveis.map(function(d){
+        var b = BADGE[d.tipo];
+        return '<button class="card" data-id="' + d.id + '"><div class="ph"><img src="assets/guia/' + d.id + '.jpg" alt="' + esc(d.nome) + '" loading="lazy">' +
+          '<span class="badge ' + b[0] + '">' + b[1] + '</span></div><div class="body"><h3>' + esc(d.nome) + '</h3><div class="sci">' + esc(d.sci) + '</div>' +
+          '<div class="mini"><span>📏 ' + esc(d.compTxt) + '</span><span>🕰️ ' + esc(d.periodo) + '</span></div></div></button>';
+      }).join("");
+    }
+    render();
+
+    // Linha do tempo: dinossauros agrupados por era (do mais antigo para o mais novo)
+    $("tl-tri").innerHTML = '<div class="tl-dot static"><span class="noimg">🦴</span><span>Estauricossauro<small>233 mi · Brasil</small></span></div>';
+    var col = { "Jurássico": $("tl-jur"), "Cretáceo": $("tl-cre") };
+    D.slice().sort(function(a, b){ return b.ma - a.ma; }).forEach(function(d){
+      var el = document.createElement("button");
+      el.className = "tl-dot"; el.setAttribute("data-id", d.id);
+      el.innerHTML = '<img src="assets/guia/' + d.id + '.jpg" alt=""><span>' + esc(d.nome.replace(" Rex", "")) + '<small>' + Math.round(d.ma) + ' mi de anos</small></span>';
+      col[d.periodo].appendChild(el);
+    });
+    var tl = document.querySelector(".tl-cols");
+
+    function openDino(id){
+      visiveis = D.filter(function(d){ return filtro === "todos" || d.tipo === filtro; });
+      cur = visiveis.findIndex(function(d){ return d.id === id; });
+      if (cur < 0) { filtro = "todos"; setFilterUI(); render(); visiveis = D; cur = D.findIndex(function(d){ return d.id === id; }); }
+      show();
+      $("modal").hidden = false; document.body.style.overflow = "hidden";
+    }
+    function show(){
+      var d = visiveis[cur];
+      $("dImg").src = "assets/guia/" + d.id + ".jpg"; $("dImg").alt = d.nome;
+      $("dName").textContent = d.nome; $("dSci").textContent = d.sci; $("dMean").textContent = "Nome quer dizer: " + d.sig;
+      var st = [["📏 Tamanho", d.compTxt], ["⚖️ Peso", d.peso], ["🍽️ Alimentação", d.dieta], ["🌎 Onde viveu", d.onde], ["🕰️ Era", d.periodo], ["⏳ Quando", d.quando]];
+      $("dStats").innerHTML = st.map(function(s){ return '<div class="stat"><span>' + s[0] + '</span><b>' + esc(s[1]) + '</b></div>'; }).join("");
+      var n = Math.max(1, Math.round(d.comp / ALBERTO));
+      $("dSizeTxt").textContent = d.tipo === "voa"
+        ? "De uma ponta da asa à outra, cabem " + n + " Albertos deitados! 🦅"
+        : "Era tão comprido quanto " + n + " Albertos deitados em fila! 🧒";
+      var icons = ""; for (var i = 0; i < Math.min(n, 24); i++) icons += "<i>🧒</i>";
+      $("dAlbs").innerHTML = icons + (n > 24 ? '<i style="font-size:14px;font-weight:600;align-self:center">+' + (n - 24) + '</i>' : "");
+      $("dCur").innerHTML = d.cur.map(function(c){ return "<li>" + esc(c) + "</li>"; }).join("");
+      $("dPrev").disabled = false; $("dNext").disabled = false;
+      document.querySelector(".sheet").scrollTop = 0;
+      history.replaceState(null, "", "#" + d.id);
+    }
+    function closeDino(){ $("modal").hidden = true; document.body.style.overflow = ""; history.replaceState(null, "", location.pathname); }
+    function setFilterUI(){ [].forEach.call($("filters").children, function(b){ b.classList.toggle("on", b.getAttribute("data-f") === filtro); }); }
+
+    $("grid").addEventListener("click", function(e){ var c = e.target.closest(".card"); if (c) openDino(c.getAttribute("data-id")); });
+    tl.addEventListener("click", function(e){ var c = e.target.closest(".tl-dot"); if (c) openDino(c.getAttribute("data-id")); });
+    $("filters").addEventListener("click", function(e){ var f = e.target.getAttribute("data-f"); if (!f) return; filtro = f; setFilterUI(); render(); });
+    $("close").addEventListener("click", closeDino);
+    $("modal").addEventListener("click", function(e){ if (e.target === $("modal")) closeDino(); });
+    $("dPrev").addEventListener("click", function(){ cur = (cur - 1 + visiveis.length) % visiveis.length; show(); });
+    $("dNext").addEventListener("click", function(){ cur = (cur + 1) % visiveis.length; show(); });
+    document.addEventListener("keydown", function(e){
+      if ($("modal").hidden) return;
+      if (e.key === "Escape") closeDino(); else if (e.key === "ArrowRight") $("dNext").click(); else if (e.key === "ArrowLeft") $("dPrev").click();
+    });
+    var h = (location.hash || "").replace("#", "");
+    if (h && D.some(function(d){ return d.id === h; })) openDino(h);
+  })();
+  </script>
+</body>
+</html>

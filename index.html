@@ -61,7 +61,10 @@
         <div class="countdown countdown-intro" id="introCountdown" aria-live="off"></div>
         <button id="btnOpen" class="btn btn-primary btn-big btn-open">Abrir convite</button>
         <button id="btnRsvpIntro" class="btn btn-big btn-rsvp-intro"><svg class="ic"><use href="#i-check"/></svg><span id="rsvpIntroLabel">Confirmar presença</span></button>
-        <a class="intro-adv" href="aventuras.html">🎬 Ver as aventuras do Alberto</a>
+        <div class="intro-links">
+          <a class="intro-adv" href="aventuras.html">🎬 Aventuras</a>
+          <a class="intro-adv intro-guia" href="dinossauros.html">🦕 Guia dos dinos</a>
+        </div>
         <p class="hint"><svg class="ic"><use href="#i-sound"/></svg> Toque e ligue o som</p>
       </div>
     </section>
@@ -76,13 +79,20 @@
         <button id="btnRsvp" class="btn btn-primary btn-big btn-rsvp">
           <svg class="ic"><use href="#i-check"/></svg><span id="rsvpLabel">Confirmar presença</span>
         </button>
-        <a class="adv" href="aventuras.html">
-          <span class="adv-thumbs" aria-hidden="true">
-            <img src="assets/videos/oi-alberto.jpg" alt=""><img src="assets/videos/o-bolo.jpg" alt=""><img src="assets/videos/voa-balao.jpg" alt="">
-          </span>
-          <span class="adv-txt"><b>Aventuras do Alberto</b><small>27 vídeos especiais 🎬</small></span>
-          <svg class="ic adv-go"><use href="#i-next"/></svg>
-        </a>
+        <div class="specials">
+          <a class="adv" href="aventuras.html">
+            <span class="adv-thumbs" aria-hidden="true">
+              <img src="assets/videos/oi-alberto.jpg" alt=""><img src="assets/videos/o-bolo.jpg" alt="">
+            </span>
+            <span class="adv-txt"><b>Aventuras</b><small>27 vídeos 🎬</small></span>
+          </a>
+          <a class="adv adv-guia" href="dinossauros.html">
+            <span class="adv-thumbs" aria-hidden="true">
+              <img src="assets/guia/triceratops.jpg" alt=""><img src="assets/guia/estegossauro.jpg" alt="">
+            </span>
+            <span class="adv-txt"><b>Guia dos Dinos</b><small>9 dinos 🦕</small></span>
+          </a>
+        </div>
         <div class="tiles">
           <a id="btnMaps" class="tile" target="_blank" rel="noopener"><span class="tile-ic"><svg class="ic"><use href="#i-pin"/></svg></span>Local</a>
           <a id="btnCal" class="tile" target="_blank" rel="noopener"><span class="tile-ic"><svg class="ic"><use href="#i-cal"/></svg></span>Agenda</a>

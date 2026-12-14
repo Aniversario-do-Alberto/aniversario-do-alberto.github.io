@@ -55,7 +55,17 @@
     /* Player estilo stories */
     .player{position:fixed;inset:0;z-index:50;background:#000;display:grid;place-items:center;animation:fade .25s ease}
     .pbox{position:relative;height:100vh;height:100dvh;width:min(100vw,calc(100dvh * 9 / 16));background:#000}
-    .pbox video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000}
+    .pbox video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;opacity:0;transition:opacity .9s ease}
+    .pbox video.on{opacity:1}
+    .card-title{position:absolute;left:0;right:0;bottom:22%;z-index:3;text-align:center;pointer-events:none;padding:0 20px;opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s ease}
+    .card-title.show{opacity:1;transform:none}
+    .card-title small{display:inline-block;font-size:13px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;background:rgba(0,0,0,.45);border-radius:999px;padding:4px 12px;margin-bottom:8px}
+    .card-title b{display:block;font-size:32px;line-height:1.1;color:#ffb347;text-shadow:0 3px 0 var(--orange-d),0 6px 18px rgba(0,0,0,.7)}
+    .endcard{position:absolute;inset:0;z-index:5;display:grid;place-items:center;text-align:center;padding:24px;background:radial-gradient(circle at 50% 40%,rgba(47,138,58,.55),rgba(0,0,0,.92));animation:fade .8s ease}
+    .endcard h2{margin:0 0 6px;font-size:44px;color:#ffb347;text-shadow:0 3px 0 var(--orange-d)}
+    .endcard p{margin:0 0 20px;font-size:18px;opacity:.9}
+    .endcard .row2{display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+    .endcard .ghost{font:inherit;font-weight:600;font-size:16px;color:#fff;background:rgba(255,255,255,.15);border:1px solid rgba(255,255,255,.4);border-radius:18px;padding:12px 18px;cursor:pointer;text-decoration:none}
     .bars{position:absolute;left:10px;right:10px;top:calc(10px + env(safe-area-inset-top,0px));z-index:3;display:flex;gap:3px}
     .bars i{flex:1;height:3px;border-radius:2px;background:rgba(255,255,255,.35);overflow:hidden}
     .bars i b{display:block;height:100%;width:0;background:#fff}
@@ -78,17 +88,30 @@
 <body>
   <header class="hero">
     <a class="back" href="./"><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Convite</a>
+    <a class="back" href="dinossauros.html" style="left:auto;right:14px;padding:7px 13px">🦕 Guia dos dinos</a>
     <span class="tag" id="count">🎬 Vídeos</span>
     <h1><small>As aventuras do</small>Alberto</h1>
     <p>Uma jornada pelo mundo jurássico 🦖</p>
-    <button class="btn" id="playAll"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Assistir todos</button>
+    <button class="btn" id="playAll"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Assistir o filme completo</button>
   </header>
 
   <main class="grid" id="grid"></main>
 
   <div class="player" id="player" hidden>
     <div class="pbox">
-      <video id="pv" playsinline webkit-playsinline preload="auto"></video>
+      <video id="pvA" playsinline webkit-playsinline preload="auto"></video>
+      <video id="pvB" playsinline webkit-playsinline preload="auto"></video>
+      <div class="card-title" id="ctitle"></div>
+      <div class="endcard" id="endcard" hidden>
+        <div>
+          <h2>Fim! 🦖</h2>
+          <p>Te esperamos na festa do Alberto!</p>
+          <div class="row2">
+            <button class="btn" id="again">Ver de novo</button>
+            <a class="ghost" href="./">Voltar ao convite</a>
+          </div>
+        </div>
+      </div>
       <div class="bars" id="bars"></div>
       <div class="ptop">
         <div class="ptitle" id="ptitle"></div>
@@ -111,7 +134,7 @@
   (function(){
     var $ = function(id){ return document.getElementById(id); };
     var list = [], cur = 0, muted = false;
-    var pv = $("pv"), player = $("player");
+    var player = $("player");
     var SOUND = '<svg class="ic" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
     var MUTE = '<svg class="ic" viewBox="0 0 24 24"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="currentColor"/><path d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>';
     var PLAY = '<svg class="ic" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>';
@@ -120,7 +143,8 @@
 
     fetch("assets/videos/lista.json").then(function(r){ return r.json(); }).then(function(d){
       list = d;
-      $("count").textContent = "🎬 " + list.length + " vídeos";
+      var total = list.reduce(function(s, v){ return s + v.duracao; }, 0);
+      $("count").textContent = "🎬 " + list.length + " vídeos · " + Math.round(total / 60) + " min de aventura";
       $("grid").innerHTML = list.map(function(v, i){
         return '<button class="card' + (i === 0 ? ' featured' : '') + '" data-i="' + i + '">' +
           '<img src="assets/videos/' + v.id + '.jpg" alt="" loading="' + (i < 5 ? 'eager' : 'lazy') + '">' +
@@ -137,38 +161,94 @@
     });
     $("playAll").addEventListener("click", function(){ open(0); });
 
-    function open(i){ player.hidden = false; document.body.style.overflow = "hidden"; go(i); }
-    function close(){ pv.pause(); player.hidden = true; document.body.style.overflow = ""; history.replaceState(null, "", location.pathname); }
+    // ---- Player com fusão (crossfade) entre vídeos ----
+    var vids = [$("pvA"), $("pvB")], act = 0, busy = false, titleTimer = null;
+    var FADE = 900; // ms
+    function src(i){ return "assets/videos/" + list[i].id + ".mp4"; }
+    function load(el, i){ if (el.getAttribute("data-i") != i) { el.src = src(i); el.setAttribute("data-i", i); el.preload = "auto"; el.load(); } }
+    function ramp(el, from, to, ms){
+      var t0 = performance.now();
+      (function step(t){
+        var k = Math.min(1, (t - t0) / ms);
+        try { el.volume = from + (to - from) * k; } catch(e){}
+        if (k < 1) requestAnimationFrame(step);
+      })(t0);
+    }
+    function showTitle(i){
+      var c = $("ctitle");
+      c.innerHTML = "<small>Aventura " + (i + 1) + " de " + list.length + "</small><b>" + esc(list[i].titulo) + "</b>";
+      c.classList.remove("show"); void c.offsetWidth; c.classList.add("show");
+      clearTimeout(titleTimer); titleTimer = setTimeout(function(){ c.classList.remove("show"); }, 2600);
+    }
+
+    function open(i){ player.hidden = false; $("endcard").hidden = true; document.body.style.overflow = "hidden"; go(i); }
+    function close(){
+      vids.forEach(function(v){ v.pause(); v.classList.remove("on"); });
+      player.hidden = true; document.body.style.overflow = ""; history.replaceState(null, "", location.pathname);
+    }
+    function showEnd(){
+      var a = vids[act];
+      a.pause(); $("endcard").hidden = false;
+      [].forEach.call($("bars").children, function(b){ b.className = "done"; });
+    }
     function go(i){
-      if (i < 0 || i >= list.length) { if (i >= list.length) close(); return; }
+      if (i < 0 || !list.length) return;
+      if (i >= list.length) { showEnd(); return; }
+      busy = true; setTimeout(function(){ busy = false; }, FADE + 100);
+      $("endcard").hidden = true;
       cur = i;
+      var old = vids[act], nxt = vids[1 - act];
+      load(nxt, i);
+      try { nxt.currentTime = 0; } catch(e){}
+      nxt.muted = muted;
+      try { nxt.volume = 0; } catch(e){}
+      var p = nxt.play();
+      var swap = function(){
+        nxt.classList.add("on"); old.classList.remove("on");
+        ramp(nxt, 0, 1, FADE);
+        if (!old.paused) ramp(old, old.volume, 0, FADE);
+        setTimeout(function(){
+          old.pause();
+          if (list[i + 1]) load(old, i + 1); // pré-carrega o próximo no player livre
+        }, FADE + 50);
+        act = 1 - act;
+      };
+      if (p && p.then) p.then(swap).catch(function(){ swap(); $("tapplay").hidden = false; });
+      else swap();
+
       var v = list[i];
-      pv.src = "assets/videos/" + v.id + ".mp4";
-      pv.poster = "assets/videos/" + v.id + ".jpg";
-      pv.muted = muted;
       $("ptitle").innerHTML = esc(v.titulo) + "<small>" + (i + 1) + " de " + list.length + "</small>";
       [].forEach.call($("bars").children, function(b, k){ b.className = k < i ? "done" : ""; b.firstChild.style.width = ""; });
       $("bprev").disabled = i === 0;
-      $("bnext").innerHTML = (i === list.length - 1 ? "Fechar" : "Próximo") + '<svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
+      $("bnext").innerHTML = (i === list.length - 1 ? "Fim" : "Próximo") + '<svg class="ic" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>';
       $("psound").innerHTML = muted ? MUTE : SOUND;
       $("tapplay").hidden = true;
       history.replaceState(null, "", "#" + (i + 1));
-      var p = pv.play();
-      if (p && p.catch) p.catch(function(){ $("tapplay").hidden = false; });
-      if (list[i + 1]) { var pre = new Image(); pre.src = "assets/videos/" + list[i + 1].id + ".jpg"; }
+      showTitle(i);
     }
-    pv.addEventListener("timeupdate", function(){
-      var b = $("bars").children[cur];
-      if (b && pv.duration) b.firstChild.style.width = (pv.currentTime / pv.duration * 100) + "%";
+    vids.forEach(function(el){
+      el.addEventListener("timeupdate", function(){
+        if (el !== vids[act] || !el.duration) return;
+        var b = $("bars").children[cur];
+        if (b) b.firstChild.style.width = (el.currentTime / el.duration * 100) + "%";
+        // começa a fusão um pouco antes do fim
+        if (!busy && cur < list.length - 1 && el.duration - el.currentTime < FADE / 1000) go(cur + 1);
+      });
+      el.addEventListener("ended", function(){
+        if (el !== vids[act] || busy) return;
+        if (cur >= list.length - 1) showEnd(); else go(cur + 1);
+      });
     });
-    pv.addEventListener("ended", function(){ go(cur + 1); });
     $("zprev").addEventListener("click", function(){ go(cur - 1); });
     $("znext").addEventListener("click", function(){ go(cur + 1); });
     $("bprev").addEventListener("click", function(){ go(cur - 1); });
     $("bnext").addEventListener("click", function(){ go(cur + 1); });
     $("pclose").addEventListener("click", close);
-    $("tapplay").addEventListener("click", function(){ $("tapplay").hidden = true; pv.play(); });
-    $("psound").addEventListener("click", function(){ muted = !muted; pv.muted = muted; $("psound").innerHTML = muted ? MUTE : SOUND; });
+    $("again").addEventListener("click", function(){ go(0); });
+    $("tapplay").addEventListener("click", function(){ $("tapplay").hidden = true; vids[act].play(); });
+    $("psound").addEventListener("click", function(){
+      muted = !muted; vids.forEach(function(v){ v.muted = muted; }); $("psound").innerHTML = muted ? MUTE : SOUND;
+    });
     document.addEventListener("keydown", function(e){
       if (player.hidden) return;
       if (e.key === "Escape") close(); else if (e.key === "ArrowRight") go(cur + 1); else if (e.key === "ArrowLeft") go(cur - 1);
