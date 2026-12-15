@@ -272,6 +272,7 @@
       cur = visiveis.findIndex(function(d){ return d.id === id; });
       if (cur < 0) { filtro = "todos"; setFilterUI(); render(); visiveis = D; cur = D.findIndex(function(d){ return d.id === id; }); }
       show();
+      if ($("modal").hidden) history.pushState({ card: 1 }, "", location.pathname + "#" + visiveis[cur].id);
       $("modal").hidden = false; document.body.style.overflow = "hidden";
     }
     function show(){
@@ -289,9 +290,12 @@
       $("dCur").innerHTML = d.cur.map(function(c){ return "<li>" + esc(c) + "</li>"; }).join("");
       $("dPrev").disabled = false; $("dNext").disabled = false;
       document.querySelector(".sheet").scrollTop = 0;
-      history.replaceState(null, "", "#" + d.id);
+      history.replaceState(history.state, "", "#" + d.id);
     }
-    function closeDino(){ $("modal").hidden = true; document.body.style.overflow = ""; history.replaceState(null, "", location.pathname); }
+    function hideDino(){ $("modal").hidden = true; document.body.style.overflow = ""; }
+    // o botão Voltar (celular/navegador) fecha o cartão
+    function closeDino(){ if (history.state && history.state.card) history.back(); else { hideDino(); history.replaceState(null, "", location.pathname); } }
+    window.addEventListener("popstate", function(){ if (!$("modal").hidden) hideDino(); });
     function setFilterUI(){ [].forEach.call($("filters").children, function(b){ b.classList.toggle("on", b.getAttribute("data-f") === filtro); }); }
 
     $("grid").addEventListener("click", function(e){ var c = e.target.closest(".card"); if (c) openDino(c.getAttribute("data-id")); });

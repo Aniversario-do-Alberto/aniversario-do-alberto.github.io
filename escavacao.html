@@ -492,9 +492,11 @@
     $("gFacts").innerHTML = [["🕰️ Quando", d.periodo + ", " + d.quando], ["🌎 Onde", d.onde], ["📏 Tamanho", d.compTxt], ["⚖️ Peso", d.peso], ["🍽️ Comia", d.dieta]]
       .map(function (f) { return "<div>" + f[0] + "<b>" + esc(f[1]) + "</b></div>"; }).join("");
     $("gCur").innerHTML = d.cur.map(function (c) { return "<li>" + esc(c) + "</li>"; }).join("");
+    if ($("guia").hidden) history.pushState({ guia: 1 }, "");
     $("guia").hidden = false; $("guia").querySelector(".gc").scrollTop = 0;
   }
-  function closeGuia() { $("guia").hidden = true; }
+  function closeGuia() { if (history.state && history.state.guia) history.back(); else $("guia").hidden = true; }
+  window.addEventListener("popstate", function () { $("guia").hidden = true; });
   $("cGuide").onclick = function () { openGuia(cur.id); };
   $("gX").onclick = closeGuia; $("gOk").onclick = closeGuia;
   $("guia").addEventListener("click", function (e) { if (e.target === this) closeGuia(); });
