@@ -132,7 +132,7 @@
   }
   function ensureRow(r) { while (grid.length <= r) grid.push(new Array(rowLen(grid.length)).fill(null)); }
   function skel() { return SKEL[(level - 1) % SKEL.length]; }
-  function speed() { return RH / Math.max(6.5, 14 - level * 1.2); } // px por segundo
+  function speed() { return RH / Math.max(11, 22 - level * 1.5); } // px por segundo
 
   function newLevel() {
     nColors = level < 3 ? 4 : 5; got = []; shift = 0; scroll = RH; frozen = 0; sinceSpecial = 0;
