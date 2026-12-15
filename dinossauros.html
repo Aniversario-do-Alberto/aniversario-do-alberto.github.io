@@ -45,7 +45,7 @@
     .card img{width:100%;height:100%;object-fit:cover;display:block;transition:transform .4s ease}
     .card:hover img{transform:scale(1.04)}
     .badge{position:absolute;top:8px;left:8px;font-size:12px;font-weight:600;border-radius:999px;padding:4px 9px;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
-    .b-carn{background:#d9534f}.b-herb{background:var(--green)}.b-voa{background:var(--blue)}
+    .b-carn{background:#d9534f}.b-herb{background:var(--green)}.b-voa{background:var(--blue)}.b-mar{background:#1c9aa8}
     .card .body{padding:10px 12px 12px}
     .card h3{margin:0;font-size:18px;line-height:1.1;color:var(--green-d)}
     .card .sci{font-size:12.5px;color:var(--muted);font-style:italic}
@@ -128,7 +128,7 @@
       <a class="pill" href="./"><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Convite</a>
       <a class="pill" href="aventuras.html">🎬 Aventuras</a>
     </div>
-    <span class="tag">🦕 10 amigos pré-históricos</span>
+    <span class="tag">🦕 15 amigos pré-históricos</span>
     <h1><small>Guia dos dinossauros do</small>Alberto</h1>
     <p>Conheça os dinossauros que aparecem nas aventuras do Alberto: tamanho, o que comiam e curiosidades incríveis!</p>
   </header>
@@ -139,6 +139,7 @@
       <button data-f="carn">🍖 Carnívoros</button>
       <button data-f="herb">🌿 Herbívoros</button>
       <button data-f="voa">🦅 Voadores</button>
+      <button data-f="mar">🌊 Do mar</button>
     </div>
     <section class="grid" id="grid"></section>
 
@@ -222,9 +223,24 @@
         cur:["Tinha penas, como um pássaro!","Era do tamanho de um peru, bem menor do que aparece nos filmes.","Tinha uma garra curva no pé com cerca de 6,5 cm."] },
       { id:"pteranodonte", nome:"Pteranodonte", sci:"Pteranodon", sig:"“Asa sem dentes”", tipo:"voa",
         periodo:"Cretáceo", quando:"86 a 84 milhões de anos", ma:85, onde:"América do Norte", comp:7, compTxt:"até 7 m de asa a asa", peso:"cerca de 25 kg", dieta:"Peixes",
-        cur:["Surpresa: não é um dinossauro! É um pterossauro, um réptil voador primo dos dinossauros.","Não tinha dentes e pegava peixes com o bico, como os pelicanos.","Os ossos eram ocos e leves, o que ajudava a planar sobre o mar.","Tinha uma crista comprida na cabeça, que podia ajudar a se exibir e a se equilibrar no voo."] }
+        cur:["Surpresa: não é um dinossauro! É um pterossauro, um réptil voador primo dos dinossauros.","Não tinha dentes e pegava peixes com o bico, como os pelicanos.","Os ossos eram ocos e leves, o que ajudava a planar sobre o mar.","Tinha uma crista comprida na cabeça, que podia ajudar a se exibir e a se equilibrar no voo."] },
+      { id:"titanossauro", nome:"Titanossauro", sci:"Titanosauria", sig:"“Lagarto titã”, porque eram gigantes como os titãs das lendas", tipo:"herb",
+        periodo:"Cretáceo", quando:"100 a 66 milhões de anos", ma:83, onde:"Mundo todo, inclusive o Brasil", comp:30, compTxt:"até 30 m ou mais", peso:"até 70 toneladas", dieta:"Herbívoro",
+        cur:["Foram os maiores animais que já andaram em terra firme: alguns eram compridos como 3 ônibus!","O Brasil tem vários: o Austroposeidon, de São Paulo, tinha cerca de 25 m.","Botavam ovos do tamanho de um melão, em ninhos cavados na terra.","Apesar do tamanhão, a cabeça era pequena e eles engoliam as folhas quase sem mastigar."] },
+      { id:"compsognato", nome:"Compsognato", sci:"Compsognathus longipes", sig:"“Mandíbula elegante”", tipo:"carn",
+        periodo:"Jurássico", quando:"cerca de 150 milhões de anos", ma:150, onde:"Alemanha e França (Europa)", comp:1, compTxt:"cerca de 1 m", peso:"cerca de 3 kg", dieta:"Carnívoro (pequenos lagartos e insetos)",
+        cur:["Era do tamanho de uma galinha: um dos menores dinossauros que conhecemos!","Um fóssil foi achado com um lagartinho inteiro dentro da barriga: era o almoço dele!","Corria muito rápido com as perninhas compridas e finas.","Metade do comprimento dele era só a cauda, que ajudava no equilíbrio."] },
+      { id:"plesiossauro", nome:"Plesiossauro", sci:"Plesiosaurus dolichodeirus", sig:"“Quase lagarto”", tipo:"mar",
+        periodo:"Jurássico", quando:"199 a 175 milhões de anos", ma:190, onde:"Mares da Inglaterra (Europa)", comp:3.5, compTxt:"cerca de 3,5 m", peso:"cerca de 450 kg", dieta:"Peixes e lulas",
+        cur:["Surpresa: não é um dinossauro! É um réptil marinho que viveu na mesma época.","Nadava batendo quatro nadadeiras grandes, como se voasse dentro d’água.","O pescoço comprido ajudava a pegar peixes de surpresa.","O primeiro esqueleto completo foi achado por Mary Anning, uma caçadora de fósseis inglesa, em 1823."] },
+      { id:"mosassauro", nome:"Mosassauro", sci:"Mosasaurus hoffmannii", sig:"“Lagarto do rio Mosa”, o rio da Holanda onde foi achado", tipo:"mar",
+        periodo:"Cretáceo", quando:"82 a 66 milhões de anos", ma:70, onde:"Mares da Europa e da América do Norte", comp:15, compTxt:"até 15 m", peso:"cerca de 10 toneladas", dieta:"Peixes, tartarugas e outros répteis do mar",
+        cur:["Surpresa: não é um dinossauro! É um réptil marinho gigante, parente dos lagartos e das cobras.","Era o maior predador dos mares no tempo do T-Rex.","Tinha até dentes extras no céu da boca para segurar as presas.","Respirava ar como as baleias, por isso subia até a superfície."] },
+      { id:"placerias", nome:"Placerias", sci:"Placerias hesternus", sig:"“Corpo largo”", tipo:"herb",
+        periodo:"Triássico", quando:"221 a 210 milhões de anos", ma:215, onde:"Arizona, Estados Unidos (América do Norte)", comp:3, compTxt:"cerca de 3 m", peso:"cerca de 1 tonelada", dieta:"Herbívoro (raízes e plantas)",
+        cur:["Surpresa: não é um dinossauro! É um parente distante dos mamíferos, que viveu antes dos dinossauros ficarem grandes.","Tinha um bico e duas presas curtas, ótimas para cavar raízes.","Vivia em grupos e adorava lugares úmidos e com lama, igualzinho ao vídeo “O salto da Placeria”!","Era gordinho e pesado, parecido com um hipopótamo."] }
     ];
-    var BADGE = { carn:["b-carn","🍖 Carnívoro"], herb:["b-herb","🌿 Herbívoro"], voa:["b-voa","🦅 Voador"] };
+    var BADGE = { carn:["b-carn","🍖 Carnívoro"], herb:["b-herb","🌿 Herbívoro"], voa:["b-voa","🦅 Voador"], mar:["b-mar","🌊 Do mar"] };
     var $ = function(id){ return document.getElementById(id); };
     function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
     var filtro = "todos", cur = 0, visiveis = D;
@@ -242,7 +258,7 @@
 
     // Linha do tempo: dinossauros agrupados por era (do mais antigo para o mais novo)
     $("tl-tri").innerHTML = '<div class="tl-dot static"><span class="noimg">🦴</span><span>Estauricossauro<small>233 mi · Brasil</small></span></div>';
-    var col = { "Jurássico": $("tl-jur"), "Cretáceo": $("tl-cre") };
+    var col = { "Triássico": $("tl-tri"), "Jurássico": $("tl-jur"), "Cretáceo": $("tl-cre") };
     D.slice().sort(function(a, b){ return b.ma - a.ma; }).forEach(function(d){
       var el = document.createElement("button");
       el.className = "tl-dot"; el.setAttribute("data-id", d.id);

@@ -10,11 +10,6 @@
   "duracao": 8
  },
  {
-  "id": "oi-alberto",
-  "titulo": "Oi, Alberto!",
-  "duracao": 30
- },
- {
   "id": "aventura-nos-espera",
   "titulo": "A aventura nos espera",
   "duracao": 10
@@ -55,6 +50,11 @@
   "duracao": 10
  },
  {
+  "id": "dia-refrescante",
+  "titulo": "Dia refrescante",
+  "duracao": 10
+ },
+ {
   "id": "meu-amigo-bratossauro",
   "titulo": "Meu amigo braquiossauro",
   "duracao": 10
@@ -70,6 +70,11 @@
   "duracao": 10
  },
  {
+  "id": "nadando-com-mosassauro",
+  "titulo": "Nadando com o Mosassauro",
+  "duracao": 10
+ },
+ {
   "id": "o-balao",
   "titulo": "O balão",
   "duracao": 8
@@ -82,6 +87,11 @@
  {
   "id": "o-espirro",
   "titulo": "O espirro",
+  "duracao": 10
+ },
+ {
+  "id": "o-gigante-titanossauro",
+  "titulo": "O gigante Titanossauro",
   "duracao": 10
  },
  {
@@ -102,6 +112,16 @@
  {
   "id": "o-passeio",
   "titulo": "O passeio",
+  "duracao": 10
+ },
+ {
+  "id": "o-pequeno-compsognato",
+  "titulo": "O pequeno Compsognato",
+  "duracao": 10
+ },
+ {
+  "id": "o-salto-da-placeria",
+  "titulo": "O salto da Placeria",
   "duracao": 10
  },
  {
@@ -153,5 +173,10 @@
   "id": "voa-balao",
   "titulo": "Voa balão",
   "duracao": 10
+ },
+ {
+  "id": "oi-alberto",
+  "titulo": "Oi, Alberto!",
+  "duracao": 30
  }
 ]

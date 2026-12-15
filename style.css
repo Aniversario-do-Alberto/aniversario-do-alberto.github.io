@@ -305,3 +305,20 @@ input[readonly]{background:#f3ecdc;color:var(--muted)}
 #extras .adv-txt small{font-size:14px}
 #extras .adv-thumbs img{width:40px;height:56px}
 #extras .adv-emoji{font-size:32px;min-width:66px;text-align:center}
+
+/* Extras em destaque (dourado, com brilho suave) */
+.btn-extras{position:relative;overflow:visible;padding:12px 16px;
+  background:linear-gradient(135deg,rgba(255,206,110,.30),rgba(255,138,31,.26));
+  border:2px solid rgba(255,214,130,.95);
+  animation:rise .8s ease .7s both,extrasGlow 2.4s ease-in-out 1.6s infinite}
+.btn-extras:hover{background:linear-gradient(135deg,rgba(255,206,110,.42),rgba(255,138,31,.36))}
+.btn-extras .fossil{opacity:1;color:#ffe2a3;width:34px;height:34px}
+.btn-extras .adv-txt b{font-size:19px;text-shadow:0 2px 3px rgba(0,0,0,.35)}
+.btn-extras .adv-txt small{opacity:.95}
+.btn-extras::before{content:"";position:absolute;inset:0;border-radius:16px;pointer-events:none;
+  background:linear-gradient(110deg,transparent 30%,rgba(255,255,255,.38) 48%,transparent 66%);background-size:250% 100%;background-position:150% 0;
+  animation:extrasShine 3.6s ease-in-out 2s infinite}
+.btn-extras::after{content:"Novo!";position:absolute;top:-10px;right:12px;background:#ff8a1f;color:#fff;font-size:12px;font-weight:700;
+  padding:2px 9px;border-radius:999px;box-shadow:0 2px 0 #c25e05;transform:rotate(4deg)}
+@keyframes extrasGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,200,90,.55),0 6px 16px rgba(0,0,0,.25)}50%{box-shadow:0 0 0 9px rgba(255,200,90,0),0 6px 16px rgba(0,0,0,.25)}}
+@keyframes extrasShine{0%,55%{background-position:150% 0}100%{background-position:-60% 0}}
