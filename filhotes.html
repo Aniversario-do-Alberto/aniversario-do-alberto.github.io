@@ -1,0 +1,655 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Dino de Bolso 🥚</title>
+<meta name="theme-color" content="#173f1d">
+<meta property="og:title" content="Dino de Bolso">
+<meta property="og:description" content="Choque um ovo surpresa e cuide do seu dinossauro virtual!">
+<meta property="og:image" content="https://aniversario-do-alberto.github.io/assets/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--green-d:#1e5e27;--orange:#ff8a1f;--orange-d:#c25e05;--cream:#fff8ec;--ink:#3b2412}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{font-family:Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;
+    background:radial-gradient(circle at 50% -10%,#3f8a35,#173f1d 70%) fixed;
+    padding:calc(8px + env(safe-area-inset-top,0px)) 12px calc(18px + env(safe-area-inset-bottom,0px))}
+  .wrap{max-width:420px;margin:0 auto}
+  .top{display:flex;align-items:center;justify-content:space-between;gap:6px}
+  .pill{display:inline-flex;align-items:center;gap:5px;background:rgba(255,248,236,.94);border-radius:999px;padding:7px 12px;font-weight:700;font-size:15px;color:var(--green-d);text-decoration:none;border:0;font-family:inherit;box-shadow:0 3px 0 rgba(0,0,0,.18);cursor:pointer}
+  h1{color:#fff;text-align:center;margin:6px 0 2px;font-size:25px;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+  .sub{color:#d6efc4;text-align:center;font-size:14px;margin:0 0 14px}
+
+  /* ---------- o aparelho ---------- */
+  .device{position:relative;z-index:0;margin:40px auto 0;width:min(100%,360px);padding:22px 20px 20px;border-radius:46px 46px 58px 58px;
+    background:radial-gradient(circle at 30% 18%,#ffb766 0,#ff8a1f 38%,#e0660c 100%);
+    box-shadow:inset 0 -10px 0 rgba(0,0,0,.14),inset 0 8px 0 rgba(255,255,255,.25),0 14px 0 #a84a06,0 24px 36px rgba(0,0,0,.45)}
+  .spot{position:absolute;border-radius:50%;background:rgba(255,255,255,.16);pointer-events:none}
+  .plates{position:absolute;left:0;right:0;top:-32px;display:flex;justify-content:center;gap:6px;z-index:-1}
+  .plates i{width:44px;height:48px;background:linear-gradient(180deg,#7fd36a,#3f9a35);border-radius:50% 50% 8px 8px / 70% 70% 8px 8px;transform:rotate(var(--r));box-shadow:inset 0 -6px 0 rgba(0,0,0,.15)}
+  .plates i:nth-child(2){height:58px;margin-top:-10px}
+  .brand{text-align:center;font-weight:700;color:#fff3e0;font-size:13px;letter-spacing:3px;margin:0 0 8px;text-shadow:0 2px 0 rgba(0,0,0,.2)}
+  .bezel{position:relative;background:#fff1dc;border-radius:22px;padding:10px 10px 8px;box-shadow:inset 0 4px 0 rgba(0,0,0,.08),0 4px 0 rgba(0,0,0,.18)}
+  .stat{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700;color:#7a5a3a;padding:0 4px 6px;gap:6px}
+  .stat .h{letter-spacing:-2px;font-size:13px}
+  .lcdwrap{position:relative;border-radius:10px;overflow:hidden;box-shadow:inset 0 0 0 3px #6f7d5a;background:#c9dcae}
+  canvas#lcd{display:block;width:100%;aspect-ratio:64/48;image-rendering:pixelated;image-rendering:crisp-edges;touch-action:manipulation}
+  .lcdwrap::after{content:"";position:absolute;inset:0;pointer-events:none;border-radius:10px;
+    background:repeating-linear-gradient(90deg,rgba(0,0,0,.06) 0 1px,transparent 1px 100%),repeating-linear-gradient(0deg,rgba(0,0,0,.06) 0 1px,transparent 1px 100%);
+    background-size:calc(100%/64) 100%,100% calc(100%/48);box-shadow:inset 0 0 18px rgba(0,0,0,.18)}
+  .msg{min-height:22px;text-align:center;font-weight:700;font-size:15px;color:#5b4128;padding-top:6px}
+
+  .btns{display:grid;grid-template-columns:repeat(3,1fr);gap:12px 10px;margin-top:16px}
+  .b{border:0;background:none;padding:0;font:inherit;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:3px;color:#fff;font-weight:700;font-size:13px;text-shadow:0 1px 0 rgba(0,0,0,.25)}
+  .b span{width:60px;height:60px;border-radius:50%;display:grid;place-items:center;font-size:28px;
+    background:radial-gradient(circle at 35% 30%,#fffaf0,#f3dfbd);box-shadow:inset 0 -5px 0 rgba(0,0,0,.12),0 5px 0 #8d3d05;transition:transform .08s}
+  .b:active span{transform:translateY(4px);box-shadow:inset 0 -3px 0 rgba(0,0,0,.12),0 1px 0 #8d3d05}
+  .b.call span{animation:call 1s ease-in-out infinite;background:radial-gradient(circle at 35% 30%,#fff,#ffd36b)}
+  .choice{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-top:16px}
+  .choice .b span{width:74px;height:74px;font-size:36px}
+  .choice .b.back{grid-column:1/-1}
+  .choice .b.back span{width:46px;height:46px;font-size:20px}
+
+  /* ---------- álbum ---------- */
+  .card{margin-top:22px;background:rgba(255,248,236,.95);border-radius:20px;padding:12px 14px;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+  .card h2{margin:0 0 8px;font-size:16px;color:var(--green-d);display:flex;justify-content:space-between}
+  .card h2 small{color:var(--orange-d)}
+  .album{display:grid;grid-template-columns:repeat(6,1fr);gap:6px}
+  .album div{position:relative;aspect-ratio:1;border-radius:12px;background:#e6f0d4;display:grid;place-items:center;padding:4px;box-shadow:inset 0 0 0 2px #c9d9b0}
+  .album img{width:100%;height:100%;object-fit:contain;image-rendering:pixelated}
+  .album .off img{filter:brightness(0);opacity:.2}
+  .album b{position:absolute;right:3px;bottom:0;font-size:11px;color:var(--orange-d)}
+  .tip{font-size:13.5px;color:#7a5a3a;margin:8px 0 0;line-height:1.35}
+  .btn{border:0;border-radius:999px;padding:11px 20px;font:inherit;font-weight:700;font-size:16px;color:#fff;cursor:pointer;background:linear-gradient(180deg,#5fbf4a,#2f8a3a);box-shadow:0 4px 0 #1e5e27;margin:3px}
+  .btn.ghost{background:#eadcc0;color:#6b4f33;box-shadow:0 4px 0 #c9b28a}
+  .newegg{display:block;width:calc(100% - 6px);margin-top:10px}
+  .modal{position:fixed;inset:0;z-index:60;background:rgba(10,30,12,.6);display:grid;place-items:center;padding:20px}
+  .mcard{background:var(--cream);border-radius:24px;padding:20px 18px 18px;max-width:340px;text-align:center;box-shadow:0 0 0 6px #c9a66b,0 0 0 9px #a7834a,0 20px 40px rgba(0,0,0,.4)}
+  .mcard h3{margin:4px 0 6px;font-size:21px;color:var(--green-d)}
+  .mcard p{margin:0 0 14px;font-size:15.5px;line-height:1.35;color:#6b4f33}
+  .mcard .big{font-size:54px;line-height:1}
+  .mcard img{width:130px;height:105px;object-fit:contain;image-rendering:pixelated}
+  [hidden]{display:none!important}
+  @keyframes call{0%,100%{transform:none}25%{transform:rotate(-12deg)}75%{transform:rotate(12deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="pill" href="jogos.html">← Jogos</a>
+    <span><button class="pill" id="btnNotif" aria-label="Avisos">🔕</button> <button class="pill" id="btnSom" aria-label="Som">🔊</button></span>
+  </div>
+  <h1>Dino de Bolso</h1>
+  <p class="sub">Choque o ovo surpresa e cuide do seu dino!</p>
+
+  <div class="device">
+    <div class="plates"><i style="--r:-14deg"></i><i style="--r:0deg"></i><i style="--r:14deg"></i></div>
+    <i class="spot" style="width:26px;height:20px;left:16px;bottom:64px"></i><i class="spot" style="width:16px;height:13px;right:18px;bottom:150px"></i><i class="spot" style="width:12px;height:10px;left:30px;top:16px"></i>
+    <div class="brand">DINO • DE • BOLSO</div>
+    <div class="bezel">
+      <div class="stat"><span>🍖 <span class="h" id="sFome"></span></span><span>💛 <span class="h" id="sAleg"></span></span><span id="sIdade"></span></div>
+      <div class="lcdwrap"><canvas id="lcd" width="64" height="48"></canvas></div>
+      <div class="msg" id="msg"></div>
+    </div>
+    <div class="btns" id="btns">
+      <button class="b" data-a="comer"><span>🍖</span>Comer</button>
+      <button class="b" data-a="brincar"><span>⚽</span>Brincar</button>
+      <button class="b" data-a="carinho"><span>🤚</span>Carinho</button>
+      <button class="b" data-a="limpar"><span>🧽</span>Limpar</button>
+      <button class="b" data-a="remedio"><span>💊</span>Remédio</button>
+      <button class="b" data-a="luz"><span>💡</span>Luz</button>
+    </div>
+    <div class="choice" id="choice" hidden></div>
+  </div>
+
+  <section class="card">
+    <h2>📖 Álbum de dinos <small id="albCount"></small></h2>
+    <div class="album" id="album"></div>
+    <p class="tip">Cada ovo é uma surpresa! Quando o seu dino ficar adulto, ele pode ir morar na Vila e você choca um ovo novo.</p>
+    <button class="btn newegg" id="btnOvo" hidden>🥚 Chocar um ovo novo</button>
+  </section>
+</div>
+<div class="modal" id="modal" hidden><div class="mcard" id="mcard"></div></div>
+
+<script src="assets/pixel-dinos.js"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var W = 64, H = 48, GROUND = 41;
+  var cv = $("lcd"), g = cv.getContext("2d"); g.imageSmoothingEnabled = false;
+
+  /* ---------- espécies ---------- */
+  var SP = {
+    braquiossauro:   { nome: "Braquiossauro", cor: "#5b7fd0", come: "folha" },
+    triceratops:     { nome: "Triceratops", cor: "#8f6f8f", come: "folha" },
+    estegossauro:    { nome: "Estegossauro", cor: "#8fb8a0", come: "folha" },
+    trex:            { nome: "T-Rex", cor: "#ef5a2a", come: "carne" },
+    pterodactilo:    { nome: "Pterodáctilo", cor: "#f2cf2a", come: "peixe" },
+    parassaurolofo:  { nome: "Parassaurolofo", cor: "#c99ae0", come: "folha" },
+    paquirrinossauro:{ nome: "Paquirrinossauro", cor: "#9fd848", come: "folha" },
+    anquilossauro:   { nome: "Anquilossauro", cor: "#8a90c8", come: "folha" },
+    maiassaura:      { nome: "Maiassaura", cor: "#eab0d8", come: "folha" },
+    diplodoco:       { nome: "Diplodoco", cor: "#3fbf8f", come: "folha" },
+    mamute:          { nome: "Mamute", cor: "#9a5426", come: "folha" }
+  };
+  var ALL = Object.keys(SP);
+  // ciclo acelerado (minutos reais)
+  var T = { chocar: 0.35, crianca: 4, adulto: 15, vila: 25, fome: 2.5, fomeBebe: 1.5, alegria: 3, coco: [2.5, 4.5], sono: 11, dorme: 2 };
+
+  /* ---------- sprites ---------- */
+  var IMG = {};
+  ALL.forEach(function (sp) { ["g", "m"].forEach(function (t) { var im = new Image(); im.src = "assets/pixel/" + sp + "-" + t + ".png"; IMG[sp + t] = im; }); });
+  function charSprite(rows, pal) {
+    var c = document.createElement("canvas"); c.width = rows[0].length; c.height = rows.length;
+    var x = c.getContext("2d");
+    rows.forEach(function (r, j) { for (var i = 0; i < r.length; i++) { var col = pal[r[i]]; if (col) { x.fillStyle = col; x.fillRect(i, j, 1, 1); } } });
+    return c;
+  }
+  function mono(name, color, outline, f) {
+    var rows = PX[name][f || 0], w = 0; rows.forEach(function (r) { w = Math.max(w, r.length); });
+    var pad = outline ? 1 : 0, c = document.createElement("canvas"); c.width = w + pad * 2; c.height = rows.length + pad * 2;
+    var x = c.getContext("2d");
+    function on(i, j) { return j >= 0 && j < rows.length && rows[j][i] === "#"; }
+    if (outline) { x.fillStyle = "#2a1c12"; for (var j = -1; j <= rows.length; j++) for (var i = -1; i <= w; i++) if (!on(i, j) && (on(i + 1, j) || on(i - 1, j) || on(i, j + 1) || on(i, j - 1))) x.fillRect(i + pad, j + pad, 1, 1); }
+    x.fillStyle = color; for (var jj = 0; jj < rows.length; jj++) for (var ii = 0; ii < w; ii++) if (on(ii, jj)) x.fillRect(ii + pad, jj + pad, 1, 1);
+    return c;
+  }
+  var ICON = {
+    carne: mono("carne", "#c0472b", true), folha: mono("folha", "#3f9a35", true), bolo: mono("bolo", "#ff7fb0", true),
+    peixe: charSprite(["...ooo...", ".offffo.o", "ofkffffoo", ".offffo.o", "...ooo..."], { o: "#2a1c12", f: "#4fa3e0", k: "#2a1c12" }),
+    coco: mono("coco", "#8a5a2b", true), cheiro0: mono("cheiro", "#6f7d5a", false, 0), cheiro1: mono("cheiro", "#6f7d5a", false, 1),
+    caveira: mono("caveira", "#fff", true), injecao: mono("injecao", "#4fa3e0", true), zzz: mono("zzz", "#3d5a8a", false),
+    estrela: charSprite(["...o...", "..oyo..", "ooyyyoo", ".oyyyo.", ".oyyyo.", "oyyoyyo", "oo...oo"], { o: "#2a1c12", y: "#ffd23f" }),
+    coracao: mono("coracao", "#e8405a", true), nota: mono("nota", "#2a1c12", false), alerta: mono("alerta", "#e8405a", true)
+  };
+  var EGG_ROWS = ["....oooo....", "...offffo...", "..offffffo..", ".offwfssffo.", ".ofwffssffo.", "offffffffffo", "ofssffffssfo", "ofssffffssfo", "offffffffffo", "offffssffffo", ".offfssfffo.", ".offffffffo.", "..offffffo..", "...oooooo..."];
+  var BABY_ROWS = ["...oooooo...", "..offffffo..", ".offffffffo.", ".ofkwffkwfo.", "offkkffkkffo", "offffffffffo", "ofpffooffpfo", "offffffffffo", ".offffffffo.", "..oo....oo.."];
+  var EGG = charSprite(EGG_ROWS, { o: "#2a1c12", f: "#fff4d6", w: "#fff", s: "#7fc4ef" });
+  var BABY = {};
+  function babySprite(sp) { return BABY[sp] || (BABY[sp] = charSprite(BABY_ROWS, { o: "#2a1c12", f: SP[sp].cor, k: "#2a1c12", w: "#fff", p: "#ff9fb0" })); }
+
+  /* ---------- estado ---------- */
+  var KEY = "dino-de-bolso";
+  var S;
+  try { S = JSON.parse(localStorage.getItem(KEY)); } catch (e) {}
+  if (!S || !S.v) S = novoOvo({ v: 1, album: {}, vila: [], notif: null });
+  function novoOvo(base) {
+    base.stage = "ovo"; base.sp = sortear(base.album || {}); base.egg = T.chocar; base.taps = 0;
+    base.age = 0; base.fome = 3; base.aleg = 3; base.peso = 5; base.cocos = []; base.doente = 0; base.dormindo = false; base.luz = true;
+    base.prxCoco = 3; base.prxSono = T.sono; base.sonoResta = 0; base.acFome = 0; base.acAleg = 0; base.sujo = 0; base.semComer = 0; base.lanches = []; base.t = Date.now();
+    return base;
+  }
+  function sortear(album) {
+    var novos = ALL.filter(function (s) { return !album[s]; });
+    var pool = novos.length && Math.random() < .7 ? novos : ALL;
+    return pool[Math.floor(Math.random() * pool.length)];
+  }
+  function save() { S.t = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
+
+  /* ---------- simulação (em minutos) ---------- */
+  function step(dt, live) {
+    if (S.stage === "ovo") { if (live) { S.egg -= dt; if (S.egg <= 0 && !anim) hatch(); } return; }
+    S.age += dt;
+    if (S.dormindo) {
+      S.sonoResta -= dt; S.acFome += dt / (T.fome * 3);
+      if (S.luz) S.acAleg += dt / 2;
+      if (S.sonoResta <= 0) { S.dormindo = false; S.luz = true; S.prxSono = T.sono; if (live) { say("Bom dia! ☀️"); beep([660, 880]); } }
+    } else {
+      S.acFome += dt / (S.stage === "bebe" ? T.fomeBebe : T.fome);
+      S.acAleg += dt / T.alegria;
+      S.prxCoco -= dt;
+      if (S.prxCoco <= 0) { if (S.cocos.length < 4) { S.cocos.push(1); if (live) beep([220, 180]); } S.prxCoco = T.coco[0] + Math.random() * (T.coco[1] - T.coco[0]); }
+      S.prxSono -= dt;
+      if (S.prxSono <= 0 && S.stage !== "bebe") { S.dormindo = true; S.sonoResta = T.dorme; if (live) say("Estou com soninho… apague a luz 💡"); }
+    }
+    while (S.acFome >= 1) { S.acFome--; S.fome = Math.max(0, S.fome - 1); }
+    while (S.acAleg >= 1) { S.acAleg--; S.aleg = Math.max(0, S.aleg - 1); }
+    // ficar doente: muito cocô por muito tempo ou fome demais
+    S.sujo = S.cocos.length ? S.sujo + dt * S.cocos.length : 0;
+    S.semComer = S.fome === 0 ? S.semComer + dt : 0;
+    if (!S.doente && (S.sujo > 6 || S.semComer > 5)) { S.doente = S.sujo > 10 ? 2 : 1; S.sujo = 0; S.semComer = 0; if (live) { say("Ai… estou dodói 🤒"); beep([300, 250, 200]); } }
+    if (S.doente) S.acAleg += dt / 3;
+    // crescer
+    if (S.stage === "bebe" && S.age >= T.crianca) evolve("crianca");
+    else if (S.stage === "crianca" && S.age >= T.adulto) evolve("adulto");
+  }
+  function catchUp() {
+    var min = Math.min(180, Math.max(0, (Date.now() - (S.t || Date.now())) / 60000));
+    while (min > 0) { var d = Math.min(.5, min); step(d, false); min -= d; }
+  }
+
+  /* ---------- animação do LCD ---------- */
+  var pet = { x: 26, dir: 1, f: 0 };
+  var anim = null, game = null, tick = 0;
+  function sprite() {
+    if (S.stage === "ovo") return EGG;
+    if (S.stage === "bebe") return babySprite(S.sp);
+    return IMG[S.sp + (S.stage === "adulto" ? "g" : "m")];
+  }
+  function drawSprite(im, x, y, flip, alpha) {
+    if (!im || im.complete === false || !im.width) return;
+    g.save(); if (alpha != null) g.globalAlpha = alpha;
+    if (flip) { g.translate(Math.round(x) + im.width, Math.round(y)); g.scale(-1, 1); g.drawImage(im, 0, 0); }
+    else g.drawImage(im, Math.round(x), Math.round(y));
+    g.restore();
+  }
+  function px(x, y, w, h, c) { g.fillStyle = c; g.fillRect(Math.round(x), Math.round(y), w, h); }
+  // nos desenhos originais, triceratops e estegossauro olham para a esquerda; os demais para a direita
+  var OLHA_ESQ = { triceratops: 1, estegossauro: 1 };
+  function flipFor(dir) { var left = (S.stage === "crianca" || S.stage === "adulto") && OLHA_ESQ[S.sp]; return left ? dir > 0 : dir < 0; }
+
+  function scene() {
+    var dark = !S.luz;
+    px(0, 0, W, H, dark ? "#1d2a3a" : "#cfe6b0");
+    if (!dark) {
+      if (!game) { px(4, 3, 5, 5, "#ffd23f"); px(5, 2, 3, 7, "#ffd23f"); px(3, 4, 7, 3, "#ffd23f"); }
+      var cx = (Math.floor(tick / 6) % (W + 20)) - 14;
+      px(cx, 7, 10, 3, "#fff"); px(cx + 2, 5, 5, 2, "#fff");
+      px(0, GROUND, W, H - GROUND, "#9fcf6a"); px(0, GROUND, W, 1, "#6fae45");
+      for (var i = 2; i < W; i += 7) px(i, GROUND - 1, 1, 1, "#6fae45");
+    } else {
+      px(52, 4, 4, 4, "#f4f1c8"); px(54, 4, 2, 2, "#1d2a3a");
+      [[8, 6], [20, 3], [35, 8], [44, 2], [14, 12], [28, 14]].forEach(function (s) { if ((tick + s[0]) % 20 > 3) px(s[0], s[1], 1, 1, "#f4f1c8"); });
+      px(0, GROUND, W, H - GROUND, "#16222e");
+    }
+  }
+  function render() {
+    tick++;
+    scene();
+    var im = sprite(), w = im.width || 20, h = im.height || 16;
+    // cocôs no canto direito
+    S.cocos.forEach(function (c, i) {
+      var x = W - 11 - (i % 2) * 10, y = GROUND - 10 - Math.floor(i / 2) * 11;
+      if (anim && anim.type === "limpar") x += Math.max(0, (anim.t - 6) * 4);
+      drawSprite(ICON.coco, x, y); drawSprite(tick % 6 < 3 ? ICON.cheiro0 : ICON.cheiro1, x + 1, y - 4);
+    });
+    var flip = flipFor(pet.dir), alpha = !S.luz ? .5 : null, oy = 0;
+
+    if (S.stage === "ovo") {
+      var wob = (anim && anim.type === "chocar") ? (tick % 2 ? -1 : 1) : (tick % 24 < 6 || S.taps > 0 && tick % 6 < 2) ? (tick % 4 < 2 ? -1 : 1) : 0;
+      drawEgg(25 + wob, GROUND - 18);
+      if (anim && anim.type === "chocar" && anim.t > 6) { g.globalAlpha = (anim.t - 6) / 4; px(0, 0, W, H, "#fff"); g.globalAlpha = 1; }
+    } else if (anim && anim.type === "comer") {
+      var food = ICON[anim.food], fx = pet.dir > 0 ? pet.x + w + 1 : pet.x - food.width - 1;
+      var bites = Math.min(3, Math.floor(anim.t / 5));
+      if (bites < 3) {
+        var keep = Math.ceil(food.width * (1 - bites / 3));
+        g.save(); g.beginPath(); if (pet.dir > 0) g.rect(fx + food.width - keep, 0, keep, H); else g.rect(fx, 0, keep, H); g.clip();
+        drawSprite(food, fx, GROUND - food.height); g.restore();
+      }
+      oy = (anim.t % 5 < 2) ? 1 : 0;
+      drawSprite(im, pet.x, GROUND - h + oy, flip, alpha);
+      if (anim.t > 15 && tick % 4 < 2) drawSprite(ICON.coracao, pet.x + w / 2 - 4, GROUND - h - 9);
+    } else if (anim && anim.type === "nao") {
+      drawSprite(im, pet.x + (anim.t % 4 < 2 ? -1 : 1), GROUND - h, flipFor(anim.t % 8 < 4 ? 1 : -1), alpha);
+    } else if (anim && (anim.type === "feliz" || anim.type === "carinho")) {
+      oy = -[0, 2, 4, 5, 4, 2, 0, 0][anim.t % 8];
+      drawSprite(im, pet.x, GROUND - h + oy, flip, alpha);
+      var sym = anim.type === "carinho" ? ICON.coracao : ICON.nota;
+      drawSprite(sym, pet.x - 5 + (anim.t % 3), Math.max(0, GROUND - h - 4 - anim.t % 8));
+      drawSprite(sym, pet.x + w - 3 - (anim.t % 3), Math.max(0, GROUND - h - 8 - (anim.t + 4) % 8));
+    } else if (anim && anim.type === "injecao") {
+      drawSprite(im, pet.x + (tick % 2), GROUND - h, flip, alpha);
+      var ix = Math.max(pet.x + w - 2, W - 2 - anim.t * 3);
+      drawSprite(ICON.injecao, ix, GROUND - h + 2);
+      if (anim.t > 10) [[0, 2], [w, 6], [w / 2, -3], [w - 4, -1]].forEach(function (s) { if ((tick + s[0]) % 3) px(pet.x + s[0], GROUND - h + s[1], 1, 1, "#fff"); });
+    } else if (anim && anim.type === "evoluir") {
+      var show = anim.t % 4 < 2, cur = show ? im : anim.old;
+      drawSprite(cur, Math.round((W - cur.width) / 2), GROUND - cur.height, false);
+      if (anim.t % 2) { g.globalAlpha = .35; px(0, 0, W, H, "#fff"); g.globalAlpha = 1; }
+      pet.x = Math.round((W - w) / 2);
+    } else if (anim && anim.type === "chocar2") {
+      drawSprite(im, pet.x, GROUND - h - [0, 3, 5, 3, 0, 0][anim.t % 6], flip);
+    } else if (game) {
+      drawGame(im, w, h);
+    } else if (S.dormindo) {
+      drawSprite(im, pet.x, GROUND - h + (tick % 16 < 8 ? 0 : 1), flip, S.luz ? null : .45);
+      var zy = tick % 18;
+      drawSprite(ICON.zzz, Math.min(W - 9, pet.x + w - 2), Math.max(0, GROUND - h - 6 - Math.floor(zy / 3)), false, 1 - zy / 22);
+    } else {
+      // passeando sozinho
+      if (tick % 2 === 0) {
+        var speed = S.doente ? .35 : S.stage === "bebe" ? .6 : 1;
+        if (Math.random() < .04) pet.dir *= -1;
+        pet.x += pet.dir * speed;
+        var maxX = W - w - 1 - (S.cocos.length ? 12 : 0);
+        if (pet.x < 1) { pet.x = 1; pet.dir = 1; } if (pet.x > maxX) { pet.x = Math.max(1, maxX); pet.dir = -1; }
+        pet.f ^= 1;
+      }
+      if (Math.random() < .012 && !S.doente) anim = { type: "feliz", t: 0, dur: 8, quiet: true };
+      drawSprite(im, pet.x, GROUND - h + (pet.f ? -1 : 0), flip, alpha);
+    }
+    if (S.doente && S.stage !== "ovo" && tick % 10 < 7) drawSprite(ICON.caveira, Math.round(pet.x + w / 2 - 4), Math.max(1, GROUND - h - 10));
+    if (anim && anim.type === "limpar") {
+      var wx = anim.t * 4 - 6;
+      for (var y = 12; y <= GROUND; y++) { var off = Math.round(Math.sin((y + anim.t * 2) / 2) * 1.5); px(wx + off - 40, y, 40, 1, "rgba(95,184,240,.35)"); px(wx + off, y, 3, 1, "#5fb8f0"); }
+    }
+    if (needsAttention() && !game && tick % 8 < 5) drawSprite(ICON.alerta, W - 5, 1);
+    if (anim) { anim.t++; if (anim.t >= anim.dur) { var a = anim; anim = null; if (a.done) a.done(); } }
+  }
+  function drawEgg(x, y) {
+    g.drawImage(EGG, x, y, EGG.width * 1.25 | 0, EGG.height * 1.25 | 0);
+    var prog = S.taps / 15 + (T.chocar - S.egg) / T.chocar, cr = Math.min(3, Math.floor(prog * 3));
+    var lines = [[[3, 8], [4, 9], [5, 8], [6, 9], [7, 8]], [[7, 8], [8, 9], [9, 8], [10, 9], [11, 8]], [[5, 8], [5, 10], [6, 11], [6, 12]]];
+    for (var i = 0; i < cr; i++) lines[i].forEach(function (p) { px(x + p[0], y + p[1], 1, 1, "#2a1c12"); });
+  }
+  function needsAttention() {
+    if (S.stage === "ovo") return false;
+    return S.fome === 0 || S.aleg === 0 || S.cocos.length > 0 || !!S.doente || (S.dormindo && S.luz);
+  }
+
+  /* ---------- minijogo: pegue as estrelas ---------- */
+  var DIG = { 0: ["###", "#.#", "#.#", "#.#", "###"], 1: [".#.", "##.", ".#.", ".#.", "###"], 2: ["###", "..#", "###", "#..", "###"], 3: ["###", "..#", "###", "..#", "###"], 4: ["#.#", "#.#", "###", "..#", "..#"],
+    5: ["###", "#..", "###", "..#", "###"], 6: ["###", "#..", "###", "#.#", "###"], 7: ["###", "..#", ".#.", ".#.", ".#."], 8: ["###", "#.#", "###", "#.#", "###"], 9: ["###", "#.#", "###", "..#", "###"] };
+  function num(n, x, y, c) { String(n).split("").forEach(function (d, k) { DIG[d].forEach(function (r, j) { for (var i = 0; i < 3; i++) if (r[i] === "#") px(x + k * 4 + i, y + j, 1, 1, c); }); }); }
+  function drawGame(im, w, h) {
+    var G = game; G.t++;
+    // barra de tempo
+    px(2, 2, W - 4, 3, "rgba(0,0,0,.12)"); px(2, 2, Math.max(0, (W - 4) * (1 - G.t / G.dur)), 3, "#ff8a1f");
+    drawSprite(ICON.estrela, 2, 7); num(G.pegou, 11, 8, "#2a1c12");
+    // o dino corre até onde a criança tocou (ou segue as setas)
+    if (G.hold) G.alvo = pet.x + G.hold * 6;
+    var moving = false;
+    if (G.alvo != null) {
+      var dx = G.alvo - pet.x, vel = S.stage === "bebe" ? 1.6 : 2.2;
+      if (Math.abs(dx) > .5) { pet.x += Math.max(-vel, Math.min(vel, dx)); pet.dir = dx > 0 ? 1 : -1; moving = true; }
+    }
+    pet.x = Math.max(0, Math.min(W - w, pet.x));
+    if (moving && tick % 2 === 0) pet.f ^= 1;
+    // estrelas caindo
+    if (G.t < G.dur - 8 && G.t % (S.stage === "bebe" ? 9 : 7) === 0) G.itens.push({ x: 2 + Math.random() * (W - 11), y: 6, v: (S.stage === "bebe" ? .7 : .9) + Math.random() * .5 + G.t / G.dur * .5, c: Math.random() < .15 });
+    var topo = GROUND - h + 2;
+    G.itens = G.itens.filter(function (it) {
+      it.y += it.v;
+      if (it.y + 7 >= topo && it.y < GROUND && it.x + 6 > pet.x + 1 && it.x + 1 < pet.x + w - 1) {
+        var v = it.c ? 3 : 1; G.pegou += v; G.brilhos.push({ x: it.x, y: it.y, t: 0 }); beep(it.c ? [988, 1319] : [880 + G.pegou * 10], .04); return false;
+      }
+      if (it.y > GROUND - 4) { G.brilhos.push({ x: it.x, y: GROUND - 4, t: 0, perdeu: true }); return false; }
+      drawSprite(it.c ? ICON.coracao : ICON.estrela, it.x, it.y);
+      return true;
+    });
+    drawSprite(im, pet.x, GROUND - h + (moving && pet.f ? -1 : 0), flipFor(pet.dir), null);
+    G.brilhos = G.brilhos.filter(function (b) {
+      b.t++; var r = b.t;
+      if (b.perdeu) { px(b.x + 1 - r, b.y + 4, 1, 1, "#6f7d5a"); px(b.x + 5 + r, b.y + 4, 1, 1, "#6f7d5a"); }
+      else { px(b.x + 3, b.y - r * 2, 1, 1, "#ffd23f"); px(b.x - r, b.y + 2, 1, 1, "#ffd23f"); px(b.x + 6 + r, b.y + 2, 1, 1, "#ffd23f"); }
+      return b.t < 4;
+    });
+    if (G.t >= G.dur) fimJogo();
+  }
+
+  /* ---------- textos ---------- */
+  var msgT = null;
+  function say(t, ms) { $("msg").textContent = t; clearTimeout(msgT); msgT = setTimeout(function () { msgT = null; hint(); }, ms || 3500); }
+  function hint() {
+    if (msgT) return;
+    var m;
+    if (S.stage === "ovo") m = "Toque no ovo para chocar! 🥚";
+    else if (S.doente) m = "Estou dodói… preciso de remédio 💊";
+    else if (S.dormindo && S.luz) m = "Zzz… apague a luz 💡";
+    else if (S.dormindo) m = "Dormindo… shhh 🌙";
+    else if (S.fome === 0) m = "Estou com muita fome! 🍖";
+    else if (S.cocos.length) m = "Eca! Limpa o cocô? 🧽";
+    else if (S.aleg === 0) m = "Vamos brincar? ⚽";
+    else if (S.fome <= 1) m = "Estou ficando com fome…";
+    else m = S.stage === "bebe" ? "Bebê " + SP[S.sp].nome.split(" ")[0] + "? 👀" : SP[S.sp].nome + (S.stage === "crianca" ? " criança" : " adulto");
+    if (S.stage === "bebe" && m.indexOf("Bebê") === 0) m = "Bebê dino 💛";
+    $("msg").textContent = m;
+  }
+  function hearts(n) { var s = ""; for (var i = 0; i < 4; i++) s += i < n ? "❤️" : "🤍"; return s; }
+  function status() {
+    var ovo = S.stage === "ovo", dias = Math.floor(S.age / 5) + 1;
+    $("sFome").textContent = ovo ? "–" : hearts(S.fome);
+    $("sAleg").textContent = ovo ? "–" : hearts(S.aleg);
+    $("sIdade").textContent = ovo ? "🥚 ovo" : "🎂 " + dias + (dias > 1 ? " dias" : " dia") + " · " + S.peso + "kg";
+    var calls = { comer: S.fome === 0 && !S.dormindo, limpar: S.cocos.length > 0, remedio: !!S.doente, luz: S.dormindo && S.luz, brincar: S.aleg === 0 && !S.dormindo };
+    [].forEach.call($("btns").children, function (b) { b.classList.toggle("call", !ovo && !!calls[b.dataset.a]); });
+    $("btnOvo").hidden = !(S.stage === "adulto" && S.age >= T.vila);
+    album(); hint();
+  }
+  var albumKey = "";
+  function album() {
+    var k = JSON.stringify([S.album, S.vila]); if (k === albumKey) return; albumKey = k;
+    var al = $("album"), got = 0; al.innerHTML = "";
+    ALL.forEach(function (sp) {
+      var on = !!S.album[sp]; if (on) got++;
+      var n = S.vila.filter(function (v) { return v === sp; }).length;
+      var d = document.createElement("div"); if (!on) d.className = "off"; d.title = on ? SP[sp].nome : "???";
+      d.innerHTML = '<img src="assets/pixel/' + sp + '-m.png" alt="">' + (n ? "<b>×" + n + "</b>" : ""); al.appendChild(d);
+    });
+    $("albCount").textContent = got + "/" + ALL.length;
+  }
+
+  /* ---------- eventos ---------- */
+  function hatch() {
+    anim = { type: "chocar", t: 0, dur: 10, done: function () {
+      S.stage = "bebe"; S.age = 0; S.fome = 2; S.aleg = 3; save();
+      pet.x = 26; beep([523, 659, 784, 1047]);
+      anim = { type: "chocar2", t: 0, dur: 12 };
+      say("Nasceu! Que fofura! 💛");
+      popup('<img src="data:,"> ', "Nasceu um bebê dino!", "Cuide bem dele: comida, carinho e limpeza. Que dinossauro será quando crescer? 👀", [["Que lindo!", function () { if (S.notif == null && "Notification" in window) setTimeout(askNotif, 300); }]], babySprite(S.sp));
+      status();
+    } };
+    beep([400, 500, 600]);
+  }
+  function evolve(to) {
+    var old = sprite(); S.stage = to;
+    if (to === "crianca") S.album[S.sp] = true;
+    save();
+    var nome = SP[S.sp].nome;
+    anim = { type: "evoluir", t: 0, dur: 16, old: old, done: function () {
+      beep([523, 659, 784, 1047, 1319]);
+      say(to === "crianca" ? "Cresci! Sou um " + nome + "! 🌟" : "Virei adulto! 🦖", 4500);
+      popup('<img src="assets/pixel/' + S.sp + '-g.png">', to === "crianca" ? "É um " + nome + "!" : "Virou adulto!",
+        to === "crianca" ? "O bebê cresceu e agora dá para ver: é um " + nome + "! Ele entrou no seu álbum 📖" : "O " + nome + " está grandão! Daqui a pouco ele pode ir morar na Vila e você ganha um ovo novo.", [["Oba!", null]]);
+      status();
+    } };
+    notify("🌟 Seu dino cresceu!", to === "crianca" ? "O bebê virou um " + nome + "!" : nome + " virou adulto!", "cresceu");
+  }
+
+  /* ---------- botões ---------- */
+  $("btns").addEventListener("click", function (e) {
+    var b = e.target.closest(".b"); if (!b) return; audio(); press();
+    var a = b.dataset.a;
+    if (S.stage === "ovo") { if (a === "luz") toggleLuz(); else say("Primeiro choque o ovo! Toque nele 🥚"); return; }
+    if (anim && !anim.quiet) return;
+    anim = null;
+    if (S.dormindo && a !== "luz" && a !== "limpar") { say("Shhh… ele está dormindo 😴"); return; }
+    if (a === "comer") chooser([[{ carne: "🍖", folha: "🌿", peixe: "🐟" }[SP[S.sp].come], "Comida", function () { comer(false); }], ["🎂", "Docinho", function () { comer(true); }]]);
+    if (a === "brincar") brincar();
+    if (a === "carinho") carinho();
+    if (a === "limpar") limpar();
+    if (a === "remedio") remedio();
+    if (a === "luz") toggleLuz();
+  });
+  function chooser(opts) {
+    var c = $("choice"); c.innerHTML = "";
+    opts.forEach(function (o) {
+      var b = document.createElement("button"); b.className = "b"; b.innerHTML = "<span>" + o[0] + "</span>" + o[1];
+      b.onclick = function () { audio(); press(); closeChooser(); o[2](); }; c.appendChild(b);
+    });
+    var back = document.createElement("button"); back.className = "b back"; back.innerHTML = "<span>↩</span>Voltar";
+    back.onclick = function () { press(); closeChooser(); if (game) { game = null; say("Depois a gente brinca! 💛"); } }; c.appendChild(back);
+    $("btns").hidden = true; c.hidden = false;
+  }
+  function closeChooser() { $("choice").hidden = true; $("btns").hidden = false; }
+
+  function comer(doce) {
+    if (S.doente && !doce) { nao("Estou dodói, sem fome… 🤒"); return; }
+    if (!doce && S.fome >= 4) { nao("Estou cheio! 😋"); return; }
+    var food = doce ? "bolo" : SP[S.sp].come;
+    pet.dir = pet.x > W / 2 - 8 ? -1 : 1;
+    anim = { type: "comer", food: food, t: 0, dur: 22, done: function () {
+      if (doce) {
+        S.aleg = Math.min(4, S.aleg + 1); S.peso += 2;
+        var agora = S.age; S.lanches = S.lanches.filter(function (t) { return agora - t < 5; }); S.lanches.push(agora);
+        if (S.lanches.length >= 4 && !S.doente) { S.doente = 1; S.lanches = []; say("Docinho demais… dor de barriga! 🤢"); }
+        else say("Hmm, docinho! 🎂");
+      } else {
+        S.fome = Math.min(4, S.fome + 1); S.peso += 1; S.prxCoco = Math.min(S.prxCoco, 1 + Math.random());
+        say("Nham nham! 😋");
+      }
+      save(); status();
+    } };
+    beep([440, 0, 440, 0, 440], .06);
+  }
+  function nao(t) { anim = { type: "nao", t: 0, dur: 12 }; say(t); beep([260, 200], .08); }
+  function carinho() {
+    anim = { type: "carinho", t: 0, dur: 16 };
+    if (S.ultCarinho == null || S.age - S.ultCarinho > 1) { S.aleg = Math.min(4, S.aleg + 1); S.ultCarinho = S.age; save(); }
+    say("Que carinho bom! 💛"); beep([784, 988], .08); status();
+  }
+  function limpar() {
+    if (!S.cocos.length) { say("Já está tudo limpinho! ✨"); return; }
+    anim = { type: "limpar", t: 0, dur: 20, done: function () { S.cocos = []; S.sujo = 0; save(); say("Limpinho! ✨"); status(); } };
+    beep([600, 700, 800, 900], .05);
+  }
+  function remedio() {
+    if (!S.doente) { nao("Eu não estou dodói! 🙅"); return; }
+    anim = { type: "injecao", t: 0, dur: 18, done: function () {
+      S.doente--; save();
+      say(S.doente ? "Mais uma dose, por favor 💊" : "Sarou! Obrigado! 💪"); if (!S.doente) beep([523, 784]); status();
+    } };
+    beep([900, 700], .06);
+  }
+  function toggleLuz() {
+    S.luz = !S.luz; save();
+    if (!S.luz && S.dormindo) say("Boa noite! 🌙");
+    else if (!S.luz) say("Luz apagada 🌙");
+    else say(S.dormindo ? "Ei, ele quer dormir no escuro! 😴" : "Luz acesa ☀️");
+    beep([S.luz ? 880 : 440], .06); status();
+  }
+  function brincar() {
+    if (S.doente) { nao("Estou dodói… depois brinco 🤒"); return; }
+    game = { t: 0, dur: 125, itens: [], brilhos: [], pegou: 0, alvo: null, hold: 0 };
+    say("Toque na tela: eu corro e pego as estrelas! ⭐", 60000);
+    var c = $("choice"); c.innerHTML = "";
+    [["⬅️", "Esquerda", -1], ["➡️", "Direita", 1]].forEach(function (o) {
+      var b = document.createElement("button"); b.className = "b"; b.innerHTML = "<span>" + o[0] + "</span>" + o[1];
+      var on = function (e) { e.preventDefault(); audio(); if (game) { game.hold = o[2]; game.alvo = null; } };
+      var off = function () { if (game) { game.hold = 0; game.alvo = pet.x; } };
+      b.addEventListener("pointerdown", on); b.addEventListener("pointerup", off); b.addEventListener("pointerleave", off); b.addEventListener("pointercancel", off);
+      b.addEventListener("contextmenu", function (e) { e.preventDefault(); });
+      c.appendChild(b);
+    });
+    var back = document.createElement("button"); back.className = "b back"; back.innerHTML = "<span>⏹</span>Parar";
+    back.onclick = function () { press(); fimJogo(); }; c.appendChild(back);
+    $("btns").hidden = true; c.hidden = false;
+  }
+  function fimJogo() {
+    if (!game) return;
+    var n = game.pegou; game = null; closeChooser();
+    var rec = n > (S.recorde || 0); if (rec) S.recorde = n;
+    S.aleg = Math.min(4, S.aleg + (n >= 10 ? 2 : 1)); S.peso = Math.max(1, S.peso - 1); save(); status();
+    anim = { type: "feliz", t: 0, dur: 18 };
+    say((n ? "Você pegou " + n + (n > 1 ? " estrelas" : " estrela") + "! ⭐" : "Foi divertido! 💛") + (rec && n > 3 ? " Recorde! 🏆" : ""), 4500);
+    beep([523, 659, 784, 1047], .1);
+  }
+  function alvoDoToque(e) {
+    var r = cv.getBoundingClientRect(), w = (sprite().width || 20);
+    game.alvo = (e.clientX - r.left) / r.width * W - w / 2; game.hold = 0;
+  }
+  cv.addEventListener("pointermove", function (e) { if (game && e.buttons) alvoDoToque(e); });
+  cv.addEventListener("pointerdown", function (e) {
+    audio();
+    if (game) { alvoDoToque(e); return; }
+    if (S.stage === "ovo") { if (!anim) { S.taps++; beep([300 + S.taps * 30], .04); if (S.taps >= 15) hatch(); } return; }
+    if (!anim && !game && !S.dormindo) carinho();
+  });
+  $("btnOvo").onclick = function () {
+    popup('<img src="assets/pixel/' + S.sp + '-g.png">', "Mudar para a Vila?", "O " + SP[S.sp].nome + " vai morar na Vila (ele fica no álbum) e você choca um ovo surpresa novo.", [
+      ["Sim, novo ovo!", function () { S.vila.push(S.sp); novoOvo(S); save(); pet.x = 26; albumKey = ""; status(); }], ["Agora não", null]]);
+  };
+
+  /* ---------- popup (o Voltar do celular fecha) ---------- */
+  function popup(icon, title, text, btns, canvasIcon) {
+    var c = $("mcard");
+    c.innerHTML = '<div class="big">' + icon + "</div><h3>" + title + "</h3><p>" + text + "</p>";
+    if (canvasIcon) { var big = c.querySelector(".big"); big.innerHTML = ""; var cc = document.createElement("canvas"); cc.width = canvasIcon.width; cc.height = canvasIcon.height; cc.getContext("2d").drawImage(canvasIcon, 0, 0); cc.style.cssText = "width:" + canvasIcon.width * 8 + "px;image-rendering:pixelated"; big.appendChild(cc); }
+    btns.forEach(function (b, i) {
+      var el = document.createElement("button"); el.className = "btn" + (i ? " ghost" : ""); el.textContent = b[0];
+      el.onclick = function () { closePopup(); if (b[1]) b[1](); };
+      c.appendChild(el);
+    });
+    if ($("modal").hidden) history.pushState({ pop: 1 }, "");
+    $("modal").hidden = false;
+  }
+  function closePopup() { $("modal").hidden = true; if (history.state && history.state.pop) history.back(); }
+  window.addEventListener("popstate", function () { $("modal").hidden = true; });
+
+  /* ---------- avisos ---------- */
+  var swReg = null;
+  if ("serviceWorker" in navigator && location.protocol.indexOf("http") === 0) navigator.serviceWorker.register("sw-filhotes.js").then(function (r) { swReg = r; }).catch(function () {});
+  function notifOn() { return S.notif === true && "Notification" in window && Notification.permission === "granted"; }
+  function notifIcon() { $("btnNotif").textContent = notifOn() ? "🔔" : "🔕"; }
+  function askNotif() {
+    popup("🔔", "Quer receber avisos?", "O seu dino pode avisar no celular quando estiver com fome, sujinho, dodói ou quando crescer.", [
+      ["Sim, quero!", function () {
+        Notification.requestPermission().then(function (perm) {
+          S.notif = perm === "granted"; save(); notifIcon();
+          if (S.notif) notify("🦕 Avisos ligados!", "Vou te chamar quando o dino precisar de você.", "ok", true);
+        });
+      }],
+      ["Agora não", function () { S.notif = false; save(); notifIcon(); }]]);
+  }
+  $("btnNotif").onclick = function () {
+    audio();
+    if (!("Notification" in window)) { popup("🔕", "Sem avisos aqui", "Este navegador não permite avisos. No iPhone, adicione o site à tela de início para poder ativar.", [["Ok", null]]); return; }
+    if (notifOn()) { S.notif = false; save(); notifIcon(); popup("🔕", "Avisos desligados", "O dino não vai mais te chamar.", [["Ok", null]]); return; }
+    if (Notification.permission === "denied") { popup("🔕", "Avisos bloqueados", "Os avisos estão bloqueados no navegador. Libere nas configurações do site (cadeado ao lado do endereço).", [["Ok", null]]); return; }
+    askNotif();
+  };
+  var sent = {};
+  function notify(title, body, tag, force) {
+    if (!notifOn() || (!force && !document.hidden)) return;
+    var opt = { body: body, tag: tag, icon: "assets/pixel/" + S.sp + "-g.png" };
+    try { if (swReg && swReg.showNotification) swReg.showNotification(title, opt); else new Notification(title, opt); } catch (e) {}
+  }
+  function checkNotify() {
+    if (S.stage === "ovo") return;
+    [["fome", S.fome === 0, "🍖 Seu dino está com fome!", "Venha dar comida para ele."],
+     ["coco", S.cocos.length >= 2, "💩 Seu dino fez cocô!", "Toque em Limpar para deixar tudo limpinho."],
+     ["doente", !!S.doente, "🤒 Seu dino está dodói!", "Ele precisa de remédio."],
+     ["sono", S.dormindo && S.luz, "😴 Seu dino está com sono", "Apague a luz para ele dormir."],
+     ["aleg", S.aleg === 0, "⚽ Seu dino quer brincar!", "Ele está com saudade."]].forEach(function (k) {
+      if (k[1]) { if (!sent[k[0]]) { sent[k[0]] = 1; notify(k[2], k[3], k[0]); } } else sent[k[0]] = 0;
+    });
+  }
+
+  /* ---------- som (bipes de brinquedo) ---------- */
+  var ac = null, muted = localStorage.getItem("dino-bolso-mudo") === "1";
+  $("btnSom").textContent = muted ? "🔇" : "🔊";
+  $("btnSom").onclick = function () { muted = !muted; this.textContent = muted ? "🔇" : "🔊"; try { localStorage.setItem("dino-bolso-mudo", muted ? "1" : "0"); } catch (e) {} };
+  function audio() { if (ac || muted) return; try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+  function beep(fs, d) {
+    if (!ac || muted) return; if (ac.state === "suspended") ac.resume(); d = d || .09;
+    fs.forEach(function (f, i) {
+      if (!f) return;
+      var o = ac.createOscillator(), gn = ac.createGain(), t = ac.currentTime + i * (d + .02);
+      o.type = "square"; o.frequency.value = f;
+      gn.gain.setValueAtTime(.05, t); gn.gain.setValueAtTime(0, t + d);
+      o.connect(gn); gn.connect(ac.destination); o.start(t); o.stop(t + d + .02);
+    });
+  }
+  function press() { beep([1200], .02); }
+
+  /* ---------- relógio ---------- */
+  catchUp(); save();
+  var last = Date.now(), lastCall = 0;
+  setInterval(render, 160);
+  setInterval(function () {
+    var now = Date.now(), dt = Math.min(5, (now - last) / 60000); last = now;
+    step(dt, true); save(); status(); checkNotify();
+    if (needsAttention() && !document.hidden && now - lastCall > 30000) { lastCall = now; beep([1000, 0, 1000], .05); }
+  }, 1000);
+  document.addEventListener("visibilitychange", function () { if (!document.hidden) { catchUp(); last = Date.now(); save(); status(); } });
+  notifIcon(); status(); render();
+  window.__dino = { S: S, step: step, act: function (a) { var b = document.querySelector('.b[data-a="' + a + '"]'); if (b) b.click(); }, comer: comer, getAnim: function () { return anim; } };
+})();
+</script>
+</body>
+</html>

@@ -59,12 +59,17 @@
     initAudio();
     startMusic();
   }
+  // Continua tentando a cada toque até a música realmente tocar
+  // (no iPhone só o "soltar o dedo"/clique libera o som, então ouvimos vários eventos).
+  var TOUCH_EVENTS = ["pointerdown", "touchstart", "touchend", "click", "keydown"];
   function onFirstTouch(e) {
     if (btnSound.contains(e.target)) return;
-    ["pointerdown", "touchstart", "keydown"].forEach(function (t) { document.removeEventListener(t, onFirstTouch, true); });
-    if (music.paused) introMusic();
+    if (opened || muted || !music.paused) { stopTouchWatch(); return; }
+    introMusic();
   }
-  ["pointerdown", "touchstart", "keydown"].forEach(function (t) { document.addEventListener(t, onFirstTouch, true); });
+  function stopTouchWatch() { TOUCH_EVENTS.forEach(function (t) { document.removeEventListener(t, onFirstTouch, true); }); }
+  TOUCH_EVENTS.forEach(function (t) { document.addEventListener(t, onFirstTouch, true); });
+  music.addEventListener("playing", stopTouchWatch);
   music.addEventListener("play", setSoundIcon);
   music.addEventListener("pause", setSoundIcon);
   music.volume = MUSIC_VOL;
