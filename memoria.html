@@ -69,6 +69,7 @@
     <button data-p="6" class="on">Fácil</button>
     <button data-p="8">Médio</button>
     <button data-p="12">Desafio</button>
+    <button data-p="16">Gigante</button>
   </div>
   <div class="stats">
     <span class="pill">👆 <span id="moves">0</span> jogadas</span>
@@ -111,7 +112,15 @@
     { id: "piquenique", nome: "Piquenique 🍌", t: 0 },
     { id: "ache-o-rugido-interior", nome: "Ache o rugido interior 🦖", t: 5 },
     { id: "pegue-o-balao", nome: "Pegue o balão 🎈", t: 3 },
-    { id: "na-mosca", nome: "Na mosca!", t: 2.5 }
+    { id: "na-mosca", nome: "Na mosca!", t: 2.5 },
+    { id: "ajudando-um-amigo", nome: "Ajudando um amigo 🎩", t: 6 },
+    { id: "que-delicia", nome: "Que delícia! 🍎", t: 4 },
+    { id: "o-susto-do-dilofossauro", nome: "O susto do dilofossauro 😲", t: 6 },
+    { id: "a-pescaria", nome: "A pescaria 🎣", t: 5 },
+    { id: "o-voo-do-pteranodonte", nome: "O voo do Pteranodonte 🪽", t: 4 },
+    { id: "dia-refrescante", nome: "Dia refrescante 💦", t: 4 },
+    { id: "t-rex-trapalhao", nome: "T-Rex trapalhão 🎈", t: 4 },
+    { id: "o-passeio", nome: "O passeio 🦕", t: 4 }
   ];
   var pares = 6, deck = [], open = [], lock = false, moves = 0, found = 0, t0 = 0, timer = null, playing = null;
 
@@ -213,15 +222,15 @@
     try { best = Number(localStorage.getItem(key)) || 0; } catch (e) {}
     if (!best || moves < best) { try { localStorage.setItem(key, moves); } catch (e) {} $("winBest").innerHTML = '<span class="new">Novo recorde! 🏆</span>'; }
     else $("winBest").textContent = "Recorde: " + best + " jogadas";
-    $("btnNext").hidden = pares === 12;
+    $("btnNext").hidden = pares === 16;
     $("win").hidden = false; sfx.win(); confetti();
-    var nivel = { 6: "Fácil", 8: "Médio", 12: "Desafio" }[pares];
+    var nivel = { 6: "Fácil", 8: "Médio", 12: "Desafio", 16: "Gigante" }[pares];
     setTimeout(function () {
       if (window.Rank) Rank.oferecer({ jogo: "memoria-" + pares, pontos: moves, tempo: s,
         texto: "Nível " + nivel + ": " + moves + " jogadas em " + fmt(s) + "." });
     }, 1400);
   }
-  var ABAS = ["memoria-6", "memoria-8", "memoria-12"];
+  var ABAS = ["memoria-6", "memoria-8", "memoria-12", "memoria-16"];
   $("btnRank").onclick = function () { Rank.mostrar(ABAS.slice(ABAS.indexOf("memoria-" + pares)).concat(ABAS.slice(0, ABAS.indexOf("memoria-" + pares)))); };
   $("btnRankWin").onclick = $("btnRank").onclick;
   function confetti() {
@@ -241,7 +250,7 @@
   }
   [].forEach.call(document.querySelectorAll("#levels button"), function (b) { b.onclick = function () { setLevel(Number(b.dataset.p)); }; });
   $("btnAgain").onclick = function () { $("win").hidden = true; novo(); };
-  $("btnNext").onclick = function () { $("win").hidden = true; setLevel(pares === 6 ? 8 : 12); };
+  $("btnNext").onclick = function () { $("win").hidden = true; setLevel(pares === 6 ? 8 : pares === 8 ? 12 : 16); };
   novo();
 })();
 </script>
