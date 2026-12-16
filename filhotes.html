@@ -1059,7 +1059,7 @@
     $("sHora").textContent = (ehNoite(h) ? "🌙 " : h < 7 ? "🌅 " : h >= 18 ? "🌇 " : "☀️ ") + hh + "h";
     var calls = { comer: S.fome === 0 && !S.dormindo, limpar: S.cocos.length > 0, remedio: !!S.doente, luz: S.dormindo && S.luz, brincar: S.aleg === 0 && !S.dormindo && !S.doente };
     [].forEach.call($("btns").children, function (b) { b.classList.toggle("call", !ovo && !!calls[b.dataset.a]); b.classList.toggle("dim", !ovo && S.dormindo && b.dataset.a !== "luz" && b.dataset.a !== "limpar"); });
-    $("btnOvo").hidden = !(S.stage === "adulto" && !S.fugiu);
+    $("btnOvo").hidden = !!(S.stage === "ovo" || S.fugiu);
     if (!game && !chooserOpen) painel();
     ficha(); album(); hint();
   }
@@ -1405,6 +1405,13 @@
   });
   ["pointerup", "pointercancel"].forEach(function (ev) { cv.addEventListener(ev, function () { down = null; }); });
   $("btnOvo").onclick = function () {
+    audio(); press();
+    if (S.stage !== "adulto") {
+      popup(S.stage === "bebe" ? "👶" : "🌱", "Ainda falta crescer!",
+        (S.stage === "bebe" ? "O bebê dino" : "O " + SP[S.sp].nome + " criança") + " ainda é pequeno para morar sozinho na Vila. Cuide bem dele: quando virar <b>adulto</b>, ele pode ir morar na Vila e você choca um ovo surpresa novo! 🥚",
+        [["Vou cuidar bem!", null]]);
+      return;
+    }
     popup('<img src="assets/pixel/' + S.sp + '-g.png">', "Mudar para a Vila?", "O " + SP[S.sp].nome + " vai morar na Vila (ele fica no álbum) e você choca um ovo surpresa novo.", [
       ["Sim, novo ovo!", function () { S.vila.push(S.sp); novoOvo(S); save(); pet.x = W / 2; albumKey = ""; status(); }], ["Agora não", null]]);
   };

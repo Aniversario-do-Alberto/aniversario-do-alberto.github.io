@@ -33,6 +33,7 @@
     .btn{font:inherit;font-weight:600;border:0;cursor:pointer;border-radius:18px;padding:13px 22px;font-size:17px;display:inline-flex;align-items:center;gap:8px;color:#fff;
       background:linear-gradient(180deg,var(--green-l),#4fae3c 55%,var(--green));box-shadow:0 5px 0 var(--green-d),0 10px 20px rgba(0,0,0,.3);text-shadow:0 1px 2px rgba(0,0,0,.3)}
     .btn:active{transform:translateY(3px);box-shadow:0 2px 0 var(--green-d)}
+    .ghost2{font:inherit;font-weight:600;font-size:14px;color:#fff;background:rgba(0,0,0,.35);border:1px solid rgba(255,255,255,.35);border-radius:999px;padding:8px 14px;cursor:pointer}
 
     .grid{display:grid;grid-template-columns:repeat(2,1fr);gap:12px;max-width:900px;margin:0 auto;padding:6px 14px calc(30px + env(safe-area-inset-bottom,0px))}
     @media (min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}}
@@ -97,6 +98,7 @@
     <p>Uma jornada pelo mundo jurássico 🦖</p>
     <p class="intro-txt">São <b>minicurtas</b>: videozinhos de poucos segundos que contam as aventuras do Alberto entre os dinossauros. Toque em um para assistir ou veja todos em sequência, como um filme.</p>
     <button class="btn" id="playAll"><svg class="ic" viewBox="0 0 24 24"><path d="M8 5.5v13l10.5-6.5z" fill="currentColor"/></svg>Assistir o filme completo</button>
+    <div id="restartRow" hidden style="margin-top:10px"><button class="ghost2" id="playStart">↩ Começar do início</button></div>
   </header>
 
   <main class="grid" id="grid"></main>
@@ -145,6 +147,13 @@
     function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
     function dur(s){ return "0:" + (s < 10 ? "0" : "") + s; }
 
+    // Progresso salvo: ao voltar, o filme continua do ponto onde parou
+    var PKEY = "aventuras-progresso";
+    function setProg(i, t){ try { localStorage.setItem(PKEY, JSON.stringify({ i: i, t: t })); } catch(e){} }
+    function getProg(){ try { var p = JSON.parse(localStorage.getItem(PKEY)); if (p && p.i >= 0) return p; } catch(e){} return null; }
+    function clearProg(){ try { localStorage.removeItem(PKEY); } catch(e){} }
+    function saveProg(){ var v = vids[act]; if (v && v.duration) setProg(cur, v.currentTime); }
+
     fetch("assets/videos/lista.json?v=1216").then(function(r){ return r.json(); }).then(function(d){
       list = d;
       var total = list.reduce(function(s, v){ return s + v.duracao; }, 0);
@@ -157,14 +166,23 @@
           '<span class="play">' + PLAY + '</span><span class="t">' + esc(v.titulo) + '</span></button>';
       }).join("");
       $("bars").innerHTML = list.map(function(){ return "<i><b></b></i>"; }).join("");
+      var p = getProg();
+      if (p && p.i < list.length && (p.i > 0 || (p.t || 0) > 3)) {
+        $("playAll").innerHTML = PLAY + "Continuar de onde parou";
+        $("restartRow").hidden = false;
+      }
       var h = parseInt((location.hash || "").replace("#", ""), 10);
-      if (h >= 1 && h <= list.length) open(h - 1);
+      if (h >= 1 && h <= list.length) open(h - 1, (p && p.i === h - 1 && (p.t || 0) > 1) ? p.t : 0);
     });
 
     $("grid").addEventListener("click", function(e){
       var c = e.target.closest(".card"); if (c) open(+c.getAttribute("data-i"));
     });
-    $("playAll").addEventListener("click", function(){ open(0); });
+    $("playAll").addEventListener("click", function(){
+      var p = getProg();
+      if (p && p.i >= 0 && p.i < list.length) open(p.i, p.t || 0); else open(0);
+    });
+    $("playStart").addEventListener("click", function(){ clearProg(); open(0); });
 
     // ---- Player com fusão (crossfade) entre vídeos ----
     var vids = [$("pvA"), $("pvB")], act = 0, busy = false, titleTimer = null, pauseT = null;
@@ -187,18 +205,30 @@
       clearTimeout(titleTimer); titleTimer = setTimeout(function(){ c.classList.remove("show"); }, 2600);
     }
 
-    function open(i){ player.hidden = false; $("endcard").hidden = true; document.body.style.overflow = "hidden"; go(i); }
+    function seekTo(el, t){
+      if (!t) { try { el.currentTime = 0; } catch(e){} return; }
+      var done = false, fn = function(){
+        if (done) return; done = true;
+        try { el.currentTime = Math.min(t, (el.duration || t + 1) - .25); } catch(e){}
+        el.removeEventListener("loadedmetadata", fn);
+      };
+      if (el.readyState >= 1) fn(); else el.addEventListener("loadedmetadata", fn);
+    }
+    function open(i, t){ player.hidden = false; $("endcard").hidden = true; document.body.style.overflow = "hidden"; go(i, t); }
     function close(){
       clearTimeout(pauseT);
+      if ($("endcard").hidden) saveProg();
       vids.forEach(function(v){ v.pause(); v.classList.remove("on"); });
       player.hidden = true; document.body.style.overflow = ""; history.replaceState(null, "", location.pathname);
     }
     function showEnd(){
       var a = vids[act];
       a.pause(); $("endcard").hidden = false;
+      clearProg(); $("restartRow").hidden = true;
+      $("playAll").innerHTML = PLAY + "Assistir o filme completo";
       [].forEach.call($("bars").children, function(b){ b.className = "done"; });
     }
-    function go(i){
+    function go(i, startT){
       if (i < 0 || !list.length) return;
       if (i >= list.length) { showEnd(); return; }
       clearTimeout(pauseT);
@@ -207,7 +237,7 @@
       cur = i;
       var old = vids[act], nxt = vids[1 - act];
       load(nxt, i);
-      try { nxt.currentTime = 0; } catch(e){}
+      seekTo(nxt, startT || 0);
       nxt.muted = muted;
       try { nxt.volume = 0; } catch(e){}
       var p = nxt.play();
@@ -239,11 +269,13 @@
         if (el !== vids[act] || !el.duration) return;
         var b = $("bars").children[cur];
         if (b) b.firstChild.style.width = (el.currentTime / el.duration * 100) + "%";
+        if (el.__ps == null || Math.abs(el.currentTime - el.__ps) > 2) { el.__ps = el.currentTime; saveProg(); }
       });
       // o vídeo passa inteiro, segura 1 segundo no último quadro e só então o próximo começa
       el.addEventListener("ended", function(){
         if (el !== vids[act] || busy) return;
         if (cur >= list.length - 1) { showEnd(); return; }
+        setProg(cur + 1, 0);
         clearTimeout(pauseT);
         pauseT = setTimeout(function(){ go(cur + 1); }, PAUSA);
       });
