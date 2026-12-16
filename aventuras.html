@@ -167,8 +167,9 @@
     $("playAll").addEventListener("click", function(){ open(0); });
 
     // ---- Player com fusão (crossfade) entre vídeos ----
-    var vids = [$("pvA"), $("pvB")], act = 0, busy = false, titleTimer = null;
+    var vids = [$("pvA"), $("pvB")], act = 0, busy = false, titleTimer = null, pauseT = null;
     var FADE = 1800; // ms
+    var PAUSA = 1000; // ms de respiro no último quadro antes do próximo vídeo
     function src(i){ return "assets/videos/" + list[i].id + ".mp4"; }
     function load(el, i){ if (el.getAttribute("data-i") != i) { el.src = src(i); el.setAttribute("data-i", i); el.preload = "auto"; el.load(); } }
     function ramp(el, from, to, ms){
@@ -188,6 +189,7 @@
 
     function open(i){ player.hidden = false; $("endcard").hidden = true; document.body.style.overflow = "hidden"; go(i); }
     function close(){
+      clearTimeout(pauseT);
       vids.forEach(function(v){ v.pause(); v.classList.remove("on"); });
       player.hidden = true; document.body.style.overflow = ""; history.replaceState(null, "", location.pathname);
     }
@@ -199,6 +201,7 @@
     function go(i){
       if (i < 0 || !list.length) return;
       if (i >= list.length) { showEnd(); return; }
+      clearTimeout(pauseT);
       busy = true; setTimeout(function(){ busy = false; }, FADE + 100);
       $("endcard").hidden = true;
       cur = i;
@@ -236,12 +239,13 @@
         if (el !== vids[act] || !el.duration) return;
         var b = $("bars").children[cur];
         if (b) b.firstChild.style.width = (el.currentTime / el.duration * 100) + "%";
-        // o vídeo passa inteiro; a fusão começa só no último quadro (que fica parado enquanto o próximo aparece)
-        if (!busy && cur < list.length - 1 && el.duration - el.currentTime < 0.12) go(cur + 1);
       });
+      // o vídeo passa inteiro, segura 1 segundo no último quadro e só então o próximo começa
       el.addEventListener("ended", function(){
         if (el !== vids[act] || busy) return;
-        if (cur >= list.length - 1) showEnd(); else go(cur + 1);
+        if (cur >= list.length - 1) { showEnd(); return; }
+        clearTimeout(pauseT);
+        pauseT = setTimeout(function(){ go(cur + 1); }, PAUSA);
       });
     });
     $("zprev").addEventListener("click", function(){ go(cur - 1); });
