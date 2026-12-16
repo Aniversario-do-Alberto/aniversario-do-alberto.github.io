@@ -132,12 +132,12 @@
   }
   function ensureRow(r) { while (grid.length <= r) grid.push(new Array(rowLen(grid.length)).fill(null)); }
   function skel() { return SKEL[(level - 1) % SKEL.length]; }
-  function speed() { return RH / Math.max(11, 22 - level * 1.5); } // px por segundo
+  function speed() { return RH / Math.max(18, 34 - level * 2); } // px por segundo (bem calmo)
 
   function newLevel() {
-    nColors = level < 3 ? 4 : 5; got = []; shift = 0; scroll = RH; frozen = 0; sinceSpecial = 0;
+    nColors = level < 3 ? 3 : level < 6 ? 4 : 5; got = []; shift = 0; scroll = RH; frozen = 0; sinceSpecial = 0;
     grid = []; pops = []; falls = []; flies = []; sparks = [];
-    var rows = Math.min(8, 5 + Math.floor(level / 2));
+    var rows = Math.min(7, 4 + Math.floor(level / 3));
     for (var r = 0; r < rows; r++) {
       ensureRow(r);
       for (var c = 0; c < rowLen(r); c++) grid[r][c] = { k: clusterColor(r, c) };
@@ -161,7 +161,7 @@
   }
   function ammo() {
     sinceSpecial++;
-    if (sinceSpecial > 4 && (Math.random() < .14 || sinceSpecial > 11)) {
+    if (sinceSpecial > 3 && (Math.random() < .2 || sinceSpecial > 8)) {
       sinceSpecial = 0;
       return { sp: ["bomb", "rain", "bolt", "ice"][Math.floor(Math.random() * 4)] };
     }
@@ -380,7 +380,7 @@
       r = best[0]; c = best[1];
     }
     var q = pos(r, c);
-    if (b.e.sp === "ice") { frozen = 10; burst(q.x, q.y, "#9fe3ff", 24); toast("❄️ Teto congelado!"); beep(1200, .2, "sine"); return; }
+    if (b.e.sp === "ice") { frozen = 15; burst(q.x, q.y, "#9fe3ff", 24); toast("❄️ Teto congelado!"); beep(1200, .2, "sine"); return; }
     if (b.e.sp === "bomb") {
       flash = 1; burst(q.x, q.y, "#ff8a1f", 40); beep(90, .35, "sawtooth"); toast("💣 BUM!");
       for (var rr = 0; rr < grid.length; rr++) for (var cc = 0; cc < grid[rr].length; cc++) {
@@ -433,7 +433,7 @@
   function addRow() {
     scroll -= RH; shift = 1 - shift;
     var row = [], a = colorsOnBoard();
-    for (var c = 0; c < rowLen(0); c++) row.push({ k: (c > 0 && Math.random() < .5) ? row[c - 1].k : a[Math.floor(Math.random() * a.length)] });
+    for (var c = 0; c < rowLen(0); c++) row.push({ k: (c > 0 && Math.random() < .65) ? row[c - 1].k : a[Math.floor(Math.random() * a.length)] });
     grid.unshift(row);
   }
   function trim() { while (grid.length && grid[grid.length - 1].every(function (e) { return !e; })) grid.pop(); }
