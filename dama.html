@@ -1,0 +1,495 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover,user-scalable=no">
+<title>Damas dos Dinos 🦖</title>
+<meta name="theme-color" content="#173f1d">
+<meta property="og:title" content="Damas dos Dinos">
+<meta property="og:description" content="T-Rex contra Braquiossauro no tabuleiro! Jogue com um amigo ou contra o computador.">
+<meta property="og:image" content="https://aniversario-do-alberto.github.io/assets/og.jpg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--green:#2f8a3a;--green-d:#1e5e27;--orange:#ff8a1f;--orange-d:#c25e05;--cream:#fff8ec;--ink:#3b2412}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{margin:0;min-height:100%}
+  body{font-family:Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;color:var(--ink);user-select:none;-webkit-user-select:none;
+    background:radial-gradient(circle at 50% -10%,#3f8a35,#173f1d 70%) fixed;
+    padding:calc(10px + env(safe-area-inset-top,0px)) 14px calc(18px + env(safe-area-inset-bottom,0px))}
+  .wrap{max-width:430px;margin:0 auto}
+  .top{display:flex;align-items:center;justify-content:space-between}
+  .pill{display:inline-flex;align-items:center;gap:5px;background:rgba(255,248,236,.94);border-radius:999px;padding:7px 12px;font-weight:700;font-size:15px;color:var(--green-d);text-decoration:none;border:0;font-family:inherit;box-shadow:0 3px 0 rgba(0,0,0,.18);cursor:pointer}
+  h1{color:#fff;text-align:center;margin:8px 0 10px;font-size:26px;text-shadow:0 3px 0 rgba(0,0,0,.25)}
+  .opts{display:flex;justify-content:center;gap:6px;margin:0 0 8px;flex-wrap:wrap}
+  .opts button{border:0;font:inherit;font-weight:600;font-size:15px;padding:7px 14px;border-radius:999px;background:rgba(255,255,255,.16);color:#fff;cursor:pointer}
+  .opts button.on{background:var(--orange);box-shadow:0 3px 0 var(--orange-d)}
+  .opts.small button{font-size:13.5px;padding:5px 12px}
+  .opts .bi{width:22px;height:22px;vertical-align:-5px;margin-right:4px}
+
+  .score{display:flex;gap:8px;margin:6px 0 10px}
+  .pl{flex:1;display:flex;align-items:center;gap:8px;background:rgba(255,248,236,.94);border-radius:18px;padding:8px 10px;border:3px solid transparent;transition:border-color .2s,transform .2s}
+  .pl.turn{border-color:#ffc52e;transform:translateY(-2px)}
+  .fc{display:block;width:42px;height:42px;flex:none;margin:3px;border-radius:50%;background-size:cover;background-position:center}
+  .fc.f0{background-image:url(assets/velha/trex.jpg);box-shadow:0 0 0 4px #ff8a1f,0 4px 8px rgba(0,0,0,.3)}
+  .fc.f1{background-image:url(assets/velha/braquio.jpg);box-shadow:0 0 0 4px #3fa7ff,0 4px 8px rgba(0,0,0,.3)}
+  body.cpu .fc.f1{background-image:url(assets/velha/robo-braquio.svg);background-color:#cfeaf9}
+  .pl .nm{font-size:13px;color:#6b4f33;line-height:1.1}
+  .pl b{display:block;font-size:22px;color:var(--green-d);line-height:1}
+  .pl .pcnt{display:block;font-size:11.5px;color:#a0805a;font-weight:600}
+
+  .msg{color:#fff;text-align:center;font-size:17px;font-weight:600;min-height:25px;margin:0 0 10px;text-shadow:0 2px 4px rgba(0,0,0,.3)}
+
+  .table{perspective:1100px}
+  .board{position:relative;border-radius:22px;padding:10px;transform:rotateX(8deg);transform-origin:50% 70%;
+    background:linear-gradient(180deg,#d4b178,#c9a66b 40%,#b8935a);box-shadow:0 14px 34px rgba(0,0,0,.48),inset 0 0 0 4px #a7834a,inset 0 2px 0 rgba(255,255,255,.35)}
+  .grid{display:grid;grid-template-columns:repeat(8,1fr);border-radius:12px;overflow:hidden;box-shadow:inset 0 0 0 2px #8a6a3e,0 2px 6px rgba(0,0,0,.25) inset}
+  .lt,.sq{aspect-ratio:1;border:0;padding:0;margin:0;font:inherit;position:relative}
+  .lt{background:linear-gradient(180deg,#f6e7c6,#efdcb4)}
+  .sq{background:linear-gradient(180deg,#3f8a43,#347436);cursor:pointer;box-shadow:inset 0 0 6px rgba(0,0,0,.22)}
+  .sq.last{background:linear-gradient(180deg,#58995c,#49854d)}
+  .sq .mark{position:absolute;inset:0;display:grid;place-items:center;pointer-events:none}
+  .sq.dot .mark::after{content:"";width:30%;height:30%;border-radius:50%;background:rgba(255,255,255,.85);box-shadow:0 2px 4px rgba(0,0,0,.35);animation:dotIn .25s ease both}
+  .sq.cap .mark::after{content:"";width:52%;height:52%;border-radius:50%;border:4px dashed #ffd23f;background:rgba(255,210,63,.22);animation:spin 3s linear infinite}
+  .sq.sel{box-shadow:inset 0 0 0 4px #ffc52e,inset 0 0 14px rgba(255,197,46,.6)}
+  .sq.hint{box-shadow:inset 0 0 0 3px rgba(255,210,63,.75),inset 0 0 10px rgba(255,210,63,.45);animation:hintPulse 1s ease-in-out infinite}
+
+  .pcs{position:absolute;inset:10px;pointer-events:none;z-index:3}
+  .pz{position:absolute;width:12.5%;height:12.5%;transition:left .32s cubic-bezier(.3,.9,.4,1),top .32s cubic-bezier(.3,.9,.4,1)}
+  .pz .disc{position:absolute;left:9%;top:3%;width:82%;height:82%;border-radius:50%}
+  .pz.p0 .disc{background:radial-gradient(circle at 34% 28%,#ffc687,#ff8a1f 58%,#dd650a);box-shadow:0 .34em 0 #a84a06,0 .5em .5em rgba(0,0,0,.4),inset 0 .12em .14em rgba(255,255,255,.55),inset 0 -.14em .2em rgba(0,0,0,.22)}
+  .pz.p1 .disc{background:radial-gradient(circle at 34% 28%,#9cd4ff,#3fa7ff 58%,#1f78cc);box-shadow:0 .34em 0 #155a9e,0 .5em .5em rgba(0,0,0,.4),inset 0 .12em .14em rgba(255,255,255,.55),inset 0 -.14em .2em rgba(0,0,0,.22)}
+  .pz .ft{position:absolute;inset:14%;border-radius:50%;background-size:cover;background-position:center;
+    box-shadow:inset 0 0 0 2px rgba(255,255,255,.8),inset 0 .22em .3em rgba(0,0,0,.35),0 1px 2px rgba(0,0,0,.25)}
+  .pz.p0 .ft{background-image:url(assets/velha/trex.jpg)}
+  .pz.p1 .ft{background-image:url(assets/velha/braquio.jpg)}
+  body.cpu .pz.p1 .ft{background-image:url(assets/velha/robo-braquio.svg);background-color:#cfeaf9}
+  .pz .gl{position:absolute;left:16%;top:6%;width:62%;height:40%;border-radius:50%;pointer-events:none;
+    background:radial-gradient(ellipse at 42% 30%,rgba(255,255,255,.55),rgba(255,255,255,0) 68%)}
+  .pz .cr{position:absolute;left:0;right:0;top:-34%;text-align:center;font-size:.95em;display:none;
+    filter:drop-shadow(0 2px 2px rgba(0,0,0,.45));animation:crownIn .5s cubic-bezier(.2,1.6,.4,1) both}
+  .pz.dama .cr{display:block}
+  .pz.dama .disc{box-shadow:0 .5em 0 currentColor,0 .62em .55em rgba(0,0,0,.42),inset 0 .12em .14em rgba(255,255,255,.55),inset 0 -.14em .2em rgba(0,0,0,.22)}
+  .pz.dama.p0 .disc{color:#a84a06}
+  .pz.dama.p1 .disc{color:#155a9e}
+  .pz.dama .ft{box-shadow:inset 0 0 0 3px #ffd23f,inset 0 0 0 5px rgba(255,255,255,.6),inset 0 .22em .3em rgba(0,0,0,.35)}
+  .pz.pop{animation:popIn .4s cubic-bezier(.2,1.6,.4,1) both}
+  .pz.die{transition:transform .32s ease,opacity .32s ease;transform:scale(.15) rotate(50deg);opacity:0}
+  .pz.shake{animation:shk .35s ease}
+
+  .tip{color:#d6efc4;text-align:center;font-size:13.5px;margin:12px 2px 0;line-height:1.35}
+  .row{display:flex;gap:8px;margin-top:14px}
+  .row button{flex:1;border:0;border-radius:16px;padding:12px;font:inherit;font-weight:700;font-size:16px;cursor:pointer;background:rgba(255,248,236,.94);color:var(--green-d);box-shadow:0 4px 0 rgba(0,0,0,.25)}
+  .row button.main{background:linear-gradient(180deg,#5fbf4a,var(--green));color:#fff;box-shadow:0 4px 0 var(--green-d)}
+  .confetti{position:fixed;inset:0;pointer-events:none;z-index:20;overflow:hidden}
+  .confetti i{position:absolute;top:-20px;width:10px;height:14px;border-radius:2px;animation:fall linear forwards}
+  [hidden]{display:none!important}
+  @keyframes popIn{from{transform:scale(.3)}}
+  @keyframes dotIn{from{transform:scale(.3);opacity:0}}
+  @keyframes crownIn{from{transform:translateY(-10px) scale(.2);opacity:0}}
+  @keyframes spin{to{transform:rotate(360deg)}}
+  @keyframes hintPulse{50%{box-shadow:inset 0 0 0 5px rgba(255,210,63,.95),inset 0 0 16px rgba(255,210,63,.7)}}
+  @keyframes shk{0%,100%{transform:translateX(0)}25%{transform:translateX(-5%)}75%{transform:translateX(5%)}}
+  @keyframes fall{to{transform:translateY(110vh) rotate(720deg)}}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="top">
+    <a class="pill" href="jogos.html">← Jogos</a>
+    <button class="pill" id="btnSom" aria-label="Som">🔊</button>
+  </div>
+  <h1>Damas dos Dinos</h1>
+
+  <div class="opts" id="modes">
+    <button data-m="cpu" class="on"><img class="bi" src="assets/velha/robo.svg" alt="">Contra o computador</button>
+    <button data-m="2p">👫 2 jogadores</button>
+  </div>
+  <div class="opts small" id="levels">
+    <button data-l="0">Fácil</button>
+    <button data-l="1" class="on">Médio</button>
+    <button data-l="2">Difícil</button>
+  </div>
+
+  <div class="score">
+    <div class="pl" id="c0"><span class="fc f0"></span><span><span class="nm" id="n0">Você</span><b id="s0">0</b><span class="pcnt" id="q0">12 peças</span></span></div>
+    <div class="pl" id="c1"><span class="fc f1"></span><span><span class="nm" id="n1">Robô-Braquio</span><b id="s1">0</b><span class="pcnt" id="q1">12 peças</span></span></div>
+  </div>
+
+  <p class="msg" id="msg"></p>
+  <div class="table">
+    <div class="board">
+      <div class="grid" id="grid"></div>
+      <div class="pcs" id="pcs"></div>
+    </div>
+  </div>
+  <p class="tip">Pule por cima da peça do outro para capturar! Pulo é obrigatório 😮. Chegou do outro lado? Vira <b>dama</b> 👑 e anda quantas casas quiser!</p>
+
+  <div class="row">
+    <button id="btnReset">Zerar placar</button>
+    <button id="btnNew" class="main">Nova partida</button>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  ["trex.jpg", "braquio.jpg", "robo.svg", "robo-braquio.svg"].forEach(function (f) { new Image().src = "assets/velha/" + f; });
+
+  /* ---------- som ---------- */
+  var ac = null, muted = localStorage.getItem("dama-mudo") === "1";
+  $("btnSom").textContent = muted ? "🔇" : "🔊";
+  $("btnSom").onclick = function () { muted = !muted; this.textContent = muted ? "🔇" : "🔊"; try { localStorage.setItem("dama-mudo", muted ? "1" : "0"); } catch (e) {} };
+  function audio() { if (ac || muted) return; try { ac = new (window.AudioContext || window.webkitAudioContext)(); } catch (e) {} }
+  function beep(fs, d) {
+    if (!ac || muted) return; if (ac.state === "suspended") ac.resume(); d = d || .07;
+    fs.forEach(function (f, i) {
+      if (!f) return;
+      var o = ac.createOscillator(), gn = ac.createGain(), t = ac.currentTime + i * (d + .02);
+      o.type = "triangle"; o.frequency.value = f;
+      gn.gain.setValueAtTime(.08, t); gn.gain.linearRampToValueAtTime(0, t + d);
+      o.connect(gn); gn.connect(ac.destination); o.start(t); o.stop(t + d + .02);
+    });
+  }
+
+  /* ---------- tabuleiro / regras ---------- */
+  // Peão anda 1 casa na diagonal para a frente e captura para frente e para trás.
+  // Dama voa na diagonal. Captura é obrigatória e continua em cadeia. Virou dama, termina a jogada.
+  var DIRS = [[-1, -1], [-1, 1], [1, -1], [1, 1]];
+  function rc(i) { return [i >> 3, i & 7]; }
+  function ix(r, c) { return (r << 3) | c; }
+  function dentro(r, c) { return r >= 0 && r < 8 && c >= 0 && c < 8; }
+  function fwd(p) { return p === 0 ? -1 : 1; }          // 0 = embaixo (sobe), 1 = em cima (desce)
+  function ultima(p) { return p === 0 ? 0 : 7; }
+
+  function capturasDe(b, i) {
+    var pc = b[i], out = [], r0 = rc(i)[0], c0 = rc(i)[1];
+    if (!pc) return out;
+    for (var d = 0; d < 4; d++) {
+      var dr = DIRS[d][0], dc = DIRS[d][1];
+      if (!pc.k) {
+        var mr = r0 + dr, mc = c0 + dc, lr = r0 + 2 * dr, lc = c0 + 2 * dc;
+        if (dentro(lr, lc) && b[ix(mr, mc)] && b[ix(mr, mc)].p !== pc.p && !b[ix(lr, lc)])
+          out.push({ from: i, to: ix(lr, lc), cap: ix(mr, mc) });
+      } else {
+        var r = r0 + dr, c = c0 + dc, alvo = -1;
+        while (dentro(r, c)) {
+          var q = b[ix(r, c)];
+          if (!q) { if (alvo >= 0) out.push({ from: i, to: ix(r, c), cap: alvo }); }
+          else if (q.p !== pc.p && alvo < 0) alvo = ix(r, c);
+          else break;
+          r += dr; c += dc;
+        }
+      }
+    }
+    return out;
+  }
+  function quietosDe(b, i) {
+    var pc = b[i], out = [], r0 = rc(i)[0], c0 = rc(i)[1];
+    if (!pc) return out;
+    for (var d = 0; d < 4; d++) {
+      var dr = DIRS[d][0], dc = DIRS[d][1];
+      if (!pc.k) {
+        if (dr !== fwd(pc.p)) continue;
+        var r = r0 + dr, c = c0 + dc;
+        if (dentro(r, c) && !b[ix(r, c)]) out.push({ from: i, to: ix(r, c), cap: null });
+      } else {
+        var r2 = r0 + dr, c2 = c0 + dc;
+        while (dentro(r2, c2) && !b[ix(r2, c2)]) { out.push({ from: i, to: ix(r2, c2), cap: null }); r2 += dr; c2 += dc; }
+      }
+    }
+    return out;
+  }
+  function lances(st) {                       // st = { b, turn, lock }
+    if (st.lock >= 0) return capturasDe(st.b, st.lock);
+    var caps = [], i;
+    for (i = 0; i < 64; i++) if (st.b[i] && st.b[i].p === st.turn) caps = caps.concat(capturasDe(st.b, i));
+    if (caps.length) return caps;
+    var out = [];
+    for (i = 0; i < 64; i++) if (st.b[i] && st.b[i].p === st.turn) out = out.concat(quietosDe(st.b, i));
+    return out;
+  }
+  // aplica um lance; devolve { virou (dama agora), segue (mesma peça continua capturando) }
+  function aplicar(st, m) {
+    var pc = st.b[m.from];
+    st.b[m.from] = null; st.b[m.to] = pc;
+    if (m.cap != null) st.b[m.cap] = null;
+    var virou = false;
+    if (!pc.k && rc(m.to)[0] === ultima(pc.p)) { pc.k = true; virou = true; }
+    var segue = m.cap != null && !virou && capturasDe(st.b, m.to).length > 0;
+    if (segue) st.lock = m.to;
+    else { st.lock = -1; st.turn = 1 - st.turn; }
+    return { virou: virou, segue: segue };
+  }
+  function clonar(st) {
+    var b2 = new Array(64);
+    for (var i = 0; i < 64; i++) b2[i] = st.b[i] ? { p: st.b[i].p, k: st.b[i].k } : null;
+    return { b: b2, turn: st.turn, lock: st.lock };
+  }
+
+  /* ---------- computador ---------- */
+  function valor(b, p) {
+    var s = 0;
+    for (var i = 0; i < 64; i++) {
+      var pc = b[i]; if (!pc) continue;
+      var r = rc(i)[0], c = rc(i)[1];
+      var v = pc.k ? 290 : 100;
+      if (!pc.k) v += (pc.p === 0 ? 7 - r : r) * 3;           // avançar é bom
+      if (!pc.k && r === (pc.p === 0 ? 7 : 0)) v += 6;        // guardar a última fileira
+      if (c >= 2 && c <= 5) v += 2;
+      s += pc.p === p ? v : -v;
+    }
+    return s;
+  }
+  function minimax(st, p, prof, alfa, beta) {
+    var ms = lances(st);
+    if (!ms.length) return st.turn === p ? -9000 - prof : 9000 + prof;
+    if (prof <= 0) return valor(st.b, p);
+    var meu = st.turn === p, melhorV = meu ? -1e9 : 1e9;
+    for (var i = 0; i < ms.length; i++) {
+      var s2 = clonar(st); aplicar(s2, ms[i]);
+      var v = minimax(s2, p, prof - 1, alfa, beta);
+      if (meu) { if (v > melhorV) melhorV = v; if (v > alfa) alfa = v; }
+      else { if (v < melhorV) melhorV = v; if (v < beta) beta = v; }
+      if (beta <= alfa) break;
+    }
+    return melhorV;
+  }
+  function melhor(st, prof) {
+    var ms = lances(st);
+    if (!ms.length) return null;
+    var notas = ms.map(function (m) {
+      var s2 = clonar(st); aplicar(s2, m);
+      return minimax(s2, st.turn, prof - 1, -1e9, 1e9);
+    });
+    var top = Math.max.apply(null, notas), iguais = [];
+    for (var i = 0; i < ms.length; i++) if (notas[i] === top) iguais.push(ms[i]);
+    return iguais[Math.floor(Math.random() * iguais.length)];
+  }
+  function escolheCPU(st) {
+    var ms = lances(st);
+    if (level === 0) {                                  // Fácil: bem distraído
+      if (Math.random() < .5) return ms[Math.floor(Math.random() * ms.length)];
+      return melhor(st, 2);
+    }
+    if (level === 1) {                                  // Médio: joga bem, mas erra às vezes
+      if (Math.random() < .18) return ms[Math.floor(Math.random() * ms.length)];
+      return melhor(st, 4);
+    }
+    return melhor(st, 6);                               // Difícil
+  }
+
+  /* ---------- estado e tela ---------- */
+  var mode = "cpu", level = 1, score = { 0: 0, 1: 0 };
+  var st = null, sel = null, over = false, thinking = false, gameId = 0, starter = 1, semCaptura = 0, lastMv = [];
+  var sqs = [], grid = $("grid"), pcs = $("pcs");
+
+  for (var gi = 0; gi < 64; gi++) {
+    var r = gi >> 3, c = gi & 7, el;
+    if ((r + c) % 2 === 1) {
+      el = document.createElement("button");
+      el.className = "sq"; el.setAttribute("data-i", gi); el.setAttribute("aria-label", "Casa " + (gi + 1));
+      el.innerHTML = '<span class="mark"></span>';
+      el.addEventListener("click", (function (k) { return function () { audio(); tocar(k); }; })(gi));
+    } else { el = document.createElement("div"); el.className = "lt"; }
+    grid.appendChild(el); sqs.push(el);
+  }
+  function posiciona(el, i) { var p = rc(i); el.style.left = p[1] * 12.5 + "%"; el.style.top = p[0] * 12.5 + "%"; }
+  function fontePz() { return Math.max(10, pcs.clientWidth / 8 * .58); }
+  function criaPz(i, pc) {
+    var el = document.createElement("div");
+    el.className = "pz pop p" + pc.p + (pc.k ? " dama" : "");
+    el.style.fontSize = fontePz() + "px";
+    el.innerHTML = '<span class="disc"></span><span class="ft"></span><span class="gl"></span><span class="cr">👑</span>';
+    posiciona(el, i); pcs.appendChild(el); pc.el = el;
+  }
+  window.addEventListener("resize", function () { var f = fontePz() + "px"; [].forEach.call(pcs.children, function (e) { e.style.fontSize = f; }); });
+
+  function nomes() { return mode === "cpu" ? ["Você", "Robô-Braquio"] : ["T-Rex", "Braquiossauro"]; }
+  function conta(p) { var n = 0; for (var i = 0; i < 64; i++) if (st.b[i] && st.b[i].p === p) n++; return n; }
+
+  function novoJogo() {
+    gameId++; over = false; thinking = false; sel = null; semCaptura = 0; lastMv = [];
+    starter = 1 - starter;
+    var b = new Array(64).fill(null);
+    for (var i = 0; i < 64; i++) {
+      var r = i >> 3, c = i & 7;
+      if ((r + c) % 2 !== 1) continue;
+      if (r < 3) b[i] = { p: 1, k: false };
+      if (r > 4) b[i] = { p: 0, k: false };
+    }
+    st = { b: b, turn: starter, lock: -1 };
+    pcs.innerHTML = "";
+    for (var j = 0; j < 64; j++) if (b[j]) criaPz(j, b[j]);
+    render();
+    if (mode === "cpu" && st.turn === 1) cpuJoga();
+  }
+
+  function marca() {
+    var ms = !over && !thinking ? lances(st) : [];
+    var podeSel = {};
+    ms.forEach(function (m) { podeSel[m.from] = 1; });
+    sqs.forEach(function (el, i) {
+      if (el.className === "lt") return;
+      el.classList.toggle("sel", sel === i);
+      el.classList.toggle("last", lastMv.indexOf(i) >= 0);
+      var alvo = null;
+      if (sel != null) ms.forEach(function (m) { if (m.from === sel && m.to === i) alvo = m; });
+      el.classList.toggle("dot", !!alvo && alvo.cap == null);
+      el.classList.toggle("cap", !!alvo && alvo.cap != null);
+      var minhaVez = !(mode === "cpu" && st.turn !== 0);
+      el.classList.toggle("hint", !over && !thinking && minhaVez && sel == null && !!podeSel[i] && ms.length > 0 && ms[0].cap != null);
+    });
+  }
+  function render() {
+    var n = nomes();
+    $("n0").textContent = n[0]; $("n1").textContent = n[1];
+    $("s0").textContent = score[0]; $("s1").textContent = score[1];
+    var q0 = conta(0), q1 = conta(1);
+    $("q0").textContent = q0 + (q0 === 1 ? " peça" : " peças");
+    $("q1").textContent = q1 + (q1 === 1 ? " peça" : " peças");
+    $("c0").classList.toggle("turn", !over && st.turn === 0);
+    $("c1").classList.toggle("turn", !over && st.turn === 1);
+    $("levels").hidden = mode !== "cpu";
+    document.body.classList.toggle("cpu", mode === "cpu");
+    if (!over) {
+      var ms = lances(st), pulo = ms.length && ms[0].cap != null;
+      if (mode === "cpu" && st.turn === 1) $("msg").textContent = "O Robô-Braquio está pensando… 🤖";
+      else if (st.lock >= 0) $("msg").textContent = "Pula de novo com a mesma peça! 🤩";
+      else if (mode === "cpu") $("msg").textContent = pulo ? "Tem pulo obrigatório! 😮" : "Sua vez! Você é o T-Rex 🦖";
+      else $("msg").textContent = "Vez do " + n[st.turn] + (st.turn === 0 ? " 🦖" : " 🦕") + (pulo ? " — tem pulo! 😮" : "");
+    }
+    marca();
+  }
+
+  function tocar(k) {
+    if (over || thinking) return;
+    if (mode === "cpu" && st.turn !== 0) return;
+    var ms = lances(st), alvo = null;
+    if (sel != null) ms.forEach(function (m) { if (m.from === sel && m.to === k) alvo = m; });
+    if (alvo) { executa(alvo, true); return; }
+    var pc = st.b[k];
+    if (pc && pc.p === st.turn) {
+      if (st.lock >= 0 && k !== st.lock) { aviso(k, "Continue com a peça que pulou! 🤗"); return; }
+      var tem = ms.some(function (m) { return m.from === k; });
+      if (!tem) {
+        aviso(k, ms.length && ms[0].cap != null ? "Essa não pode: tem pulo obrigatório! 😮" : "Essa peça não tem jogada 🤔");
+        return;
+      }
+      sel = (sel === k) ? null : k; beep([500], .04); marca(); return;
+    }
+    if (sel != null) { sel = null; marca(); }
+  }
+  function aviso(k, txt) {
+    var pc = st.b[k];
+    if (pc && pc.el) { pc.el.classList.remove("shake"); void pc.el.offsetWidth; pc.el.classList.add("shake"); }
+    $("msg").textContent = txt; beep([240], .07);
+    setTimeout(function () { if (!over) render(); }, 1400);
+  }
+
+  function executa(m, humano) {
+    var pc = st.b[m.from];
+    lastMv = [m.from, m.to];
+    if (m.cap != null) {
+      var morto = st.b[m.cap];
+      if (morto && morto.el) { (function (el) { el.classList.add("die"); setTimeout(function () { el.remove(); }, 340); })(morto.el); }
+      semCaptura = 0; beep([620, 880], .06);
+    } else { semCaptura++; beep([480], .04); }
+    var res = aplicar(st, m);
+    if (pc.el) {
+      posiciona(pc.el, m.to);
+      if (res.virou) { pc.el.classList.add("dama"); beep([659, 784, 1047], .09); }
+    }
+    sel = res.segue && humano ? m.to : null;
+    var fim = verificaFim();
+    render();
+    if (fim) return;
+    if (res.segue) {
+      if (!humano || (mode === "cpu" && st.turn === 1)) return;      // CPU segue no próprio laço
+      return;                                                        // humano continua escolhendo
+    }
+    if (mode === "cpu" && st.turn === 1) cpuJoga();
+  }
+
+  function verificaFim() {
+    if (semCaptura >= 50) { fim("d"); return true; }
+    if (!lances(st).length) { fim(1 - st.turn); return true; }
+    return false;
+  }
+  function fim(q) {
+    over = true; sel = null; thinking = false;
+    var n = nomes();
+    if (q === "d") { $("msg").textContent = "Empate! Que jogo equilibrado 🤝"; }
+    else {
+      score[q]++;
+      if (mode === "cpu") $("msg").textContent = q === 0 ? "Você venceu! 🎉👑" : "O Robô-Braquio venceu! Tente de novo 💪";
+      else $("msg").textContent = n[q] + " venceu! " + (q === 0 ? "🦖" : "🦕") + " 🎉";
+      if (mode === "2p" || q === 0) { confetti(); beep([523, 659, 784, 1047], .12); }
+      else beep([392, 330, 262], .12);
+    }
+    $("s0").textContent = score[0]; $("s1").textContent = score[1];
+    $("c0").classList.remove("turn"); $("c1").classList.remove("turn");
+    marca();
+  }
+
+  function cpuJoga() {
+    thinking = true; render();
+    var g = gameId;
+    setTimeout(function passo() {
+      if (over || g !== gameId) return;
+      var m = escolheCPU(st);
+      if (!m) { thinking = false; verificaFim(); return; }
+      thinking = false;
+      executa(m, false);
+      if (over || g !== gameId) return;
+      if (st.turn === 1) { thinking = true; render(); setTimeout(passo, 520); }  // cadeia de pulos
+    }, 650 + Math.random() * 400);
+  }
+
+  /* ---------- confete ---------- */
+  function confetti() {
+    var box = document.createElement("div"); box.className = "confetti";
+    var cols = ["#ffc52e", "#ff8a1f", "#5fbf4a", "#3fa7ff", "#c062e0", "#fff"];
+    for (var i = 0; i < 60; i++) {
+      var p = document.createElement("i");
+      p.style.left = Math.random() * 100 + "vw";
+      p.style.background = cols[i % cols.length];
+      p.style.animationDuration = 1.6 + Math.random() * 1.6 + "s";
+      p.style.animationDelay = Math.random() * .5 + "s";
+      box.appendChild(p);
+    }
+    document.body.appendChild(box);
+    setTimeout(function () { box.remove(); }, 4000);
+  }
+
+  /* ---------- botões ---------- */
+  function pick(groupId, attr, cb) {
+    [].forEach.call($(groupId).children, function (b) {
+      b.addEventListener("click", function () {
+        audio();
+        [].forEach.call($(groupId).children, function (x) { x.classList.toggle("on", x === b); });
+        cb(b.getAttribute(attr));
+      });
+    });
+  }
+  pick("modes", "data-m", function (m) {
+    if (m === mode) return;
+    mode = m; score = { 0: 0, 1: 0 }; starter = 1; novoJogo();
+  });
+  pick("levels", "data-l", function (l) {
+    level = +l; score = { 0: 0, 1: 0 }; starter = 1; novoJogo();
+  });
+  $("btnNew").addEventListener("click", function () { audio(); novoJogo(); });
+  $("btnReset").addEventListener("click", function () { audio(); score = { 0: 0, 1: 0 }; render(); });
+
+  novoJogo();
+  window.__dama = {
+    st: function () { return st; }, lances: lances, melhor: melhor, aplicar: aplicar, clonar: clonar,
+    tocar: tocar, novo: novoJogo, fim: function () { return over; },
+    setModo: function (m) { mode = m; novoJogo(); }
+  };
+})();
+</script>
+</body>
+</html>
