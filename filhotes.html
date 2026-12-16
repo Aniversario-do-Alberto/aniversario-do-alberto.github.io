@@ -692,7 +692,12 @@
     drawSky(h);
     drawHomeBack(h);
     if (S.fugiu) { drawFugiu(); overlay(null, S.luz); drawCelestial(h); drawFireflies(); drawRain(); return; }
-    if (S.stage === "ovo") { drawEgg(NEST); nest(NEST, true); }
+    if (S.stage === "ovo") {
+      // a animação de chocar também precisa rodar aqui, senão o ovo nunca abre
+      fxDraw = [];
+      if (anim) { animFrame(); fxDraw.forEach(function (f) { f(); }); }
+      else { drawEgg(NEST); nest(NEST, true); }
+    }
     else {
       poopDraw();
       fxDraw = [];
