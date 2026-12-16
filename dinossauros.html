@@ -46,6 +46,8 @@
     .card:hover img{transform:scale(1.04)}
     .badge{position:absolute;top:8px;left:8px;font-size:12px;font-weight:600;border-radius:999px;padding:4px 9px;color:#fff;box-shadow:0 2px 6px rgba(0,0,0,.25)}
     .b-carn{background:#d9534f}.b-herb{background:var(--green)}.b-voa{background:var(--blue)}.b-mar{background:#1c9aa8}
+    .tag-novo{position:absolute;top:8px;right:8px;font-size:12px;font-weight:800;letter-spacing:.5px;border-radius:999px;padding:4px 9px;background:linear-gradient(180deg,#ffd23f,#ffb02e);color:#5b3a00;box-shadow:0 2px 8px rgba(0,0,0,.3);animation:tagNovo 1.3s ease-in-out infinite}
+    @keyframes tagNovo{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
     .card .body{padding:10px 12px 12px}
     .card h3{margin:0;font-size:18px;line-height:1.1;color:var(--green-d)}
     .card .sci{font-size:12.5px;color:var(--muted);font-style:italic}
@@ -128,7 +130,7 @@
       <a class="pill" href="./"><svg class="ic" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>Convite</a>
       <a class="pill" href="aventuras.html">🎬 Aventuras</a>
     </div>
-    <span class="tag">🦕 15 amigos pré-históricos</span>
+    <span class="tag">🦕 18 amigos pré-históricos</span>
     <h1><small>Guia dos dinossauros do</small>Alberto</h1>
     <p>Conheça os dinossauros que aparecem nas aventuras do Alberto: tamanho, o que comiam e curiosidades incríveis!</p>
   </header>
@@ -238,7 +240,16 @@
         cur:["Surpresa: não é um dinossauro! É um réptil marinho gigante, parente dos lagartos e das cobras.","Era o maior predador dos mares no tempo do T-Rex.","Tinha até dentes extras no céu da boca para segurar as presas.","Respirava ar como as baleias, por isso subia até a superfície."] },
       { id:"placerias", nome:"Placerias", sci:"Placerias hesternus", sig:"“Corpo largo”", tipo:"herb",
         periodo:"Triássico", quando:"221 a 210 milhões de anos", ma:215, onde:"Arizona, Estados Unidos (América do Norte)", comp:3, compTxt:"cerca de 3 m", peso:"cerca de 1 tonelada", dieta:"Herbívoro (raízes e plantas)",
-        cur:["Surpresa: não é um dinossauro! É um parente distante dos mamíferos, que viveu antes dos dinossauros ficarem grandes.","Tinha um bico e duas presas curtas, ótimas para cavar raízes.","Vivia em grupos e adorava lugares úmidos e com lama, igualzinho ao vídeo “O salto da Placeria”!","Era gordinho e pesado, parecido com um hipopótamo."] }
+        cur:["Surpresa: não é um dinossauro! É um parente distante dos mamíferos, que viveu antes dos dinossauros ficarem grandes.","Tinha um bico e duas presas curtas, ótimas para cavar raízes.","Vivia em grupos e adorava lugares úmidos e com lama, igualzinho ao vídeo “O salto da Placeria”!","Era gordinho e pesado, parecido com um hipopótamo."] },
+      { id:"carnotauro", nome:"Carnotauro", sci:"Carnotaurus sastrei", sig:"“Touro carnívoro”, por causa dos dois chifres como os de um touro", tipo:"carn", novo:1,
+        periodo:"Cretáceo", quando:"72 a 69 milhões de anos", ma:71, onde:"Argentina (América do Sul)", comp:8, compTxt:"cerca de 8 m", peso:"cerca de 1,3 tonelada", dieta:"Carnívoro",
+        cur:["É o único dinossauro carnívoro conhecido com chifres em cima dos olhos!","Os braços eram tão pequenininhos que quase não dava para ver: menores ainda que os do T-Rex!","Tinha pernas compridas e fortes: era um dos grandes carnívoros mais velozes.","Um fóssil guardou até as marcas da pele dele, cheia de escamas arredondadas.","É ele que ganha o chapéu de volta no vídeo “Ajudando um amigo”! 👒"] },
+      { id:"dilofossauro", nome:"Dilofossauro", sci:"Dilophosaurus wetherilli", sig:"“Lagarto de duas cristas”", tipo:"carn", novo:1,
+        periodo:"Jurássico", quando:"cerca de 193 milhões de anos", ma:193, onde:"Arizona, Estados Unidos (América do Norte)", comp:7, compTxt:"cerca de 7 m", peso:"cerca de 400 kg", dieta:"Carnívoro",
+        cur:["Tinha duas cristas finas e arredondadas no topo da cabeça, talvez coloridas para se exibir.","No cinema ele aparece pequeno, cuspindo veneno e com um babado no pescoço, mas isso é invenção: o de verdade era grandão e não tinha nada disso!","Foi um dos primeiros grandes carnívoros da Terra, bem antes do T-Rex.","Gostava de viver perto de rios e lagos, igualzinho ao vídeo “O susto do dilofossauro”! 💦"] },
+      { id:"oviraptor", nome:"Oviraptor", sci:"Oviraptor philoceratops", sig:"“Ladrão de ovos” — mas o nome foi uma injustiça!", tipo:"carn", novo:1,
+        periodo:"Cretáceo", quando:"75 a 71 milhões de anos", ma:72, onde:"Mongólia (Ásia)", comp:1.6, compTxt:"cerca de 1,6 m", peso:"cerca de 25 kg", dieta:"Onívoro (plantas, sementes e bichinhos)",
+        cur:["O primeiro fóssil foi achado em cima de um ninho e todos pensaram que ele roubava ovos. Anos depois descobriram: os ovos eram DELE! Ele estava chocando, como uma mamãe galinha. 🥚","Era coberto de penas coloridas e tinha bico sem dentes, como um papagaio.","É um dos dinossauros mais parecidos com as aves de hoje.","No vídeo “Que delícia!” ele ganha uma fruta do Alberto perto do seu ninho. 🍎"] }
     ];
     var BADGE = { carn:["b-carn","🍖 Carnívoro"], herb:["b-herb","🌿 Herbívoro"], voa:["b-voa","🦅 Voador"], mar:["b-mar","🌊 Do mar"] };
     var $ = function(id){ return document.getElementById(id); };
@@ -250,7 +261,7 @@
       $("grid").innerHTML = visiveis.map(function(d){
         var b = BADGE[d.tipo];
         return '<button class="card" data-id="' + d.id + '"><div class="ph"><img src="assets/guia/' + d.id + '.jpg" alt="' + esc(d.nome) + '" loading="lazy">' +
-          '<span class="badge ' + b[0] + '">' + b[1] + '</span></div><div class="body"><h3>' + esc(d.nome) + '</h3><div class="sci">' + esc(d.sci) + '</div>' +
+          '<span class="badge ' + b[0] + '">' + b[1] + '</span>' + (d.novo ? '<span class="tag-novo">✨ Novo!</span>' : '') + '</div><div class="body"><h3>' + esc(d.nome) + '</h3><div class="sci">' + esc(d.sci) + '</div>' +
           '<div class="mini"><span>📏 ' + esc(d.compTxt) + '</span><span>🕰️ ' + esc(d.periodo) + '</span></div></div></button>';
       }).join("");
     }
