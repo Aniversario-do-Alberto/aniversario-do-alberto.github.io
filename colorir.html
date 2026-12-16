@@ -49,8 +49,6 @@
   .sw.rb{background:conic-gradient(#ff5a5a,#ffd23f,#5fbf4a,#3fa7ff,#9b5de5,#ff6fa8,#ff5a5a)}
   .sw.wh{background:#fff;box-shadow:inset 0 -4px 0 rgba(0,0,0,.1),0 0 0 2px #d9c7a4}
   .sw.wh.on{box-shadow:inset 0 -4px 0 rgba(0,0,0,.1),0 0 0 3px #fff,0 0 0 6px var(--ink)}
-  .sw.mg{background:linear-gradient(135deg,#ffd23f,#ff8a1f);display:grid;place-items:center;font-size:17px;line-height:1}
-  .sw.dyn{box-shadow:inset 0 -4px 0 rgba(0,0,0,.18),0 0 0 2px #fff,0 0 0 3px #d9c7a4}
 
   .row{display:flex;gap:8px;margin-top:12px}
   .row button{flex:1;border:0;border-radius:16px;padding:12px 6px;font:inherit;font-weight:700;font-size:16px;cursor:pointer;background:rgba(255,248,236,.94);color:var(--green-d);box-shadow:0 4px 0 rgba(0,0,0,.25)}
@@ -89,8 +87,7 @@
   <div class="row">
     <button id="btnUndo">↩️ Voltar</button>
     <button id="btnClear">🧽 Apagar</button>
-    <button id="btnPeek2" hidden>👀 Modelo</button>
-    <button id="btnSave" class="main">💾 Salvar</button>
+    <button id="btnSave" class="main">💾 Salvar desenho</button>
   </div>
 </div>
 <div class="toast" id="toast"></div>
@@ -107,17 +104,7 @@
     { id: "braquiossauro", nome: "Braquiossauro" },
     { id: "pterodactilo", nome: "Pterodáctilo" },
     { id: "trex-bebe", nome: "T-Rex bebê" },
-    { id: "triceratops-bebe", nome: "Triceratops bebê" },
-    { id: "c-tiranossauro", nome: "T-Rex de verdade ✨", foto: "assets/guia/tiranossauro.jpg" },
-    { id: "c-triceratops", nome: "Triceratops real ✨", foto: "assets/guia/triceratops.jpg" },
-    { id: "c-braquiossauro", nome: "Braquiossauro real ✨", foto: "assets/guia/braquiossauro.jpg" },
-    { id: "c-carnotauro", nome: "Carnotauro ✨", foto: "assets/guia/carnotauro.jpg" },
-    { id: "c-estegossauro", nome: "Estegossauro real ✨", foto: "assets/guia/estegossauro.jpg" },
-    { id: "c-pteranodonte", nome: "Pteranodonte ✨", foto: "assets/guia/pteranodonte.jpg" },
-    { id: "c-bolo", nome: "Cena do bolo ✨", foto: "assets/quebra/o-bolo.jpg" },
-    { id: "c-balao", nome: "Cena do balão ✨", foto: "assets/quebra/meu-amigo-t-rex-e-o-balaao-magico.jpg" },
-    { id: "c-descoberta", nome: "Cena da descoberta ✨", foto: "assets/quebra/a-descoberta.jpg" },
-    { id: "c-voo", nome: "Cena do voo ✨", foto: "assets/quebra/o-voo-do-pteranodonte.jpg" }
+    { id: "triceratops-bebe", nome: "Triceratops bebê" }
   ];
   var COLORS = ["#ff5a5a", "#ff8a1f", "#ffd23f", "#9fd37a", "#2f8a3a", "#2ec4b6", "#7fd0ff", "#3f6bff",
                 "#9b5de5", "#ff6fa8", "#8a5a35", "#f3d9a4", "#9aa5ad", "#2b2b2b", "#ffffff", "rainbow"];
@@ -125,51 +112,25 @@
   var W = 960, H = 720, INK = [43, 26, 14];
   var col = $("col"), ink = $("ink"), cx = col.getContext("2d"), ix = ink.getContext("2d");
   col.width = ink.width = W; col.height = ink.height = H;
-  function setSize(w, h) {
-    if (W === w && H === h) return;
-    W = w; H = h; col.width = ink.width = W; col.height = ink.height = H;
-    document.querySelector(".paper").style.aspectRatio = w + " / " + h;
-  }
 
   function svgURL(id) { return "data:image/svg+xml;charset=utf-8," + encodeURIComponent(COLOR_SVG[id]); }
 
   /* paleta */
-  var color = "#9fd37a", rbI = 0, defBtn = null;
-  function marca(b) { [].forEach.call($("pal").children, function (x) { x.classList.remove("on"); }); b.classList.add("on"); }
+  var color = "#9fd37a", rbI = 0;
   COLORS.forEach(function (c) {
     var b = document.createElement("button"); b.className = "sw" + (c === "rainbow" ? " rb" : c === "#ffffff" ? " wh" : "");
     if (c !== "rainbow" && c !== "#ffffff") b.style.background = c;
     b.setAttribute("aria-label", c === "rainbow" ? "Cores mágicas" : c === "#ffffff" ? "Borracha" : "Cor");
-    b.onclick = function () { color = c; marca(b); };
-    if (c === color) { b.classList.add("on"); defBtn = b; }
+    b.onclick = function () { color = c; [].forEach.call($("pal").children, function (x) { x.classList.remove("on"); }); b.classList.add("on"); };
+    if (c === color) b.classList.add("on");
     $("pal").appendChild(b);
   });
-  // varinha mágica + cores da própria cena (só nas cenas de foto)
-  var mgBtn = document.createElement("button");
-  mgBtn.className = "sw mg"; mgBtn.textContent = "✨"; mgBtn.hidden = true;
-  mgBtn.setAttribute("aria-label", "Varinha mágica: pinta com a cor de verdade da cena");
-  mgBtn.onclick = function () { color = "magic"; marca(mgBtn); };
-  $("pal").appendChild(mgBtn);
-  function setDynColors(list) {
-    [].forEach.call($("pal").querySelectorAll(".dyn"), function (x) { x.remove(); });
-    mgBtn.hidden = !list;
-    if (!list) { if (color === "magic") { color = "#9fd37a"; if (defBtn) marca(defBtn); } return; }
-    list.forEach(function (c) {
-      var b = document.createElement("button"); b.className = "sw dyn"; b.style.background = c;
-      b.setAttribute("aria-label", "Cor da cena");
-      b.onclick = function () { color = c; marca(b); };
-      $("pal").appendChild(b);
-    });
-    color = "magic"; marca(mgBtn);
-  }
 
   /* miniaturas + setas + rolagem */
   var pick = $("pick"), dragged = false;
   LIST.forEach(function (d) {
     var b = document.createElement("button"); b.dataset.id = d.id; b.setAttribute("aria-label", d.nome);
-    var im = document.createElement("img"); im.src = d.foto || svgURL(d.id); im.alt = "";
-    if (d.foto) im.style.cssText = "object-fit:cover;border-radius:10px";
-    b.appendChild(im);
+    var im = document.createElement("img"); im.src = svgURL(d.id); im.alt = ""; b.appendChild(im);
     b.onclick = function () { if (!dragged) choose(d.id); };
     pick.appendChild(b);
   });
@@ -214,147 +175,31 @@
 
   /* montagem: traço + mapa de áreas */
   var cur = null, near = null, regions = {}, hist = [], ready = false, token = 0;
-  var origCanvas = null, trueCol = null, sizes = null, totalPix = 0, festejou = false;
   function key(id) { return "colorir3-" + id; }
-  function dado(id) { return LIST.filter(function (d) { return d.id === id; })[0]; }
   function choose(id) {
-    var my = ++token, d = dado(id);
-    cur = id; ready = false; hist = []; festejou = false; updUndo();
+    var my = ++token; cur = id; ready = false; hist = []; updUndo();
     [].forEach.call(pick.children, function (b) { b.classList.toggle("on", b.dataset.id === id); });
     var on = pick.querySelector(".on");
     if (on) pick.scrollTo({ left: on.offsetLeft - (pick.clientWidth - on.offsetWidth) / 2 - pick.offsetLeft, behavior: "smooth" });
-    $("who").textContent = d.nome;
+    $("who").textContent = LIST.filter(function (d) { return d.id === id; })[0].nome;
     try { localStorage.setItem("colorir-atual", id); } catch (e) {}
     $("loading").hidden = false;
-    $("btnPeek2").hidden = !d.foto;
     var img = new Image();
     img.onload = function () {
       if (my !== token) return;
-      setTimeout(function () {                     // deixa o "Carregando…" aparecer
-        if (my !== token) return;
-        if (d.foto) buildFoto(img); else buildSvg(img);
-        try { regions = JSON.parse(localStorage.getItem(key(id))) || {}; } catch (e) { regions = {}; }
-        paintAll(); progresso();
-        $("loading").hidden = true; ready = true;
-      }, 30);
+      var tmp = document.createElement("canvas"); tmp.width = W; tmp.height = H;
+      var t = tmp.getContext("2d");
+      t.fillStyle = "#fff"; t.fillRect(0, 0, W, H);
+      drawScene(t);
+      var bw = 760, bh = 600, r = Math.min(bw / img.width, bh / img.height);
+      var dw = img.width * r, dh = img.height * r, dx = 180 + (bw - dw) / 2, dy = 690 - dh;
+      t.drawImage(img, dx, dy, dw, dh);
+      build(t.getImageData(0, 0, W, H));
+      try { regions = JSON.parse(localStorage.getItem(key(id))) || {}; } catch (e) { regions = {}; }
+      paintAll();
+      $("loading").hidden = true; ready = true;
     };
-    img.src = d.foto || svgURL(id);
-  }
-  function buildSvg(img) {
-    setSize(960, 720);
-    origCanvas = null; trueCol = null; sizes = null; setDynColors(null);
-    var tmp = document.createElement("canvas"); tmp.width = W; tmp.height = H;
-    var t = tmp.getContext("2d");
-    t.fillStyle = "#fff"; t.fillRect(0, 0, W, H);
-    drawScene(t);
-    var bw = 760, bh = 600, r = Math.min(bw / img.width, bh / img.height);
-    var dw = img.width * r, dh = img.height * r, dx = 180 + (bw - dw) / 2, dy = 690 - dh;
-    t.drawImage(img, dx, dy, dw, dh);
-    build(t.getImageData(0, 0, W, H));
-  }
-
-  /* a cena de verdade vira desenho: áreas de cor parecida ficam juntas,
-     o traço nasce nas bordas e a varinha ✨ pinta com a cor original */
-  function toHex2(v) { v = Math.max(0, Math.min(255, Math.round(v))); return (v < 16 ? "0" : "") + v.toString(16); }
-  function buildFoto(img) {
-    setSize(img.naturalWidth || img.width, img.naturalHeight || img.height);
-    var n = W * H, i, p, k;
-    var tmp = document.createElement("canvas"); tmp.width = W; tmp.height = H;
-    var t = tmp.getContext("2d"); t.drawImage(img, 0, 0, W, H);
-    origCanvas = tmp;
-    var od = t.getImageData(0, 0, W, H).data;
-    // suaviza a foto (desce e sobe de escala) para as áreas ficarem lisinhas
-    var s = document.createElement("canvas"); s.width = Math.max(1, Math.round(W / 4)); s.height = Math.max(1, Math.round(H / 4));
-    s.getContext("2d").drawImage(tmp, 0, 0, s.width, s.height);
-    var big = document.createElement("canvas"); big.width = W; big.height = H;
-    var bx = big.getContext("2d"); bx.drawImage(s, 0, 0, W, H);
-    var d = bx.getImageData(0, 0, W, H).data;
-    // 10 cores principais (sempre as mesmas para a mesma foto)
-    var K = 10, amostras = [];
-    for (i = 0; i < n; i += 59) { p = i * 4; amostras.push([d[p], d[p + 1], d[p + 2]]); }
-    amostras.sort(function (a, b) { return (a[0] + 2 * a[1] + a[2]) - (b[0] + 2 * b[1] + b[2]) || a[0] - b[0] || a[1] - b[1] || a[2] - b[2]; });
-    var cen = [];
-    for (k = 0; k < K; k++) cen.push(amostras[Math.floor((k + .5) * amostras.length / K)].slice());
-    for (var it = 0; it < 8; it++) {
-      var soma = [], cont = [];
-      for (k = 0; k < K; k++) { soma.push([0, 0, 0]); cont.push(0); }
-      for (i = 0; i < amostras.length; i++) {
-        var a = amostras[i], mk = 0, md = 1e9;
-        for (k = 0; k < K; k++) { var r1 = a[0] - cen[k][0], g1 = a[1] - cen[k][1], b1 = a[2] - cen[k][2], dd = r1 * r1 + g1 * g1 + b1 * b1; if (dd < md) { md = dd; mk = k; } }
-        soma[mk][0] += a[0]; soma[mk][1] += a[1]; soma[mk][2] += a[2]; cont[mk]++;
-      }
-      for (k = 0; k < K; k++) if (cont[k]) { cen[k][0] = Math.round(soma[k][0] / cont[k]); cen[k][1] = Math.round(soma[k][1] / cont[k]); cen[k][2] = Math.round(soma[k][2] / cont[k]); }
-    }
-    var idx = new Uint8Array(n);
-    for (i = 0, p = 0; i < n; i++, p += 4) {
-      var mk2 = 0, md2 = 1e9;
-      for (k = 0; k < K; k++) { var r2 = d[p] - cen[k][0], g2 = d[p + 1] - cen[k][1], b2 = d[p + 2] - cen[k][2], dd2 = r2 * r2 + g2 * g2 + b2 * b2; if (dd2 < md2) { md2 = dd2; mk2 = k; } }
-      idx[i] = mk2;
-    }
-    // áreas contínuas da mesma cor
-    var labels = new Int32Array(n), stack = new Int32Array(n), lab = 0;
-    for (i = 0; i < n; i++) {
-      if (labels[i]) continue;
-      lab++; var sp = 0; stack[sp++] = i; labels[i] = lab; var cor = idx[i];
-      while (sp) {
-        var q = stack[--sp], x0 = q % W;
-        if (x0 > 0 && !labels[q - 1] && idx[q - 1] === cor) { labels[q - 1] = lab; stack[sp++] = q - 1; }
-        if (x0 < W - 1 && !labels[q + 1] && idx[q + 1] === cor) { labels[q + 1] = lab; stack[sp++] = q + 1; }
-        if (q >= W && !labels[q - W] && idx[q - W] === cor) { labels[q - W] = lab; stack[sp++] = q - W; }
-        if (q < n - W && !labels[q + W] && idx[q + W] === cor) { labels[q + W] = lab; stack[sp++] = q + W; }
-      }
-    }
-    // pedacinhos minúsculos entram na área vizinha
-    var tam = new Int32Array(lab + 1);
-    for (i = 0; i < n; i++) tam[labels[i]]++;
-    var MIN = Math.round(n / 1800);
-    for (var pass = 0; pass < 4; pass++) {
-      var mudou = 0;
-      for (i = 0; i < n; i++) {
-        var L = labels[i]; if (tam[L] >= MIN) continue;
-        var x1 = i % W, nb = 0;
-        if (x1 > 0 && tam[labels[i - 1]] >= MIN) nb = labels[i - 1];
-        else if (x1 < W - 1 && tam[labels[i + 1]] >= MIN) nb = labels[i + 1];
-        else if (i >= W && tam[labels[i - W]] >= MIN) nb = labels[i - W];
-        else if (i < n - W && tam[labels[i + W]] >= MIN) nb = labels[i + W];
-        if (nb) { tam[L]--; tam[nb]++; labels[i] = nb; mudou++; }
-      }
-      if (!mudou) break;
-    }
-    // cor de verdade de cada área (média da foto original)
-    var sr = {}, sg = {}, sb = {}, sc = {};
-    for (i = 0, p = 0; i < n; i++, p += 4) {
-      var L2 = labels[i];
-      sr[L2] = (sr[L2] || 0) + od[p]; sg[L2] = (sg[L2] || 0) + od[p + 1]; sb[L2] = (sb[L2] || 0) + od[p + 2]; sc[L2] = (sc[L2] || 0) + 1;
-    }
-    trueCol = {}; sizes = {};
-    for (var Ls in sc) {
-      var c2 = sc[Ls];
-      trueCol[Ls] = "#" + toHex2(sr[Ls] / c2) + toHex2(sg[Ls] / c2) + toHex2(sb[Ls] / c2);
-      sizes[Ls] = c2;
-    }
-    totalPix = n;
-    // o traço nasce nas bordas entre áreas
-    var out = ix.createImageData(W, H), o = out.data;
-    for (i = 0, p = 0; i < n; i++, p += 4) {
-      var x2 = i % W;
-      if ((x2 < W - 1 && labels[i + 1] !== labels[i]) || (i < n - W && labels[i + W] !== labels[i])) {
-        o[p] = INK[0]; o[p + 1] = INK[1]; o[p + 2] = INK[2]; o[p + 3] = 235;
-      }
-    }
-    ix.clearRect(0, 0, W, H); ix.putImageData(out, 0, 0);
-    near = labels;
-    setDynColors(cen.map(function (c3) { return "#" + toHex2(c3[0]) + toHex2(c3[1]) + toHex2(c3[2]); }));
-  }
-  function progresso() {
-    var d = dado(cur);
-    if (!d) return;
-    if (!d.foto || !sizes) { $("who").textContent = d.nome; return; }
-    var pin = 0;
-    for (var L in regions) if (sizes[L]) pin += sizes[L];
-    var pct = Math.min(100, Math.round(pin / totalPix * 100));
-    $("who").textContent = pct + "% · " + d.nome.replace(" ✨", "");
-    if (pct >= 99 && !festejou) { festejou = true; confetti(); toast("Cena completa! 🎉✨"); }
+    img.src = svgURL(id);
   }
 
   function build(id) {
@@ -422,33 +267,24 @@
       }
       if (!L) return;
     }
-    var c = color === "rainbow" ? RAINBOW[rbI++ % RAINBOW.length] : color === "magic" ? ((trueCol && trueCol[L]) || "#ffffff") : color;
+    var c = color === "rainbow" ? RAINBOW[rbI++ % RAINBOW.length] : color;
     if ((regions[L] || "#ffffff") === c) return;
     hist.push([L, regions[L] || null]); if (hist.length > 80) hist.shift();
     if (c === "#ffffff") delete regions[L]; else regions[L] = c;
-    paintRegion(L, c); pop(); persist(); updUndo(); progresso();
+    paintRegion(L, c); pop(); persist(); updUndo();
   });
   function persist() { try { localStorage.setItem(key(cur), JSON.stringify(regions)); } catch (e) {} }
   function updUndo() { $("btnUndo").disabled = !hist.length; }
   $("btnUndo").onclick = function () {
     var h = hist.pop(); if (!h) return;
     if (h[1]) regions[h[0]] = h[1]; else delete regions[h[0]];
-    paintRegion(h[0], h[1] || "#ffffff"); persist(); updUndo(); progresso();
+    paintRegion(h[0], h[1] || "#ffffff"); persist(); updUndo();
   };
   $("btnClear").onclick = function () {
     if (!Object.keys(regions).length) return;
     if (!confirm("Apagar todas as cores deste desenho?")) return;
-    regions = {}; hist = []; festejou = false; persist(); paintAll(); updUndo(); progresso();
+    regions = {}; hist = []; persist(); paintAll(); updUndo();
   };
-  // segurar "Modelo" mostra a cena de verdade para copiar as cores
-  function mostraModelo(onn) {
-    if (!ready || !origCanvas) return;
-    if (onn) { cx.drawImage(origCanvas, 0, 0, W, H); ink.style.opacity = .12; }
-    else { paintAll(); ink.style.opacity = ""; }
-  }
-  $("btnPeek2").addEventListener("pointerdown", function (e) { e.preventDefault(); mostraModelo(true); });
-  ["pointerup", "pointerleave", "pointercancel"].forEach(function (ev) { $("btnPeek2").addEventListener(ev, function () { mostraModelo(false); }); });
-  $("btnPeek2").addEventListener("contextmenu", function (e) { e.preventDefault(); });
 
   var ac = null;
   function pop() {
@@ -470,10 +306,10 @@
     x.fillStyle = "#fff8ec"; roundRect(x, 20, 20, CW - 40, CH - 40, 36); x.fill();
     x.save(); roundRect(x, 40, 40, CW - 80, art, 24); x.clip();
     x.drawImage(col, 40, 40, CW - 80, art); x.drawImage(ink, 40, 40, CW - 80, art); x.restore();
-    var dd = dado(cur), nome = dd.nome.replace(" ✨", "");
+    var nome = LIST.filter(function (d) { return d.id === cur; })[0].nome;
     x.fillStyle = "#1e5e27"; x.textAlign = "center";
     x.font = "700 46px Fredoka, 'Arial Rounded MT Bold', sans-serif";
-    x.fillText((dd.foto ? nome : "Meu " + nome) + " 🎨", CW / 2, 40 + art + 62);
+    x.fillText("Meu " + nome + " 🎨", CW / 2, 40 + art + 62);
     x.fillStyle = "#c25e05"; x.font = "600 28px Fredoka, sans-serif";
     x.fillText("Aniversário do Alberto · 4 anos 🦖", CW / 2, 40 + art + 100);
     c.toBlob(function (blob) {
