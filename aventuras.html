@@ -45,6 +45,8 @@
     .card::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,rgba(0,0,0,.8))}
     .card .num{position:absolute;top:8px;left:8px;z-index:1;font-size:12px;font-weight:700;background:rgba(0,0,0,.45);border-radius:999px;padding:3px 8px}
     .card .dur{position:absolute;top:8px;right:8px;z-index:1;font-size:12px;font-weight:600;background:rgba(0,0,0,.45);border-radius:999px;padding:3px 8px}
+    .card .novo{position:absolute;top:34px;left:8px;z-index:2;font-size:12px;font-weight:800;letter-spacing:.5px;background:linear-gradient(180deg,#ffd23f,#ffb02e);color:#5b3a00;border-radius:999px;padding:3px 9px;box-shadow:0 2px 8px rgba(0,0,0,.4);animation:novoPulse 1.3s ease-in-out infinite}
+    @keyframes novoPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.12)}}
     .card .play{position:absolute;left:50%;top:44%;z-index:1;width:52px;height:52px;margin:-26px 0 0 -26px;border-radius:50%;display:grid;place-items:center;background:rgba(255,255,255,.88);color:var(--green);box-shadow:0 4px 14px rgba(0,0,0,.35)}
     .card .play .ic{width:24px;height:24px;margin-left:3px}
     .card .t{position:absolute;left:10px;right:10px;bottom:10px;z-index:1;font-weight:600;font-size:16px;line-height:1.15;text-shadow:0 1px 4px rgba(0,0,0,.6)}
@@ -143,7 +145,7 @@
     function esc(s){ return String(s).replace(/[&<>"']/g, function(c){ return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]; }); }
     function dur(s){ return "0:" + (s < 10 ? "0" : "") + s; }
 
-    fetch("assets/videos/lista.json?v=1215").then(function(r){ return r.json(); }).then(function(d){
+    fetch("assets/videos/lista.json?v=1216").then(function(r){ return r.json(); }).then(function(d){
       list = d;
       var total = list.reduce(function(s, v){ return s + v.duracao; }, 0);
       $("count").textContent = "🎬 " + list.length + " vídeos · " + Math.round(total / 60) + " min de aventura";
@@ -151,6 +153,7 @@
         return '<button class="card' + (i === 0 ? ' featured' : '') + '" data-i="' + i + '">' +
           '<img src="assets/videos/' + v.id + '.jpg" alt="" loading="' + (i < 5 ? 'eager' : 'lazy') + '">' +
           '<span class="num">' + (i + 1) + '</span><span class="dur">' + dur(v.duracao) + '</span>' +
+          (v.novo ? '<span class="novo">✨ Novo!</span>' : '') +
           '<span class="play">' + PLAY + '</span><span class="t">' + esc(v.titulo) + '</span></button>';
       }).join("");
       $("bars").innerHTML = list.map(function(){ return "<i><b></b></i>"; }).join("");

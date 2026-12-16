@@ -40,6 +40,12 @@
   "duracao": 10
  },
  {
+  "id": "ajudando-um-amigo",
+  "titulo": "Ajudando um amigo",
+  "duracao": 10,
+  "novo": true
+ },
+ {
   "id": "aventura-cinematografica",
   "titulo": "Aventura cinematográfica",
   "duracao": 7
@@ -125,6 +131,12 @@
   "duracao": 10
  },
  {
+  "id": "o-susto-do-dilofossauro",
+  "titulo": "O susto do dilofossauro",
+  "duracao": 10,
+  "novo": true
+ },
+ {
   "id": "o-voo-do-pteranodonte",
   "titulo": "O voo do Pteranodonte",
   "duracao": 10
@@ -158,6 +170,12 @@
   "id": "piquenique",
   "titulo": "Piquenique",
   "duracao": 10
+ },
+ {
+  "id": "que-delicia",
+  "titulo": "Que delícia!",
+  "duracao": 10,
+  "novo": true
  },
  {
   "id": "t-rex-trapalhao",
