@@ -42,8 +42,7 @@
  {
   "id": "ajudando-um-amigo",
   "titulo": "Ajudando um amigo",
-  "duracao": 10,
-  "novo": true
+  "duracao": 10
  },
  {
   "id": "aventura-cinematografica",
@@ -79,6 +78,12 @@
   "id": "nadando-com-mosassauro",
   "titulo": "Nadando com o Mosassauro",
   "duracao": 10
+ },
+ {
+  "id": "o-amargassauro-e-a-pipa",
+  "titulo": "O Amargassauro e a pipa",
+  "duracao": 10,
+  "novo": true
  },
  {
   "id": "o-balao",
@@ -133,8 +138,7 @@
  {
   "id": "o-susto-do-dilofossauro",
   "titulo": "O susto do dilofossauro",
-  "duracao": 10,
-  "novo": true
+  "duracao": 10
  },
  {
   "id": "o-voo-do-pteranodonte",
@@ -174,13 +178,18 @@
  {
   "id": "que-delicia",
   "titulo": "Que delícia!",
-  "duracao": 10,
-  "novo": true
+  "duracao": 10
  },
  {
   "id": "t-rex-trapalhao",
   "titulo": "T-Rex trapalhão",
   "duracao": 10
+ },
+ {
+  "id": "terizinossauro",
+  "titulo": "Terizinossauro",
+  "duracao": 10,
+  "novo": true
  },
  {
   "id": "venha-comigo",

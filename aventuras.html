@@ -155,7 +155,7 @@
     function clearProg(){ try { localStorage.removeItem(PKEY); } catch(e){} }
     function saveProg(){ var v = vids[act]; if (v && v.duration) setProg(cur, v.currentTime); }
 
-    fetch("assets/videos/lista.json?v=1216").then(function(r){ return r.json(); }).then(function(d){
+    fetch("assets/videos/lista.json?v=1217").then(function(r){ return r.json(); }).then(function(d){
       list = d;
       var total = list.reduce(function(s, v){ return s + v.duracao; }, 0);
       $("count").textContent = "🎬 " + list.length + " vídeos · " + Math.round(total / 60) + " min de aventura";
