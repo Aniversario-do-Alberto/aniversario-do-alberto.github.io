@@ -154,27 +154,63 @@
     <div class="halo"></div>
     <div class="beam" id="beam"></div>
     <div class="camera" id="camera">
-      <svg class="cam-svg" viewBox="0 0 150 120" aria-hidden="true">
+      <svg class="cam-svg" viewBox="0 0 160 142" aria-hidden="true">
         <defs>
           <linearGradient id="corpoCam" x1="0" y1="0" x2="0" y2="1">
-            <stop offset="0" stop-color="#fffdf5"/><stop offset=".55" stop-color="#f3e7cb"/><stop offset="1" stop-color="#ddc69a"/>
+            <stop offset="0" stop-color="#fffdf7"/><stop offset=".5" stop-color="#f3e6c8"/><stop offset="1" stop-color="#d8bf92"/>
           </linearGradient>
-          <radialGradient id="lenteG" cx="38%" cy="32%" r="80%">
-            <stop offset="0" stop-color="#8fd2ff"/><stop offset=".45" stop-color="#1c4a74"/><stop offset="1" stop-color="#0a1b2e"/>
+          <radialGradient id="lenteG" cx="36%" cy="30%" r="85%">
+            <stop offset="0" stop-color="#9fd8ff"/><stop offset=".4" stop-color="#2a5d8f"/><stop offset=".8" stop-color="#0c2038"/><stop offset="1" stop-color="#060f1c"/>
           </radialGradient>
+          <linearGradient id="aroG" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#564a3e"/><stop offset="1" stop-color="#241c14"/>
+          </linearGradient>
+          <clipPath id="corpoClip"><rect x="4" y="32" width="152" height="74" rx="17"/></clipPath>
         </defs>
-        <rect x="6" y="26" width="138" height="74" rx="16" fill="url(#corpoCam)" stroke="#8a5a2b" stroke-width="3"/>
-        <path d="M6 58h138v12H6z" fill="#ff8a1f" opacity=".9"/>
-        <rect x="47" y="14" width="56" height="20" rx="8" fill="url(#corpoCam)" stroke="#8a5a2b" stroke-width="3"/>
-        <circle cx="75" cy="62" r="25" fill="#fff8ec" stroke="#8a5a2b" stroke-width="3"/>
-        <circle cx="75" cy="62" r="18" fill="url(#lenteG)"/>
-        <circle cx="68" cy="55" r="5" fill="#cfeaff" opacity=".85"/>
-        <rect x="113" y="34" width="18" height="13" rx="4" fill="#ffe9b8" stroke="#8a5a2b" stroke-width="2.5" id="flashCam"/>
-        <circle cx="26" cy="42" r="6" fill="#e05a4e" stroke="#8a5a2b" stroke-width="2.5"/>
-        <rect x="30" y="96" width="90" height="9" rx="4" fill="#3b2412"/>
+        <!-- fotinha que desliza para fora -->
         <g id="fotinha">
-          <rect x="44" y="99" width="62" height="6" rx="2" fill="#fff"/>
+          <rect x="40" y="104" width="80" height="6" rx="2" fill="#fff" stroke="#d8cdb6" stroke-width="1"/>
         </g>
+        <g id="fotoArte" opacity="0">
+          <rect x="47" y="112" width="66" height="20" rx="2" fill="#dfefd2"/>
+          <text x="80" y="128" font-size="15" text-anchor="middle">🦖</text>
+        </g>
+        <!-- corpo -->
+        <rect x="4" y="32" width="152" height="74" rx="17" fill="url(#corpoCam)" stroke="#8a5a2b" stroke-width="3.5"/>
+        <g clip-path="url(#corpoClip)">
+          <rect x="63" y="32" width="7" height="74" fill="#e4572e"/>
+          <rect x="70" y="32" width="7" height="74" fill="#ff8a1f"/>
+          <rect x="77" y="32" width="7" height="74" fill="#ffd34d"/>
+          <rect x="84" y="32" width="7" height="74" fill="#7cc142"/>
+          <rect x="91" y="32" width="7" height="74" fill="#59a7e8"/>
+          <rect x="4" y="94" width="152" height="12" fill="#c7ab79" opacity=".55"/>
+        </g>
+        <rect x="4" y="32" width="152" height="74" rx="17" fill="none" stroke="#8a5a2b" stroke-width="3.5"/>
+        <!-- lombada de cima -->
+        <path d="M48 32v-8a9 9 0 0 1 9-9h46a9 9 0 0 1 9 9v8z" fill="url(#corpoCam)" stroke="#8a5a2b" stroke-width="3.5"/>
+        <!-- botão disparador -->
+        <circle cx="134" cy="25" r="7.5" fill="#e05a4e" stroke="#8a5a2b" stroke-width="3"/>
+        <ellipse cx="132" cy="22.6" rx="3" ry="2" fill="#ff9d8f" opacity=".8"/>
+        <!-- visor -->
+        <rect x="15" y="40" width="22" height="17" rx="4.5" fill="#2e2620" stroke="#8a5a2b" stroke-width="2.6"/>
+        <rect x="19.5" y="44.5" width="13" height="8" rx="2" fill="#7fb8d8"/>
+        <path d="M21 46l4 0" stroke="#d6ecf7" stroke-width="1.6" stroke-linecap="round"/>
+        <!-- flash -->
+        <rect id="flashCam" x="117" y="39" width="28" height="19" rx="5" fill="#ffe9b8" stroke="#8a5a2b" stroke-width="3"/>
+        <path d="M122 48.5h18M131 42v13" stroke="#d9b45e" stroke-width="1.6"/>
+        <!-- lente -->
+        <circle cx="80" cy="69" r="28" fill="url(#aroG)" stroke="#8a5a2b" stroke-width="3"/>
+        <circle cx="80" cy="69" r="22" fill="#141414"/>
+        <circle cx="80" cy="69" r="21" fill="none" stroke="#6e6054" stroke-width="1.6" stroke-dasharray="2.4 3.4"/>
+        <circle cx="80" cy="69" r="16.5" fill="url(#lenteG)"/>
+        <circle cx="80" cy="69" r="16.5" fill="none" stroke="#0a1521" stroke-width="2"/>
+        <circle cx="73.5" cy="61.5" r="5.2" fill="#e2f3ff" opacity=".92"/>
+        <circle cx="87" cy="76" r="2.6" fill="#9fd4ff" opacity=".65"/>
+        <!-- luzinha -->
+        <circle cx="22" cy="68" r="4" fill="#7cc142" stroke="#8a5a2b" stroke-width="2.2"/>
+        <!-- boca de saída da foto -->
+        <rect x="28" y="100" width="104" height="10" rx="4.5" fill="#3b2412"/>
+        <rect x="33" y="102.5" width="94" height="2.6" rx="1.3" fill="#120b06"/>
       </svg>
     </div>
     <div class="gift" id="gift">
@@ -381,7 +417,9 @@
       $("flashTela").style.opacity = .6;
       setTimeout(function () { $("flashTela").style.opacity = 0; $("flashCam").setAttribute("fill", "#ffe9b8"); }, 150);
       var f = document.querySelector("#fotinha rect");
-      f.setAttribute("height", "26"); f.setAttribute("y", "99");
+      f.setAttribute("height", "34"); f.setAttribute("y", "104");
+      var arte = document.getElementById("fotoArte");
+      if (arte) arte.setAttribute("opacity", "1");
       var cc = centroCaixa();
       solta(cc.x, cc.y - 170, 16, 2.5, "faisca");
     }, 3100);
