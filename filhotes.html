@@ -178,6 +178,9 @@
     mamute:          { nome: "Mamute", cor: "#9a5426", come: "folha", lugar: "gelo" }
   };
   var ALL = Object.keys(SP);
+  // só dinossauros nascem dos ovos; o mamute fica apenas como legado
+  // para quem já tem um salvo (bichinho atual, vila ou álbum)
+  var DINOS = ALL.filter(function (s) { return s !== "mamute"; });
   var LUGAR = {
     floresta: { nome: "Floresta Densa", em: "na Floresta Densa", foi: "foi procurar folhas fresquinhas", emoji: "🌳" },
     planicie: { nome: "Planície", em: "na Planície", foi: "foi caçar sozinho", emoji: "🌾" },
@@ -261,8 +264,8 @@
     return base;
   }
   function sortear(album) {
-    var novos = ALL.filter(function (s) { return !album[s]; });
-    var pool = novos.length && Math.random() < .7 ? novos : ALL;
+    var novos = DINOS.filter(function (s) { return !album[s]; });
+    var pool = novos.length && Math.random() < .7 ? novos : DINOS;
     return pool[Math.floor(Math.random() * pool.length)];
   }
   function save() { S.t = Date.now(); try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) {} }
@@ -1087,13 +1090,15 @@
   function album() {
     var k = JSON.stringify([S.album, S.vila, S.selvagens]); if (k === albumKey) return; albumKey = k;
     var al = $("album"), got = 0; al.innerHTML = "";
-    ALL.forEach(function (sp) {
+    var temMamute = !!S.album.mamute || S.vila.indexOf("mamute") >= 0 || (S.selvagens || []).indexOf("mamute") >= 0;
+    var lista = temMamute ? DINOS.concat(["mamute"]) : DINOS;
+    lista.forEach(function (sp) {
       var on = !!S.album[sp]; if (on) got++;
       var n = S.vila.filter(function (v) { return v === sp; }).length, sv = (S.selvagens || []).filter(function (v) { return v === sp; }).length;
       var d = document.createElement("div"); if (!on) d.className = "off"; d.title = on ? SP[sp].nome + (sv ? " (selvagem)" : "") : "???";
       d.innerHTML = '<img src="assets/pixel/' + sp + '-m.png" alt="">' + (n ? "<b>×" + n + "</b>" : "") + (sv ? "<u>🌿</u>" : ""); al.appendChild(d);
     });
-    $("albCount").textContent = got + "/" + ALL.length;
+    $("albCount").textContent = got + "/" + lista.length;
   }
 
   /* ---------- eventos da vida ---------- */
