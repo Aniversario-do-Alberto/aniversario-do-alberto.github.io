@@ -137,6 +137,20 @@
     }
     $("countdown").innerHTML = html;
     if (!intro.hidden) $("introCountdown").innerHTML = htmlIntro;
+
+    // mini contagem do presente surpresa 🎁
+    var g1 = $("giftMini"), g2 = $("giftMini2");
+    if (g1 || g2) {
+      var gt;
+      if (now >= ini) gt = "está ABERTO! Toque aqui 🎉";
+      else {
+        var gs = Math.floor((ini - now) / 1000);
+        var gd = Math.floor(gs / 86400), gh = Math.floor(gs % 86400 / 3600), gmin = Math.floor(gs % 3600 / 60);
+        gt = "abre em " + (gd > 0 ? gd + (gd === 1 ? " dia e " : " dias e ") + gh + "h" : gh > 0 ? gh + "h " + pad(gmin) + "min" : gmin + "min " + pad(gs % 60) + "s") + " 🤫";
+      }
+      if (g1) g1.textContent = gt;
+      if (g2) g2.textContent = gt;
+    }
   }
   countdown();
   setInterval(countdown, 1000);

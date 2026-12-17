@@ -1,0 +1,458 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Mural da Festa 📸</title>
+<meta name="theme-color" content="#173f1d">
+<meta property="og:title" content="Mural de Fotos da Festa do Alberto 📸">
+<meta property="og:description" content="Tire uma foto com moldura polaroide e deixe sua lembrança no mural!">
+<meta property="og:image" content="https://aniversario-do-alberto.github.io/assets/og.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📸</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&family=Caveat:wght@600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--green:#2f8a3a;--green-d:#1e5e27;--orange:#ff8a1f;--cream:#fff8ec;--ink:#3b2412;--gold:#ffd34d}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none!important}
+  body{margin:0;min-height:100vh;font-family:Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;color:var(--ink);
+    background:linear-gradient(180deg,rgba(23,63,29,.6),#173f1d 75%),url(assets/final.jpg) center top/cover fixed;
+    padding:calc(14px + env(safe-area-inset-top,0px)) 14px calc(28px + env(safe-area-inset-bottom,0px))}
+  .wrap{max-width:560px;margin:0 auto}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,248,236,.94);border-radius:999px;padding:7px 13px;
+    font-weight:700;font-size:15px;color:var(--green-d);text-decoration:none;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+  h1{color:#fff;text-align:center;font-size:clamp(26px,7vw,34px);margin:16px 0 2px;text-shadow:0 3px 0 rgba(0,0,0,.3)}
+  .sub{color:#e3f3d5;text-align:center;margin:0 0 16px;font-size:16px}
+  .card{background:var(--cream);border-radius:24px;padding:16px;margin-bottom:18px;box-shadow:0 6px 0 rgba(0,0,0,.25)}
+  .card h2{margin:0 0 10px;font-size:20px;color:var(--green-d);text-align:center}
+
+  /* ---------- polaroide da cabine ---------- */
+  .pol-cam{width:min(320px,86%);margin:0 auto;background:#fff;border-radius:6px;padding:12px 12px 0;
+    box-shadow:0 10px 24px rgba(0,0,0,.28), 0 2px 5px rgba(0,0,0,.15);transform:rotate(-1.2deg)}
+  .janela{position:relative;width:100%;aspect-ratio:1;background:#1d2b20;border-radius:3px;overflow:hidden}
+  .janela video,.janela img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .janela video.espelho{transform:scaleX(-1)}
+  .coloca{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#cfe9c0;text-align:center;padding:14px}
+  .coloca p{margin:0;font-size:15px}
+  .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .22s}
+  .pol-pe{height:74px;display:flex;align-items:center;justify-content:center;text-align:center;
+    font-family:Caveat,cursive;font-size:24px;color:#4a3520}
+  .pol-pe small{font-family:Caveat,cursive;font-size:18px;color:#8a6a45}
+
+  .btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;border:0;border-radius:999px;padding:13px 22px;
+    font:inherit;font-weight:700;font-size:17px;color:#fff;cursor:pointer;text-decoration:none;
+    background:linear-gradient(180deg,#43a04f,var(--green));box-shadow:0 4px 0 #17511f}
+  .btn:active{transform:translateY(3px);box-shadow:0 1px 0 #17511f}
+  .btn.lar{background:linear-gradient(180deg,#ffb347,var(--orange));box-shadow:0 4px 0 #c25e05}
+  .btn.lar:active{box-shadow:0 1px 0 #c25e05}
+  .btn.ghost{background:transparent;color:var(--green-d);box-shadow:inset 0 0 0 2.5px var(--green);padding:11px 18px}
+  .btn[disabled]{opacity:.55;pointer-events:none}
+  .controles{display:flex;gap:10px;justify-content:center;align-items:center;margin-top:14px;flex-wrap:wrap}
+  .disparo{width:72px;height:72px;border-radius:50%;border:5px solid #fff;background:radial-gradient(circle at 35% 30%,#ff9d43,#e8641c);
+    box-shadow:0 5px 0 #c25e05, 0 0 0 3px rgba(0,0,0,.12);cursor:pointer;font-size:28px}
+  .disparo:active{transform:translateY(3px);box-shadow:0 2px 0 #c25e05}
+  .vira{width:52px;height:52px;border-radius:50%;border:0;background:var(--cream);box-shadow:inset 0 0 0 2.5px var(--green),0 3px 0 rgba(0,0,0,.18);font-size:22px;cursor:pointer}
+  .campo{display:block;margin:10px auto 0;width:min(320px,92%)}
+  .campo span{display:block;font-size:14px;font-weight:700;color:#6b4f33;margin:0 0 3px 4px}
+  .campo input{width:100%;border:2.5px solid #e3d2ae;border-radius:14px;background:#fff;padding:11px 13px;font:inherit;font-size:16px;color:var(--ink)}
+  .campo input:focus{outline:none;border-color:var(--green)}
+  .msg{text-align:center;margin:12px 0 0;font-size:15px;min-height:20px;font-weight:600}
+  .msg.err{color:#b33a2b}.msg.ok{color:var(--green-d)}
+  .galeria-in{display:none}
+
+  /* ---------- mural ---------- */
+  .muro-head{display:flex;align-items:baseline;justify-content:center;gap:8px;margin:26px 0 4px}
+  .muro-head h2{margin:0;color:#fff;font-size:24px;text-shadow:0 2px 0 rgba(0,0,0,.3)}
+  .muro-head span{color:var(--gold);font-weight:700}
+  .muro-sub{color:#cfe9c0;text-align:center;margin:0 0 14px;font-size:14px}
+  .wall{columns:2;column-gap:12px}
+  @media(min-width:480px){.wall{columns:3}}
+  .pol{break-inside:avoid;margin:0 0 14px;background:#fff;border-radius:5px;padding:8px 8px 10px;position:relative;
+    box-shadow:0 6px 14px rgba(0,0,0,.3);transform:rotate(var(--rot,0deg));transition:transform .2s;cursor:pointer}
+  .pol:active{transform:rotate(0) scale(1.03)}
+  .pol::before{content:"";position:absolute;top:-9px;left:50%;width:68px;height:20px;margin-left:-34px;transform:rotate(var(--rtp,-2deg));
+    background:linear-gradient(180deg,rgba(255,236,170,.9),rgba(244,214,122,.85));box-shadow:0 1px 3px rgba(0,0,0,.18);border-radius:2px}
+  .pol img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#ece4d2;border-radius:2px}
+  .pol .ass{font-family:Caveat,cursive;font-size:21px;line-height:1.1;margin:7px 2px 0;color:#37507e}
+  .pol .leg{font-family:Caveat,cursive;font-size:17px;line-height:1.15;margin:1px 2px 0;color:#6b4f33}
+  .pol .qdo{font-size:10.5px;color:#b0a28a;margin:4px 2px 0;font-weight:600}
+  .pol.nova{animation:chega .7s cubic-bezier(.3,1.4,.5,1)}
+  @keyframes chega{0%{transform:translateY(-40px) rotate(8deg);opacity:0}100%{transform:translateY(0) rotate(var(--rot,0deg));opacity:1}}
+  .vazio{color:#e3f3d5;text-align:center;font-size:16px;padding:18px;background:rgba(0,0,0,.18);border-radius:18px}
+
+  /* ---------- lightbox ---------- */
+  .lb{position:fixed;inset:0;z-index:30;background:rgba(10,25,13,.88);display:flex;align-items:center;justify-content:center;padding:18px}
+  .lb[hidden]{display:none}
+  .lb-pol{background:#fff;border-radius:6px;padding:14px 14px 10px;max-width:min(430px,92vw);width:100%;position:relative;
+    box-shadow:0 16px 40px rgba(0,0,0,.5);animation:lbIn .3s cubic-bezier(.3,1.4,.5,1)}
+  @keyframes lbIn{0%{transform:scale(.7) rotate(-3deg);opacity:0}100%{transform:scale(1) rotate(0);opacity:1}}
+  .lb-pol img{display:block;width:100%;aspect-ratio:1;object-fit:cover;background:#ece4d2;border-radius:3px}
+  .lb-pol .ass{font-family:Caveat,cursive;font-size:28px;margin:10px 4px 0;color:#37507e}
+  .lb-pol .leg{font-family:Caveat,cursive;font-size:21px;margin:2px 4px 6px;color:#6b4f33}
+  .lb-x{position:absolute;top:-14px;right:-10px;width:40px;height:40px;border-radius:50%;border:0;background:var(--orange);color:#fff;
+    font-size:19px;font-weight:700;box-shadow:0 3px 0 #c25e05;cursor:pointer}
+  .lb-del{position:absolute;top:-14px;left:-10px;width:40px;height:40px;border-radius:50%;border:0;background:#c0392b;color:#fff;font-size:17px;box-shadow:0 3px 0 #7f241a;cursor:pointer}
+
+  /* ---------- portão (ainda não abriu) ---------- */
+  .portao{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:20px;
+    background:radial-gradient(120% 90% at 50% 115%, #2b6b33 0%, #17431f 45%, #0d2913 78%, #081c0d 100%)}
+  .portao[hidden]{display:none}
+  .portao-in{text-align:center;color:var(--cream);max-width:360px}
+  .portao-in .emoji{font-size:74px;display:block;animation:balanco 2.6s ease-in-out infinite}
+  @keyframes balanco{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+  .portao-in h2{margin:10px 0 6px;font-size:26px;color:var(--gold)}
+  .portao-in p{margin:0 0 18px;color:#dff0d2;font-size:16px}
+</style>
+</head>
+<body>
+<div class="wrap" id="tudo" hidden>
+  <a class="pill" href="index.html">← Convite</a>
+  <h1>Mural da Festa 📸</h1>
+  <p class="sub">Nosso maior presente é ter você aqui! Compartilhe os momentos desta celebração 💚</p>
+
+  <!-- Fotossauro (cabine de fotos) -->
+  <section class="card">
+    <h2>Fotossauro 📸 · sua foto polaroide</h2>
+    <div class="pol-cam">
+      <div class="janela" id="janela">
+        <video id="cam" playsinline muted autoplay hidden></video>
+        <img id="prevImg" alt="Sua foto" hidden>
+        <div class="coloca" id="coloca">
+          <p>Aponte, sorria e registre<br>seu momento na festa! 🥳</p>
+          <button class="btn" id="btnCam">📷 Ligar a câmera</button>
+          <label class="btn ghost" style="font-size:14px;padding:9px 14px">
+            🖼️ Escolher da galeria
+            <input class="galeria-in" id="arquivo" type="file" accept="image/*">
+          </label>
+        </div>
+        <div class="flash" id="flash"></div>
+      </div>
+      <div class="pol-pe" id="polPe">Alberto faz 4! 🦖 <small>&nbsp;· 19/12/2026</small></div>
+    </div>
+
+    <div class="controles" id="ctrlCam" hidden>
+      <button class="vira" id="btnVira" aria-label="Virar câmera">🔄</button>
+      <button class="disparo" id="btnFoto" aria-label="Tirar foto">📸</button>
+    </div>
+
+    <div id="ctrlPrev" hidden>
+      <label class="campo"><span>Quem está na foto?</span>
+        <input id="fNome" maxlength="40" placeholder="Ex.: Tia Ana e o Pedro">
+      </label>
+      <label class="campo"><span>Recadinho <em>(opcional)</em></span>
+        <input id="fLeg" maxlength="90" placeholder="Parabéns, Alberto! 🦖">
+      </label>
+      <div class="controles">
+        <button class="btn ghost" id="btnOutra">↩️ Tirar outra</button>
+        <button class="btn lar" id="btnEnviar">💌 Pôr no mural</button>
+      </div>
+    </div>
+    <p class="msg" id="cabMsg"></p>
+  </section>
+
+  <!-- mural -->
+  <div class="muro-head"><h2>💚 Momentos da festa</h2><span id="qtd"></span></div>
+  <p class="muro-sub">Toque numa foto para ver de pertinho</p>
+  <div class="wall" id="wall"></div>
+  <p class="vazio" id="vazio" hidden>Nenhuma foto ainda… seja o primeiro a registrar um momento! 📸</p>
+</div>
+
+<!-- lightbox -->
+<div class="lb" id="lb" hidden>
+  <div class="lb-pol">
+    <button class="lb-x" id="lbX" aria-label="Fechar">✕</button>
+    <button class="lb-del" id="lbDel" hidden aria-label="Apagar foto">🗑</button>
+    <img id="lbImg" alt="Foto do mural">
+    <div class="ass" id="lbAss"></div>
+    <div class="leg" id="lbLeg"></div>
+  </div>
+</div>
+
+<!-- portão: só abre às 15h do dia da festa -->
+<div class="portao" id="portao" hidden>
+  <div class="portao-in">
+    <span class="emoji">🎁</span>
+    <h2>Calma, curioso! 🤫</h2>
+    <p id="portaoTxt">O mural de fotos abre às <b>15h do dia da festa</b> (19/12). Volte lá!</p>
+    <a class="btn lar" href="presente.html">Ver o presente 🎁</a>
+  </div>
+</div>
+
+<canvas id="confete" style="position:fixed;inset:0;pointer-events:none;z-index:50"></canvas>
+
+<script src="config.js?v=1214"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var C = window.CONVITE || {};
+  var HASH = (location.hash || "").replace(/^#/, "");
+  var ADMIN = HASH.length >= 20 ? HASH : "";
+  var alvo = new Date(C.inicio || "2026-12-19T15:00:00-03:00").getTime();
+  var desvio = 0, aberto = false;
+
+  // ---------- confete ----------
+  var cv = $("confete"), cx = cv.getContext("2d"), P = [];
+  function dim() { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; cx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); }
+  dim(); addEventListener("resize", dim);
+  var CORES = ["#ffd34d", "#ff8a1f", "#7cc142", "#fff8ec", "#ff6a5a", "#59c9ff"];
+  function festa() {
+    for (var i = 0; i < 90; i++) {
+      P.push({ x: Math.random() * innerWidth, y: -20 - Math.random() * 160, vx: (Math.random() - .5) * 1.4, vy: 1.5 + Math.random() * 2.4,
+        rot: Math.random() * 6.28, vr: (Math.random() - .5) * .25, w: 5 + Math.random() * 6, vida: 1, cor: CORES[(Math.random() * CORES.length) | 0] });
+    }
+    anda();
+  }
+  var rodando = false;
+  function anda() {
+    if (rodando) return; rodando = true;
+    (function loop() {
+      cx.clearRect(0, 0, innerWidth, innerHeight);
+      for (var j = P.length - 1; j >= 0; j--) {
+        var p = P[j];
+        p.x += p.vx; p.y += p.vy; p.rot += p.vr;
+        if (p.y > innerHeight + 30) { P.splice(j, 1); continue; }
+        cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot); cx.fillStyle = p.cor;
+        cx.fillRect(-p.w / 2, -p.w / 3, p.w, p.w * .66); cx.restore();
+      }
+      if (P.length) requestAnimationFrame(loop); else { rodando = false; cx.clearRect(0, 0, innerWidth, innerHeight); }
+    })();
+  }
+
+  // ---------- portão / carregamento ----------
+  function agora() { return Date.now() + desvio; }
+  function abre() {
+    aberto = true;
+    $("portao").hidden = true;
+    $("tudo").hidden = false;
+    if (history.state && history.state.lb) history.back();
+  }
+  function tranca() {
+    $("tudo").hidden = true;
+    $("portao").hidden = false;
+  }
+  function carrega(primeira) {
+    if (!C.SCRIPT_URL) { abre(); pinta([]); return; }
+    fetch(C.SCRIPT_URL + "?mural=1" + (ADMIN ? "&admin=" + encodeURIComponent(ADMIN) : "") + "&t=" + Date.now())
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.agora) desvio = d.agora - Date.now();
+        if (d && d.abre) alvo = d.abre;
+        if (!d || !d.aberto) {
+          if (primeira) tranca();
+          return;
+        }
+        if (!aberto) abre();
+        pinta(d.fotos || []);
+      })
+      .catch(function () {
+        // sem internet para o script: decide pelo relógio daqui
+        if (primeira) { if (Date.now() >= alvo) { abre(); pinta([]); } else tranca(); }
+      });
+  }
+  carrega(true);
+  setInterval(function () { if (aberto) carrega(false); else carrega(true); }, 30000);
+
+  // ---------- mural ----------
+  var vistos = {}, fotosMap = {}, jaPintou = false;
+  function rot(id) { // rotação estável por foto
+    var h = 0; for (var i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) % 997;
+    return ((h % 9) - 4) * 1.1;
+  }
+  function thumb(id, w) { return "https://drive.google.com/thumbnail?id=" + id + "&sz=w" + w; }
+  function lh3(id, w) { return "https://lh3.googleusercontent.com/d/" + id + "=w" + w; }
+  function pinta(fotos) {
+    var wall = $("wall");
+    $("qtd").textContent = fotos.length ? fotos.length + (fotos.length === 1 ? " lembrança" : " lembranças") : "";
+    $("vazio").hidden = fotos.length > 0;
+    // insere da mais antiga para a mais nova, cada uma no topo → mais novas primeiro
+    for (var i = 0; i < fotos.length; i++) {
+      var f = fotos[i];
+      fotosMap[f.id] = f;
+      if (vistos[f.id]) continue;
+      vistos[f.id] = true;
+      var el = document.createElement("figure");
+      el.className = "pol" + (jaPintou ? " nova" : "");
+      el.style.setProperty("--rot", rot(f.id) + "deg");
+      el.style.setProperty("--rtp", (rot(f.id + "x") / 2) + "deg");
+      el.setAttribute("data-id", f.id);
+      var quando = "";
+      try {
+        var dt = new Date(f.t);
+        quando = ("0" + dt.getHours()).slice(-2) + ":" + ("0" + dt.getMinutes()).slice(-2);
+      } catch (e) {}
+      el.innerHTML = '<img loading="lazy" alt="Foto de ' + esc(f.nome) + '">' +
+        '<div class="ass">' + esc(f.nome) + '</div>' +
+        (f.legenda ? '<div class="leg">' + esc(f.legenda) + '</div>' : "") +
+        (quando ? '<div class="qdo">🕒 ' + quando + '</div>' : "");
+      var img = el.querySelector("img");
+      img.src = thumb(f.id, 500);
+      img.onerror = (function (id) { return function () { this.onerror = null; this.src = lh3(id, 500); }; })(f.id);
+      el.addEventListener("click", (function (id) { return function () { abreLb(id); }; })(f.id));
+      // novas entram no topo
+      wall.insertBefore(el, wall.firstChild);
+    }
+    jaPintou = true;
+  }
+  function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
+
+  // lightbox (fecha no Voltar do celular)
+  var lbAtual = "";
+  function abreLb(id) {
+    var f = fotosMap[id]; if (!f) return;
+    lbAtual = id;
+    $("lbImg").src = thumb(id, 1200);
+    $("lbImg").onerror = function () { this.onerror = null; this.src = lh3(id, 1200); };
+    $("lbAss").textContent = f.nome;
+    $("lbLeg").textContent = f.legenda || "";
+    $("lbDel").hidden = !ADMIN;
+    $("lb").hidden = false;
+    history.pushState({ lb: 1 }, "");
+  }
+  function fechaLb() { $("lb").hidden = true; $("lbImg").src = ""; }
+  addEventListener("popstate", function () { fechaLb(); });
+  $("lbX").addEventListener("click", function () { if (history.state && history.state.lb) history.back(); else fechaLb(); });
+  $("lb").addEventListener("click", function (ev) { if (ev.target === this) $("lbX").click(); });
+  $("lbDel").addEventListener("click", function () {
+    if (!ADMIN || !lbAtual) return;
+    if (!confirm("Apagar esta foto do mural?")) return;
+    var id = lbAtual;
+    fetch(C.SCRIPT_URL + "?mural=1&admin=" + encodeURIComponent(ADMIN) + "&apagar=" + encodeURIComponent(id) + "&t=" + Date.now())
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        var el = document.querySelector('.pol[data-id="' + id + '"]');
+        if (el) el.remove();
+        delete vistos[id];
+        $("lbX").click();
+        if (d && d.fotos) pinta(d.fotos);
+      });
+  });
+
+  // ---------- câmera ----------
+  var stream = null, frente = true, video = $("cam");
+  function ligaCam() {
+    desligaCam();
+    var pedido = { audio: false, video: { facingMode: frente ? "user" : "environment", width: { ideal: 1440 }, height: { ideal: 1440 } } };
+    navigator.mediaDevices.getUserMedia(pedido).then(function (s) {
+      stream = s;
+      video.srcObject = s;
+      video.classList.toggle("espelho", frente);
+      video.hidden = false;
+      $("prevImg").hidden = true;
+      $("coloca").style.display = "none";
+      $("ctrlCam").hidden = false;
+      $("ctrlPrev").hidden = true;
+      msg("");
+    }).catch(function (e) {
+      msg("Não consegui usar a câmera (" + (e && e.name === "NotAllowedError" ? "permissão negada" : "indisponível") + "). Use “Escolher da galeria”. 🖼️", true);
+    });
+  }
+  function desligaCam() {
+    if (stream) { stream.getTracks().forEach(function (t) { t.stop(); }); stream = null; }
+    video.srcObject = null; video.hidden = true;
+  }
+  $("btnCam").addEventListener("click", function () {
+    if (!navigator.mediaDevices || !navigator.mediaDevices.getUserMedia) {
+      msg("Este navegador não tem câmera por aqui. Use “Escolher da galeria”. 🖼️", true); return;
+    }
+    ligaCam();
+  });
+  $("btnVira").addEventListener("click", function () { frente = !frente; ligaCam(); });
+
+  // tirar a foto: recorte quadrado central
+  var fotoData = "";
+  function quadrado(fonte, w, h, espelha) {
+    var lado = Math.min(w, h), alvoL = Math.min(1000, lado);
+    var c = document.createElement("canvas");
+    c.width = c.height = alvoL;
+    var g = c.getContext("2d");
+    if (espelha) { g.translate(alvoL, 0); g.scale(-1, 1); }
+    g.drawImage(fonte, (w - lado) / 2, (h - lado) / 2, lado, lado, 0, 0, alvoL, alvoL);
+    return c.toDataURL("image/jpeg", 0.84);
+  }
+  $("btnFoto").addEventListener("click", function () {
+    if (!stream || !video.videoWidth) return;
+    $("flash").style.opacity = .95;
+    setTimeout(function () { $("flash").style.opacity = 0; }, 180);
+    fotoData = quadrado(video, video.videoWidth, video.videoHeight, frente);
+    mostraPrev();
+  });
+  function mostraPrev() {
+    desligaCam();
+    $("prevImg").src = fotoData;
+    $("prevImg").hidden = false;
+    $("coloca").style.display = "none";
+    $("ctrlCam").hidden = true;
+    $("ctrlPrev").hidden = false;
+    try { $("fNome").value = $("fNome").value || localStorage.getItem("mural-nome") || ""; } catch (e) {}
+  }
+  $("btnOutra").addEventListener("click", function () { fotoData = ""; ligaCam(); });
+
+  // galeria (fallback)
+  $("arquivo").addEventListener("change", function () {
+    var f = this.files && this.files[0];
+    this.value = "";
+    if (!f) return;
+    var done = function (bmp, w, h) { fotoData = quadrado(bmp, w, h, false); mostraPrev(); };
+    if (window.createImageBitmap) {
+      createImageBitmap(f, { imageOrientation: "from-image" })
+        .then(function (b) { done(b, b.width, b.height); })
+        .catch(function () { viaImg(f, done); });
+    } else viaImg(f, done);
+  });
+  function viaImg(f, done) {
+    var url = URL.createObjectURL(f), im = new Image();
+    im.onload = function () { done(im, im.naturalWidth, im.naturalHeight); URL.revokeObjectURL(url); };
+    im.onerror = function () { msg("Não consegui ler essa imagem.", true); URL.revokeObjectURL(url); };
+    im.src = url;
+  }
+
+  // ---------- enviar ----------
+  var mandando = false;
+  $("btnEnviar").addEventListener("click", function () {
+    if (mandando || !fotoData) return;
+    var nome = $("fNome").value.trim();
+    if (nome.length < 2) { msg("Escreva quem está na foto 😊", true); $("fNome").focus(); return; }
+    mandando = true;
+    $("btnEnviar").disabled = true;
+    msg("Revelando a foto… 📸✨");
+    var corpo = { acao: "foto", nome: nome, legenda: $("fLeg").value.trim(), foto: fotoData };
+    if (ADMIN) corpo.admin = ADMIN;
+    fetch(C.SCRIPT_URL, { method: "POST", body: JSON.stringify(corpo) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        mandando = false; $("btnEnviar").disabled = false;
+        if (!d || !d.ok) { msg((d && d.error) || "Não deu certo. Tente de novo!", true); return; }
+        try { localStorage.setItem("mural-nome", nome); } catch (e) {}
+        fotoData = "";
+        $("prevImg").hidden = true;
+        $("coloca").style.display = "";
+        $("ctrlPrev").hidden = true;
+        $("fLeg").value = "";
+        msg("Sua lembrança está no mural! 💚");
+        festa();
+        carrega(false);
+        setTimeout(function () { document.querySelector(".muro-head").scrollIntoView({ behavior: "smooth" }); }, 800);
+      })
+      .catch(function () {
+        mandando = false; $("btnEnviar").disabled = false;
+        msg("Sem internet agora… tente de novo em instantes.", true);
+      });
+  });
+  function msg(t, erro) {
+    var m = $("cabMsg");
+    m.textContent = t;
+    m.className = "msg " + (erro ? "err" : "ok");
+  }
+
+  // gancho para testes
+  window.__mural = {
+    setFoto: function (d) { fotoData = d; mostraPrev(); },
+    enviar: function () { $("btnEnviar").click(); },
+    carrega: carrega,
+    get aberto() { return aberto; }
+  };
+})();
+</script>
+</body>
+</html>

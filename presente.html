@@ -1,0 +1,416 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Uma surpresa! 🎁</title>
+<meta name="theme-color" content="#122d17">
+<meta property="og:title" content="Uma surpresa da festa do Alberto 🎁">
+<meta property="og:description" content="Tem um presente misterioso esperando… ele só abre às 15h do dia da festa!">
+<meta property="og:image" content="https://aniversario-do-alberto.github.io/assets/og.jpg">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+  :root{--green:#2f8a3a;--green-d:#1e5e27;--orange:#ff8a1f;--cream:#fff8ec;--ink:#3b2412;--gold:#ffd34d}
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  [hidden]{display:none!important}
+  html,body{height:100%}
+  body{margin:0;font-family:Fredoka,"Arial Rounded MT Bold",system-ui,sans-serif;color:var(--cream);overflow:hidden;
+    background:radial-gradient(120% 90% at 50% 115%, #2b6b33 0%, #17431f 45%, #0d2913 78%, #081c0d 100%)}
+  #fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:3}
+  .top{position:fixed;top:calc(10px + env(safe-area-inset-top,0px));left:12px;right:12px;display:flex;justify-content:space-between;z-index:6}
+  .pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,248,236,.92);border-radius:999px;padding:7px 14px;
+    font-weight:700;font-size:15px;color:var(--green-d);text-decoration:none;box-shadow:0 3px 0 rgba(0,0,0,.25)}
+  .palco{position:fixed;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:0;z-index:4;padding:16px}
+
+  h1{margin:0 0 4px;font-size:clamp(24px,6.6vw,34px);text-align:center;text-shadow:0 3px 0 rgba(0,0,0,.35)}
+  .sub{margin:0;font-size:clamp(15px,4.2vw,18px);color:#cfe9c0;text-align:center}
+  .cab{transition:opacity .5s, transform .5s}
+
+  /* ---------- contagem regressiva ---------- */
+  .cont{display:flex;gap:10px;margin:22px 0 6px;transition:opacity .6s, transform .6s}
+  .tcard{min-width:64px;padding:10px 6px 8px;border-radius:16px;text-align:center;
+    background:linear-gradient(180deg,rgba(255,248,236,.97),rgba(244,228,197,.97));color:var(--ink);
+    box-shadow:0 5px 0 rgba(0,0,0,.3), inset 0 1px 0 #fff}
+  .tcard b{display:block;font-size:clamp(26px,8vw,36px);line-height:1;color:var(--green-d);font-variant-numeric:tabular-nums}
+  .tcard small{display:block;margin-top:3px;font-size:12px;font-weight:700;color:#8a6a45;text-transform:uppercase;letter-spacing:.04em}
+  .hint{margin:10px 0 0;font-size:15px;color:#ffe9b8;text-align:center;min-height:22px;transition:opacity .4s}
+  .pronto-txt{display:none;margin:18px 0 0;text-align:center}
+  .pronto-txt b{display:block;font-size:clamp(22px,6.5vw,30px);color:var(--gold);text-shadow:0 2px 0 rgba(0,0,0,.4);animation:pisca 1.1s ease-in-out infinite}
+  .pronto-txt span{display:block;margin-top:4px;font-size:16px;color:#ffe9b8}
+  @keyframes pisca{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+
+  /* ---------- o presente ---------- */
+  .cena{position:relative;width:min(320px,80vw);height:340px;margin-top:8px}
+  .beam{position:absolute;left:50%;bottom:118px;width:150px;height:420px;transform:translateX(-50%) scaleY(0);transform-origin:bottom;
+    background:linear-gradient(180deg,rgba(255,235,160,0) 0%,rgba(255,235,160,.25) 35%,rgba(255,224,130,.75) 100%);
+    filter:blur(6px);clip-path:polygon(28% 0,72% 0,96% 100%,4% 100%);transition:transform .9s cubic-bezier(.2,.8,.3,1),opacity .8s;z-index:1}
+  .gift{position:absolute;left:50%;bottom:30px;width:220px;height:260px;margin-left:-110px;cursor:pointer;z-index:2;
+    animation:flutua 3.4s ease-in-out infinite;transform-origin:50% 100%}
+  .gift.quieto{animation:none}
+  @keyframes flutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
+  .gift.treme{animation:treme .55s ease-in-out}
+  @keyframes treme{0%,100%{transform:rotate(0)}18%{transform:rotate(-5deg)}36%{transform:rotate(4.5deg)}54%{transform:rotate(-3.5deg)}72%{transform:rotate(2.5deg)}88%{transform:rotate(-1.2deg)}}
+  .gift.carrega{animation:carrega .95s ease-in forwards}
+  @keyframes carrega{0%{transform:rotate(0) translateY(0)}15%{transform:rotate(-2deg)}30%{transform:rotate(2deg)}45%{transform:rotate(-3deg) translateY(-2px)}60%{transform:rotate(3deg) translateY(-3px)}72%{transform:rotate(-4deg) translateY(-4px)}84%{transform:rotate(4deg) translateY(-5px)}94%{transform:rotate(-2deg) translateY(-6px)}100%{transform:rotate(0) translateY(-4px) scale(1.02)}}
+  .sombra{position:absolute;left:50%;bottom:-16px;width:190px;height:30px;transform:translateX(-50%);
+    background:radial-gradient(50% 50% at 50% 50%, rgba(0,0,0,.42), transparent 70%)}
+  .halo{position:absolute;left:50%;top:52%;width:320px;height:320px;transform:translate(-50%,-50%);border-radius:50%;pointer-events:none;
+    background:radial-gradient(circle, rgba(255,211,77,.28), transparent 62%);opacity:.5;transition:opacity .6s}
+  .gift.pronto .halo{animation:halo 1.6s ease-in-out infinite}
+  @keyframes halo{0%,100%{opacity:.45;transform:translate(-50%,-50%) scale(1)}50%{opacity:.95;transform:translate(-50%,-50%) scale(1.12)}}
+
+  .caixa{position:absolute;left:10px;bottom:0;width:200px;height:150px;border-radius:14px;overflow:hidden;
+    background:linear-gradient(180deg,#ff9c3a 0%,#f07416 55%,#d95f0e 100%);
+    box-shadow:inset 0 -10px 18px rgba(130,50,0,.35), inset 0 4px 8px rgba(255,255,255,.3), 0 8px 18px rgba(0,0,0,.35)}
+  .caixa::before{content:"";position:absolute;inset:0;
+    background-image:radial-gradient(circle at 6px 6px, rgba(255,248,236,.5) 3.4px, transparent 4.4px);
+    background-size:34px 34px;background-position:7px 12px}
+  .fita-v{position:absolute;left:50%;top:0;bottom:0;width:38px;margin-left:-19px;
+    background:linear-gradient(90deg,#efe0bd,#fff8ec 45%,#e8d3a4);box-shadow:0 0 6px rgba(0,0,0,.18);
+    transition:transform .8s cubic-bezier(.5,-.3,.7,.4),opacity .7s}
+  .brilho-int{position:absolute;left:8px;right:8px;top:0;height:26px;border-radius:12px 12px 40% 40%;
+    background:radial-gradient(60% 120% at 50% 0%, #fff3b8, rgba(255,220,110,0));opacity:0;transition:opacity .5s;pointer-events:none}
+
+  .tampa{position:absolute;left:0;bottom:132px;width:220px;height:58px;z-index:2;transform-origin:50% 80%;
+    transition:transform .35s cubic-bezier(.3,1.6,.6,1)}
+  .tampa-face{position:absolute;inset:0;border-radius:14px;
+    background:linear-gradient(180deg,#ffb45e 0%,#f28021 60%,#e06a12 100%);
+    box-shadow:inset 0 -6px 10px rgba(130,50,0,.3), inset 0 3px 6px rgba(255,255,255,.35), 0 6px 10px rgba(0,0,0,.28)}
+  .tampa-face::before{content:"";position:absolute;inset:0;border-radius:14px;
+    background-image:radial-gradient(circle at 5px 5px, rgba(255,248,236,.5) 3px, transparent 4px);background-size:30px 30px;background-position:10px 10px}
+  .fita-t{position:absolute;left:50%;top:0;bottom:0;width:38px;margin-left:-19px;
+    background:linear-gradient(90deg,#efe0bd,#fff8ec 45%,#e8d3a4);box-shadow:0 0 6px rgba(0,0,0,.15);
+    transition:transform .8s cubic-bezier(.5,-.3,.7,.4),opacity .7s}
+  .tampa.espia{transform:translateY(-10px) rotate(-2deg)}
+  .tampa.voa{animation:tampaVoa 1.5s cubic-bezier(.25,.6,.5,1) forwards}
+  @keyframes tampaVoa{
+    0%{transform:translateY(0) rotate(0)}
+    12%{transform:translateY(6px) scaleY(.9) rotate(0)}
+    45%{transform:translateY(-300px) rotate(26deg)}
+    100%{transform:translateY(560px) translateX(130px) rotate(150deg);opacity:.9}}
+
+  .laco{position:absolute;left:50%;top:-30px;width:0;height:0}
+  .laco span{position:absolute;transition:transform .75s cubic-bezier(.4,-.4,.6,1.2),opacity .7s}
+  .l1,.l2{width:52px;height:36px;border:9px solid #f3e4bd;border-radius:60% 60% 60% 60%/70% 70% 45% 45%;top:-14px}
+  .l1{left:-56px;transform:rotate(-28deg)}
+  .l2{left:4px;transform:rotate(28deg)}
+  .pontaL,.pontaR{width:13px;height:30px;background:linear-gradient(180deg,#f3e4bd,#dcc492);top:8px;border-radius:4px}
+  .pontaL{left:-22px;transform:rotate(18deg)}
+  .pontaR{left:9px;transform:rotate(-18deg)}
+  .no{width:26px;height:22px;background:radial-gradient(circle at 35% 30%,#fff8ec,#e3cd9e);border-radius:40%;left:-13px;top:-8px;box-shadow:0 2px 4px rgba(0,0,0,.25)}
+  .laco.solta .l1{transform:rotate(-80deg) translate(-130px,-90px) scale(.7);opacity:0}
+  .laco.solta .l2{transform:rotate(80deg) translate(130px,-90px) scale(.7);opacity:0}
+  .laco.solta .pontaL{transform:rotate(60deg) translate(-80px,60px);opacity:0}
+  .laco.solta .pontaR{transform:rotate(-60deg) translate(80px,60px);opacity:0}
+  .laco.solta .no{transform:translateY(-150px) scale(.6);opacity:0}
+  .fita-v.cai{transform:translateX(-90px) rotate(-70deg) translateY(160px);opacity:0}
+  .fita-t.cai{transform:translateX(90px) rotate(70deg) translateY(120px);opacity:0}
+
+  /* fala do presente */
+  .fala{position:absolute;left:50%;top:-52px;transform:translateX(-50%) scale(.6);opacity:0;white-space:nowrap;
+    background:var(--cream);color:var(--ink);font-weight:700;font-size:15px;padding:8px 14px;border-radius:16px;
+    box-shadow:0 4px 0 rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.3,1.6,.6,1),opacity .25s;pointer-events:none;z-index:5}
+  .fala::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-top-color:var(--cream);border-bottom:0}
+  .fala.vis{transform:translateX(-50%) scale(1);opacity:1}
+
+  /* câmera que sai do presente */
+  .camera{position:absolute;left:50%;bottom:50px;width:150px;margin-left:-75px;z-index:1;opacity:0;pointer-events:none;
+    transform:translateY(60px) scale(.3) rotate(-6deg);transition:transform 1.15s cubic-bezier(.34,1.45,.55,1),opacity .5s}
+  .camera.sobe{opacity:1;transform:translateY(-148px) scale(1) rotate(0);z-index:3}
+  .camera.sobe .cam-svg{animation:balanca 3s ease-in-out .9s infinite}
+  @keyframes balanca{0%,100%{transform:rotate(-2.4deg)}50%{transform:rotate(2.4deg)}}
+  .flash-tela{position:fixed;inset:0;background:#fff;opacity:0;pointer-events:none;z-index:7;transition:opacity .18s}
+
+  /* painel final */
+  .fim{position:fixed;left:0;right:0;bottom:0;z-index:6;padding:18px 18px calc(22px + env(safe-area-inset-bottom,0px));text-align:center;
+    background:linear-gradient(180deg,rgba(8,28,13,0),rgba(8,28,13,.92) 30%);transform:translateY(110%);transition:transform .7s cubic-bezier(.2,.9,.3,1)}
+  .fim.vis{transform:translateY(0)}
+  .fim h2{margin:0 0 4px;font-size:clamp(22px,6.4vw,30px);color:var(--gold);text-shadow:0 2px 0 rgba(0,0,0,.4)}
+  .fim p{margin:0 0 14px;color:#dff0d2;font-size:16px}
+  .btn-ir{display:inline-block;border:0;border-radius:999px;padding:15px 30px;font:inherit;font-weight:700;font-size:19px;color:#fff;cursor:pointer;text-decoration:none;
+    background:linear-gradient(180deg,#ffb347,var(--orange));box-shadow:0 5px 0 #c25e05;animation:pisca 1.3s ease-in-out infinite}
+  .btn-ir:active{transform:translateY(3px);box-shadow:0 2px 0 #c25e05}
+  .atalho{display:block;margin-top:10px;color:#b8d8a8;font-size:14px;transition:opacity .4s}
+  .atalho a{color:#ffe9b8}
+  .palco.abriu .hint,.palco.abriu .atalho{opacity:0;pointer-events:none}
+</style>
+</head>
+<body>
+<canvas id="fx"></canvas>
+<div class="top">
+  <a class="pill" href="index.html">← Convite</a>
+  <span class="pill">🎁 Surpresa</span>
+</div>
+
+<div class="palco">
+  <div class="cab" id="cab">
+    <h1 id="titulo">Uma surpresa para a festa!</h1>
+    <p class="sub" id="subt">Este presente só abre na hora da festa 🤫</p>
+  </div>
+
+  <div class="cena" id="cena">
+    <div class="halo"></div>
+    <div class="beam" id="beam"></div>
+    <div class="camera" id="camera">
+      <svg class="cam-svg" viewBox="0 0 150 120" aria-hidden="true">
+        <defs>
+          <linearGradient id="corpoCam" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#fffdf5"/><stop offset=".55" stop-color="#f3e7cb"/><stop offset="1" stop-color="#ddc69a"/>
+          </linearGradient>
+          <radialGradient id="lenteG" cx="38%" cy="32%" r="80%">
+            <stop offset="0" stop-color="#8fd2ff"/><stop offset=".45" stop-color="#1c4a74"/><stop offset="1" stop-color="#0a1b2e"/>
+          </radialGradient>
+        </defs>
+        <rect x="6" y="26" width="138" height="74" rx="16" fill="url(#corpoCam)" stroke="#8a5a2b" stroke-width="3"/>
+        <path d="M6 58h138v12H6z" fill="#ff8a1f" opacity=".9"/>
+        <rect x="47" y="14" width="56" height="20" rx="8" fill="url(#corpoCam)" stroke="#8a5a2b" stroke-width="3"/>
+        <circle cx="75" cy="62" r="25" fill="#fff8ec" stroke="#8a5a2b" stroke-width="3"/>
+        <circle cx="75" cy="62" r="18" fill="url(#lenteG)"/>
+        <circle cx="68" cy="55" r="5" fill="#cfeaff" opacity=".85"/>
+        <rect x="113" y="34" width="18" height="13" rx="4" fill="#ffe9b8" stroke="#8a5a2b" stroke-width="2.5" id="flashCam"/>
+        <circle cx="26" cy="42" r="6" fill="#e05a4e" stroke="#8a5a2b" stroke-width="2.5"/>
+        <rect x="30" y="96" width="90" height="9" rx="4" fill="#3b2412"/>
+        <g id="fotinha">
+          <rect x="44" y="99" width="62" height="6" rx="2" fill="#fff"/>
+        </g>
+      </svg>
+    </div>
+    <div class="gift" id="gift">
+      <div class="sombra"></div>
+      <div class="caixa">
+        <div class="brilho-int" id="brilho"></div>
+        <div class="fita-v" id="fitaV"></div>
+      </div>
+      <div class="tampa" id="tampa">
+        <div class="tampa-face"></div>
+        <div class="fita-t" id="fitaT"></div>
+        <div class="laco" id="laco">
+          <span class="pontaL"></span><span class="pontaR"></span>
+          <span class="l1"></span><span class="l2"></span><span class="no"></span>
+        </div>
+      </div>
+      <div class="fala" id="fala"></div>
+    </div>
+  </div>
+
+  <div class="cont" id="cont" hidden></div>
+  <div class="pronto-txt" id="prontoTxt"><b>Chegou a hora! 🎉</b><span>Toque no presente para abrir</span></div>
+  <p class="hint" id="hint">A contagem já começou…</p>
+</div>
+
+<div class="flash-tela" id="flashTela"></div>
+
+<div class="fim" id="fim">
+  <h2>Nosso maior presente é você! 💚</h2>
+  <p>Ter você como convidado é o que faz esta festa ser especial. Por isso, desejamos que compartilhe os momentos desta celebração: tire sua foto polaroide e deixe sua lembrança no mural do Alberto! 📸</p>
+  <a class="btn-ir" id="btnIr" href="mural.html">Abrir o Fotossauro 📸</a>
+</div>
+
+<script src="config.js?v=1214"></script>
+<script>
+(function () {
+  "use strict";
+  var $ = function (id) { return document.getElementById(id); };
+  var C = window.CONVITE || {};
+  var HASH = (location.hash || "").replace(/^#/, "");
+  var ADMIN = HASH.length >= 20 ? HASH : "";
+  var alvo = new Date(C.inicio || "2026-12-19T15:00:00-03:00").getTime();
+  var desvio = 0; // relógio do servidor - relógio daqui
+  var aberto = false, abrindo = false, pronto = false;
+
+  // ---------- partículas ----------
+  var cv = $("fx"), cx = cv.getContext("2d"), P = [], EST = [];
+  function dim() { cv.width = innerWidth * devicePixelRatio; cv.height = innerHeight * devicePixelRatio; cx.setTransform(devicePixelRatio, 0, 0, devicePixelRatio, 0, 0); }
+  dim(); addEventListener("resize", dim);
+  for (var i = 0; i < 46; i++) EST.push({ x: Math.random(), y: Math.random() * .8, r: Math.random() * 1.6 + .6, f: Math.random() * 6.28, v: .5 + Math.random() });
+  var CORES = ["#ffd34d", "#ff8a1f", "#7cc142", "#fff8ec", "#ff6a5a", "#59c9ff", "#ffb6e0"];
+  function solta(x, y, n, forca, tipo) {
+    for (var i = 0; i < n; i++) {
+      var a = Math.random() * 6.28, v = (Math.random() * .6 + .4) * forca;
+      P.push({ x: x, y: y, vx: Math.cos(a) * v * (tipo === "jato" ? .55 : 1), vy: tipo === "jato" ? -Math.abs(Math.sin(a)) * v - forca * .7 : Math.sin(a) * v,
+        g: tipo === "faisca" ? .02 : .16, rot: Math.random() * 6.28, vr: (Math.random() - .5) * .3,
+        w: tipo === "faisca" ? 2.5 : 4 + Math.random() * 6, h: 0, vida: 1, dv: .006 + Math.random() * .01,
+        cor: CORES[(Math.random() * CORES.length) | 0], tipo: tipo });
+      P[P.length - 1].h = P[P.length - 1].w * (.4 + Math.random() * .8);
+    }
+  }
+  function frame(t) {
+    cx.clearRect(0, 0, innerWidth, innerHeight);
+    // estrelinhas do céu
+    for (var i = 0; i < EST.length; i++) {
+      var e = EST[i], o = .25 + .55 * Math.abs(Math.sin(t / 900 * e.v + e.f));
+      cx.globalAlpha = o; cx.fillStyle = "#fff6d8";
+      cx.beginPath(); cx.arc(e.x * innerWidth, e.y * innerHeight, e.r, 0, 6.28); cx.fill();
+    }
+    cx.globalAlpha = 1;
+    for (var j = P.length - 1; j >= 0; j--) {
+      var p = P[j];
+      p.x += p.vx; p.y += p.vy; p.vy += p.g; p.vx *= .99; p.rot += p.vr; p.vida -= p.dv;
+      if (p.vida <= 0 || p.y > innerHeight + 30) { P.splice(j, 1); continue; }
+      cx.save(); cx.translate(p.x, p.y); cx.rotate(p.rot); cx.globalAlpha = Math.max(0, Math.min(1, p.vida * 1.4));
+      cx.fillStyle = p.cor;
+      if (p.tipo === "faisca") { cx.beginPath(); cx.arc(0, 0, p.w, 0, 6.28); cx.fill(); }
+      else cx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+      cx.restore();
+    }
+    cx.globalAlpha = 1;
+    requestAnimationFrame(frame);
+  }
+  requestAnimationFrame(frame);
+  function centroCaixa() {
+    var r = $("gift").getBoundingClientRect();
+    return { x: r.left + r.width / 2, y: r.top + r.height * .45 };
+  }
+
+  // brilhinhos suaves de vez em quando ao redor do presente
+  setInterval(function () {
+    if (abrindo) return;
+    var c = centroCaixa();
+    solta(c.x + (Math.random() - .5) * 200, c.y + (Math.random() - .5) * 180, 1, .8, "faisca");
+  }, 700);
+
+  // ---------- relógio do servidor ----------
+  if (C.SCRIPT_URL) {
+    fetch(C.SCRIPT_URL + "?mural=1" + (ADMIN ? "&admin=" + encodeURIComponent(ADMIN) : "") + "&t=" + Date.now())
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        if (d && d.agora) { desvio = d.agora - Date.now(); if (d.abre) alvo = d.abre; }
+        if (d && d.aberto && ADMIN) libera();
+      }).catch(function () {});
+  }
+  function agora() { return Date.now() + desvio; }
+
+  // ---------- contagem ----------
+  var cont = $("cont"), hint = $("hint");
+  function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function tic() {
+    if (abrindo) return;
+    var falta = alvo - agora();
+    if (falta <= 0 || (ADMIN && pronto)) { libera(); return; }
+    var s = Math.floor(falta / 1000);
+    var d = Math.floor(s / 86400), h = Math.floor(s % 86400 / 3600), m = Math.floor(s % 3600 / 60), seg = s % 60;
+    cont.hidden = false;
+    cont.innerHTML =
+      (d > 0 ? '<div class="tcard"><b>' + d + '</b><small>' + (d === 1 ? "dia" : "dias") + '</small></div>' : "") +
+      '<div class="tcard"><b>' + pad(h) + '</b><small>horas</small></div>' +
+      '<div class="tcard"><b>' + pad(m) + '</b><small>min</small></div>' +
+      '<div class="tcard"><b>' + pad(seg) + '</b><small>seg</small></div>';
+    hint.textContent = d > 0 ? "O presente abre no dia da festa, às 15h 🎈" : "É HOJE! O presente abre às 15h 🎈";
+  }
+  tic(); var relogio = setInterval(tic, 500);
+  if (ADMIN) { pronto = true; }
+
+  function libera() {
+    if (aberto || abrindo) return;
+    aberto = true;
+    clearInterval(relogio);
+    cont.style.opacity = 0; cont.style.transform = "scale(.85)";
+    setTimeout(function () { cont.hidden = true; }, 600);
+    hint.style.opacity = 0;
+    $("prontoTxt").style.display = "block";
+    $("titulo").textContent = "O presente chegou! 🎉";
+    $("subt").textContent = "Ele está tremendo de vontade de abrir…";
+    gift.classList.add("pronto");
+    var c = centroCaixa();
+    solta(c.x, c.y, 26, 4, "faisca");
+  }
+
+  // ---------- interação com o presente ----------
+  var gift = $("gift"), tampa = $("tampa"), fala = $("fala");
+  var FRASES = ["Ainda é segredo! 🤫", "Sem espiar! 👀", "Tem coisa boa aqui dentro…", "Shhh! Só às 15h da festa!",
+    "Ouvi um barulhinho aí dentro… 🦖", "Falta pouco, prometo!", "Segura a ansiedade! 😄"];
+  var nf = 0, falaT = null;
+  function diz(txt) {
+    fala.textContent = txt; fala.classList.add("vis");
+    clearTimeout(falaT); falaT = setTimeout(function () { fala.classList.remove("vis"); }, 1900);
+  }
+  gift.addEventListener("click", function () {
+    if (abrindo) return;
+    if (aberto) { abrir(); return; }
+    gift.classList.remove("treme"); void gift.offsetWidth; gift.classList.add("treme");
+    tampa.classList.add("espia"); $("brilho").style.opacity = .9;
+    setTimeout(function () { tampa.classList.remove("espia"); $("brilho").style.opacity = 0; }, 450);
+    diz(FRASES[nf++ % FRASES.length]);
+    var c = centroCaixa();
+    solta(c.x, c.y - 60, 6, 1.6, "faisca");
+  });
+
+  // ---------- abertura ----------
+  function abrir() {
+    if (abrindo) return;
+    abrindo = true;
+    try { localStorage.setItem("presente-aberto", "1"); } catch (e) {}
+    fala.classList.remove("vis");
+    $("prontoTxt").style.display = "none";
+    document.querySelector(".palco").classList.add("abriu");
+    $("cab").style.opacity = 0; $("cab").style.transform = "translateY(-16px)";
+    gift.classList.add("quieto");
+    gift.classList.add("carrega");
+    var c = centroCaixa();
+
+    setTimeout(function () { // laço desata
+      $("laco").classList.add("solta");
+      solta(c.x, c.y - 120, 10, 2.2, "faisca");
+    }, 850);
+
+    setTimeout(function () { // fitas caem
+      $("fitaV").classList.add("cai"); $("fitaT").classList.add("cai");
+      $("brilho").style.opacity = 1;
+      $("beam").style.transform = "translateX(-50%) scaleY(.35)";
+    }, 1250);
+
+    setTimeout(function () { // tampa voa + explosão
+      tampa.classList.add("voa");
+      $("beam").style.transform = "translateX(-50%) scaleY(1)";
+      $("flashTela").style.opacity = .85;
+      setTimeout(function () { $("flashTela").style.opacity = 0; }, 160);
+      solta(c.x, c.y - 40, 70, 7, "jato");
+      solta(c.x, c.y - 40, 40, 4, "faisca");
+      setTimeout(function () { solta(c.x, c.y - 60, 50, 6, "jato"); }, 350);
+      setTimeout(function () { solta(c.x, c.y - 60, 40, 5, "jato"); }, 750);
+    }, 1800);
+
+    setTimeout(function () { // a câmera sobe
+      $("camera").classList.add("sobe");
+    }, 2150);
+
+    setTimeout(function () { // flash da câmera + fotinha
+      $("flashCam").setAttribute("fill", "#ffffff");
+      $("flashTela").style.opacity = .6;
+      setTimeout(function () { $("flashTela").style.opacity = 0; $("flashCam").setAttribute("fill", "#ffe9b8"); }, 150);
+      var f = document.querySelector("#fotinha rect");
+      f.setAttribute("height", "26"); f.setAttribute("y", "99");
+      var cc = centroCaixa();
+      solta(cc.x, cc.y - 170, 16, 2.5, "faisca");
+    }, 3100);
+
+    setTimeout(function () { // convite final (fica na tela até a pessoa tocar no botão)
+      $("fim").classList.add("vis");
+      $("beam").style.opacity = .55;
+    }, 3600);
+  }
+  var saiu = false;
+  function vai() {
+    saiu = true;
+    location.href = "mural.html" + (ADMIN ? "#" + ADMIN : "");
+  }
+  $("btnIr").addEventListener("click", function (ev) { ev.preventDefault(); vai(); });
+
+  // quem já abriu antes e voltou aqui: atalho direto
+  var jaAbriu = false;
+  try { jaAbriu = localStorage.getItem("presente-aberto") === "1"; } catch (e) {}
+  if (jaAbriu) {
+    var a = document.createElement("span");
+    a.className = "atalho";
+    a.innerHTML = 'Já abriu o presente? <a href="mural.html' + (ADMIN ? "#" + ADMIN : "") + '">Ir direto para o mural →</a>';
+    hint.parentNode.appendChild(a);
+  }
+
+  // gancho para testes
+  window.__pres = { abrir: abrir, libera: libera, get aberto() { return aberto; } };
+})();
+</script>
+</body>
+</html>
