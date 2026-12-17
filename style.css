@@ -338,5 +338,5 @@ input[readonly]{background:#f3ecdc;color:var(--muted)}
 .gift-emoji{flex:none;font-size:28px;line-height:1;transform-origin:50% 90%;animation:giftWob 3s ease-in-out infinite;filter:drop-shadow(0 2px 2px rgba(0,0,0,.3))}
 @keyframes giftGlow{0%,100%{box-shadow:0 0 0 0 rgba(255,120,145,0)}50%{box-shadow:0 0 18px 3px rgba(255,120,145,.45)}}
 @keyframes giftWob{0%,82%,100%{transform:rotate(0)}86%{transform:rotate(-9deg)}91%{transform:rotate(8deg)}96%{transform:rotate(-4deg)}}
-.adv-gift{box-shadow:inset 0 0 0 2px rgba(255,140,158,.55)}
+.adv-gift{grid-column:1/-1;box-shadow:inset 0 0 0 2px rgba(255,140,158,.55)}
 .adv-gift .adv-emoji{letter-spacing:-6px}

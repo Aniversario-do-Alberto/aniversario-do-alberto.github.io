@@ -52,6 +52,8 @@
   @keyframes flutua{0%,100%{transform:translateY(0)}50%{transform:translateY(-7px)}}
   .gift.treme{animation:treme .55s ease-in-out}
   @keyframes treme{0%,100%{transform:rotate(0)}18%{transform:rotate(-5deg)}36%{transform:rotate(4.5deg)}54%{transform:rotate(-3.5deg)}72%{transform:rotate(2.5deg)}88%{transform:rotate(-1.2deg)}}
+  .gift.treme2{animation:treme2 .6s ease-in-out}
+  @keyframes treme2{0%,100%{transform:rotate(0)}12%{transform:rotate(-9deg) translateX(-5px)}28%{transform:rotate(8deg) translateX(5px)}44%{transform:rotate(-7deg) translateY(-2px)}60%{transform:rotate(6deg) translateY(-4px)}76%{transform:rotate(-4deg)}90%{transform:rotate(2.5deg)}}
   .gift.carrega{animation:carrega .95s ease-in forwards}
   @keyframes carrega{0%{transform:rotate(0) translateY(0)}15%{transform:rotate(-2deg)}30%{transform:rotate(2deg)}45%{transform:rotate(-3deg) translateY(-2px)}60%{transform:rotate(3deg) translateY(-3px)}72%{transform:rotate(-4deg) translateY(-4px)}84%{transform:rotate(4deg) translateY(-5px)}94%{transform:rotate(-2deg) translateY(-6px)}100%{transform:rotate(0) translateY(-4px) scale(1.02)}}
   .sombra{position:absolute;left:50%;bottom:-16px;width:190px;height:30px;transform:translateX(-50%);
@@ -114,6 +116,16 @@
     box-shadow:0 4px 0 rgba(0,0,0,.25);transition:transform .25s cubic-bezier(.3,1.6,.6,1),opacity .25s;pointer-events:none;z-index:5}
   .fala::after{content:"";position:absolute;left:50%;bottom:-7px;margin-left:-7px;border:7px solid transparent;border-top-color:var(--cream);border-bottom:0}
   .fala.vis{transform:translateX(-50%) scale(1);opacity:1}
+  .fala.longa{white-space:normal;width:min(260px,76vw);text-align:center;top:auto;bottom:calc(100% + 36px)}
+  .fala.longa::after{bottom:-7px}
+
+  /* rachaduras da zueira */
+  .rachas{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+  .rachas path{stroke:#7a3505;stroke-width:3;fill:none;stroke-linecap:round;stroke-linejoin:round;opacity:0;transition:opacity .22s}
+  .rachas.r1 .ra1{opacity:1}
+  .rachas.r2 .ra1,.rachas.r2 .ra2{opacity:1}
+  .rachas.r3 path{opacity:1}
+  .rachas.some path{opacity:0;transition:opacity .8s}
 
   /* câmera que sai do presente */
   .camera{position:absolute;left:50%;bottom:50px;width:150px;margin-left:-75px;z-index:1;opacity:0;pointer-events:none;
@@ -218,6 +230,11 @@
       <div class="caixa">
         <div class="brilho-int" id="brilho"></div>
         <div class="fita-v" id="fitaV"></div>
+        <svg class="rachas" id="rachas" viewBox="0 0 200 150" aria-hidden="true">
+          <path class="ra1" d="M30 0l7 15-9 13 11 15-6 11"/>
+          <path class="ra2" d="M166 4l-10 16 8 13-12 14 5 13M150 18l10 8"/>
+          <path class="ra3" d="M98 150l6-18-12-14 10-16-7-13 9-10M58 150l-5-20 9-12-8-15"/>
+        </svg>
       </div>
       <div class="tampa" id="tampa">
         <div class="tampa-face"></div>
@@ -357,20 +374,61 @@
   var gift = $("gift"), tampa = $("tampa"), fala = $("fala");
   var FRASES = ["Ainda é segredo! 🤫", "Sem espiar! 👀", "Tem coisa boa aqui dentro…", "Shhh! Só às 15h da festa!",
     "Ouvi um barulhinho aí dentro… 🦖", "Falta pouco, prometo!", "Segura a ansiedade! 😄"];
-  var nf = 0, falaT = null;
-  function diz(txt) {
-    fala.textContent = txt; fala.classList.add("vis");
-    clearTimeout(falaT); falaT = setTimeout(function () { fala.classList.remove("vis"); }, 1900);
+  var nf = 0, falaT = null, zoando = false;
+  function diz(txt, ms, longa) {
+    fala.textContent = txt;
+    fala.classList.toggle("longa", !!longa);
+    fala.classList.add("vis");
+    clearTimeout(falaT); falaT = setTimeout(function () { fala.classList.remove("vis"); }, ms || 1900);
   }
+  function sacode(forte) {
+    gift.classList.remove("treme", "treme2"); void gift.offsetWidth;
+    gift.classList.add(forte ? "treme2" : "treme");
+  }
+  function espia() {
+    tampa.classList.add("espia"); $("brilho").style.opacity = .9;
+    setTimeout(function () { tampa.classList.remove("espia"); $("brilho").style.opacity = 0; }, 450);
+  }
+  var DEPOIS = ["Já falei: só na hora certa! 😏", "Nem adianta chacoalhar… 🙃",
+    "O dino aqui dentro tá rindo de você 🦖😆", "Que tal um lanchinho enquanto espera? 🍪",
+    "Persistente, hein? Gostei. Mas não. 😄", "A fita é reforçada, pode parar! 🎀"];
   gift.addEventListener("click", function () {
     if (abrindo) return;
     if (aberto) { abrir(); return; }
-    gift.classList.remove("treme"); void gift.offsetWidth; gift.classList.add("treme");
-    tampa.classList.add("espia"); $("brilho").style.opacity = .9;
-    setTimeout(function () { tampa.classList.remove("espia"); $("brilho").style.opacity = 0; }, 450);
-    diz(FRASES[nf++ % FRASES.length]);
+    if (zoando) return;
     var c = centroCaixa();
-    solta(c.x, c.y - 60, 6, 1.6, "faisca");
+    nf++;
+    if (nf <= 4) { // fase 1: avisos fofos
+      sacode(false); espia();
+      diz(FRASES[(nf - 1) % FRASES.length]);
+      solta(c.x, c.y - 60, 6, 1.6, "faisca");
+      return;
+    }
+    if (nf === 5) { sacode(true); diz("Ei, calma! Vai amassar o laço! 🎀", 2300); return; }
+    if (nf === 6) { sacode(true); $("rachas").classList.add("r1"); diz("Ouviu isso?? Acho que trincou… 😨", 2400); return; }
+    if (nf === 7) { sacode(true); $("rachas").classList.add("r2"); diz("PARA! Assim você QUEBRA a caixa!! 📦💥", 2600); return; }
+    if (nf === 8) { // o estouro… e a revelação
+      zoando = true;
+      sacode(true); $("rachas").classList.add("r3");
+      diz("CRACK!!! 💥", 1300);
+      solta(c.x, c.y, 18, 3, "faisca");
+      setTimeout(function () { sacode(true); }, 650);
+      setTimeout(function () { diz("…", 800); }, 1500);
+      setTimeout(function () { diz("Hahaha! ERA SÓ ZUEIRA! 😂", 2300); espia(); }, 2500);
+      setTimeout(function () {
+        var r = $("rachas"); r.classList.add("some");
+        solta(c.x, c.y - 40, 16, 2.6, "faisca");
+        setTimeout(function () { r.classList.remove("r1", "r2", "r3", "some"); }, 900);
+        diz("Essa caixa é à prova de curiosos! Nada quebra aqui — mas tem que esperar: só abre às 15h do dia da festa ⏰", 4200, true);
+      }, 5000);
+      setTimeout(function () { zoando = false; }, 9300);
+      return;
+    }
+    // fase 3: depois da revelação
+    sacode(false);
+    diz(DEPOIS[(nf - 9) % DEPOIS.length], 2200);
+    solta(c.x, c.y - 60, 5, 1.5, "faisca");
+    if (nf >= 16) nf = 4; // deixa a zueira acontecer de novo
   });
 
   // ---------- abertura ----------

@@ -265,6 +265,14 @@
     var wall = $("wall");
     $("qtd").textContent = fotos.length ? fotos.length + (fotos.length === 1 ? " lembrança" : " lembranças") : "";
     $("vazio").hidden = fotos.length > 0;
+    // tira da parede fotos que foram apagadas no servidor
+    var ids = {};
+    for (var k = 0; k < fotos.length; k++) ids[fotos[k].id] = true;
+    var naParede = wall.querySelectorAll(".pol[data-id]");
+    for (var j = 0; j < naParede.length; j++) {
+      var pid = naParede[j].getAttribute("data-id");
+      if (!ids[pid]) { naParede[j].remove(); delete vistos[pid]; delete fotosMap[pid]; }
+    }
     // insere da mais antiga para a mais nova, cada uma no topo → mais novas primeiro
     for (var i = 0; i < fotos.length; i++) {
       var f = fotos[i];
