@@ -61,6 +61,7 @@
     .pbox{position:relative;height:100vh;height:100dvh;width:min(100vw,calc(100dvh * 9 / 16));background:#000}
     .pbox video{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#000;opacity:0;transition:opacity 1.8s ease-in-out}
     .pbox video.on{opacity:1}
+    .pbox video.fast{transition-duration:.35s}
     .card-title{position:absolute;left:0;right:0;bottom:22%;z-index:3;text-align:center;pointer-events:none;padding:0 20px;opacity:0;transform:translateY(14px);transition:opacity .7s ease,transform .7s ease}
     .card-title.show{opacity:1;transform:none}
     .card-title small{display:inline-block;font-size:13px;font-weight:600;letter-spacing:1.5px;text-transform:uppercase;background:rgba(0,0,0,.45);border-radius:999px;padding:4px 12px;margin-bottom:8px}
@@ -236,19 +237,25 @@
       $("endcard").hidden = true;
       cur = i;
       var old = vids[act], nxt = vids[1 - act];
+      // se o filme anterior acabou sozinho, a troca é rápida e nítida
+      // (a pausa de 1s no último quadro já aconteceu); a fusão lenta
+      // fica só para quando se pula de filme no meio
+      var crisp = !!old.ended, fade = crisp ? 350 : FADE;
       load(nxt, i);
       seekTo(nxt, startT || 0);
       nxt.muted = muted;
       try { nxt.volume = 0; } catch(e){}
       var p = nxt.play();
       var swap = function(){
+        vids.forEach(function(v){ v.classList.toggle("fast", crisp); });
         nxt.classList.add("on"); old.classList.remove("on");
-        ramp(nxt, 0, 1, FADE);
-        if (!old.paused && !old.ended) ramp(old, old.volume, 0, FADE);
+        ramp(nxt, 0, 1, fade);
+        if (!old.paused && !old.ended) ramp(old, old.volume, 0, fade);
         setTimeout(function(){
           old.pause();
+          vids.forEach(function(v){ v.classList.remove("fast"); });
           if (list[i + 1]) load(old, i + 1); // pré-carrega o próximo no player livre
-        }, FADE + 50);
+        }, fade + 50);
         act = 1 - act;
       };
       if (p && p.then) p.then(swap).catch(function(){ swap(); $("tapplay").hidden = false; });
