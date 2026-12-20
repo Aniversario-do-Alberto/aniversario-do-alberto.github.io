@@ -204,7 +204,7 @@
     play(true);
   }
   if ($("btnOpen")) $("btnOpen").addEventListener("click", openInvite);
-  $("btnEgg").addEventListener("click", openInvite);
+  if ($("btnFilme")) $("btnFilme").addEventListener("click", function () { $("extras").hidden = true; openInvite(); });
 
   btnSkip.addEventListener("click", function () {
     video.pause();

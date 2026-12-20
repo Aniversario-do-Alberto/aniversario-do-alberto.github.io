@@ -18,7 +18,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="preload" href="assets/convite.mp4" as="video" type="video/mp4">
   <link rel="preload" href="assets/aventura.m4a" as="audio" type="audio/mp4">
-  <link rel="stylesheet" href="style.css?v=1220">
+  <link rel="stylesheet" href="style.css?v=1222">
 </head>
 <body>
   <div class="bg" aria-hidden="true"></div>
@@ -32,7 +32,7 @@
     <section id="intro" class="intro">
       <div class="intro-inner">
         <p class="intro-kicker">Você recebeu um convite especial</p>
-        <button id="btnEgg" class="egg-btn" aria-label="Abrir convite">
+        <button id="btnEgg" class="egg-btn" aria-label="Ovo de dinossauro">
           <svg class="egg" viewBox="0 0 100 120" aria-hidden="true">
             <defs>
               <path id="eggShape" d="M50 4C24 4 9 46 9 74c0 26 18 42 41 42s41-16 41-42C91 46 76 4 50 4z"/>
@@ -133,9 +133,13 @@
       <button class="modal-close" id="btnExtrasClose" aria-label="Fechar">✕</button>
       <div class="modal-head">
         <h2 id="extrasTitle">Extras 🦖</h2>
-        <p>Diversão para antes da festa</p>
+        <p>Diversão que ficou de lembrança</p>
       </div>
       <div class="specials extras-list">
+        <button class="adv" id="btnFilme" type="button">
+          <span class="adv-emoji" aria-hidden="true">🥚🎬</span>
+          <span class="adv-txt"><b>Filme do convite</b><small>reveja como tudo começou 💚</small></span>
+        </button>
         <a class="adv" href="aventuras.html">
           <span class="adv-thumbs" aria-hidden="true"><img src="assets/videos/oi-alberto.jpg" alt=""><img src="assets/videos/o-bolo.jpg" alt=""></span>
           <span class="adv-txt"><b>Aventuras</b><small>41 vídeos 🎬</small></span>
@@ -238,6 +242,6 @@
   <div id="confetti" class="confetti" aria-hidden="true"></div>
 
   <script src="config.js?v=1214"></script>
-  <script src="app.js?v=1221"></script>
+  <script src="app.js?v=1222"></script>
 </body>
 </html>
