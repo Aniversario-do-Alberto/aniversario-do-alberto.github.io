@@ -6,7 +6,7 @@
 <title>Mural da Festa 📸</title>
 <meta name="theme-color" content="#173f1d">
 <meta property="og:title" content="Mural de Fotos da Festa do Alberto 📸">
-<meta property="og:description" content="Tire uma foto com moldura polaroide e deixe sua lembrança no mural!">
+<meta property="og:description" content="Tire uma foto polaroide ou mande as fotos que você fez na festa — o mural do Alberto está aberto!">
 <meta property="og:image" content="https://aniversario-do-alberto.github.io/assets/og.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>📸</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -35,6 +35,8 @@
   .coloca{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#cfe9c0;text-align:center;padding:14px}
   .coloca p{margin:0;font-size:15px}
   .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .22s}
+  .multi-n{position:absolute;top:10px;right:10px;z-index:2;background:rgba(0,0,0,.62);color:#fff;font-weight:700;font-size:14px;
+    padding:6px 11px;border-radius:999px;box-shadow:0 2px 5px rgba(0,0,0,.3);pointer-events:none}
   .pol-pe{height:74px;display:flex;align-items:center;justify-content:center;text-align:center;
     font-family:Caveat,cursive;font-size:24px;color:#4a3520}
   .pol-pe small{font-family:Caveat,cursive;font-size:18px;color:#8a6a45}
@@ -118,14 +120,15 @@
         <video id="cam" playsinline muted autoplay hidden></video>
         <img id="prevImg" alt="Sua foto" hidden>
         <div class="coloca" id="coloca">
-          <p>Aponte, sorria e registre<br>seu momento na festa! 🥳</p>
+          <p>Tire uma foto agora, ou escolha<br>as que você registrou na festa! 🥳</p>
           <button class="btn" id="btnCam">📷 Ligar a câmera</button>
           <label class="btn ghost" style="font-size:14px;padding:9px 14px">
-            🖼️ Escolher da galeria
-            <input class="galeria-in" id="arquivo" type="file" accept="image/*">
+            🖼️ Escolher da galeria (pode várias!)
+            <input class="galeria-in" id="arquivo" type="file" accept="image/*" multiple>
           </label>
         </div>
         <div class="flash" id="flash"></div>
+        <div class="multi-n" id="multiN" hidden></div>
       </div>
       <div class="pol-pe" id="polPe">Alberto faz 4! 🦖 <small>&nbsp;· 19/12/2026</small></div>
     </div>
@@ -368,7 +371,7 @@
   $("btnVira").addEventListener("click", function () { frente = !frente; ligaCam(); });
 
   // tirar a foto: recorte quadrado central
-  var fotoData = "";
+  var fila = []; // fotos esperando para ir ao mural (galeria aceita várias)
   function quadrado(fonte, w, h, espelha) {
     var lado = Math.min(w, h), alvoL = Math.min(1000, lado);
     var c = document.createElement("canvas");
@@ -382,70 +385,107 @@
     if (!stream || !video.videoWidth) return;
     $("flash").style.opacity = .95;
     setTimeout(function () { $("flash").style.opacity = 0; }, 180);
-    fotoData = quadrado(video, video.videoWidth, video.videoHeight, frente);
+    fila = [quadrado(video, video.videoWidth, video.videoHeight, frente)];
     mostraPrev();
   });
   function mostraPrev() {
     desligaCam();
-    $("prevImg").src = fotoData;
+    $("prevImg").src = fila[0];
     $("prevImg").hidden = false;
     $("coloca").style.display = "none";
     $("ctrlCam").hidden = true;
     $("ctrlPrev").hidden = false;
+    var n = fila.length;
+    $("multiN").hidden = n < 2;
+    if (n > 1) $("multiN").textContent = "📸 " + n + " fotos";
+    $("btnEnviar").textContent = n > 1 ? "💌 Pôr as " + n + " no mural" : "💌 Pôr no mural";
     try { $("fNome").value = $("fNome").value || localStorage.getItem("mural-nome") || ""; } catch (e) {}
   }
-  $("btnOutra").addEventListener("click", function () { fotoData = ""; ligaCam(); });
+  $("btnOutra").addEventListener("click", function () { fila = []; $("multiN").hidden = true; ligaCam(); });
 
-  // galeria (fallback)
+  // galeria: aceita uma ou várias fotos de uma vez
   $("arquivo").addEventListener("change", function () {
-    var f = this.files && this.files[0];
+    var fs = Array.prototype.slice.call(this.files || []).slice(0, 20);
     this.value = "";
-    if (!f) return;
-    var done = function (bmp, w, h) { fotoData = quadrado(bmp, w, h, false); mostraPrev(); };
-    if (window.createImageBitmap) {
-      createImageBitmap(f, { imageOrientation: "from-image" })
-        .then(function (b) { done(b, b.width, b.height); })
-        .catch(function () { viaImg(f, done); });
-    } else viaImg(f, done);
+    if (!fs.length) return;
+    msg(fs.length > 1 ? "Preparando " + fs.length + " fotos… ✨" : "");
+    var prontas = new Array(fs.length), falta = fs.length;
+    function conta() {
+      if (--falta) return;
+      var ok = prontas.filter(Boolean);
+      if (!ok.length) { msg("Não consegui ler essas imagens.", true); return; }
+      msg(ok.length < fs.length ? "Algumas imagens não deram… vieram " + ok.length + ". 🙂" : "");
+      fila = ok;
+      mostraPrev();
+    }
+    fs.forEach(function (f, i) {
+      var done = function (bmp, w, h) { prontas[i] = quadrado(bmp, w, h, false); conta(); };
+      var falhou = function () { prontas[i] = null; conta(); };
+      if (window.createImageBitmap) {
+        createImageBitmap(f, { imageOrientation: "from-image" })
+          .then(function (b) { done(b, b.width, b.height); })
+          .catch(function () { viaImg(f, done, falhou); });
+      } else viaImg(f, done, falhou);
+    });
   });
-  function viaImg(f, done) {
+  function viaImg(f, done, falhou) {
     var url = URL.createObjectURL(f), im = new Image();
     im.onload = function () { done(im, im.naturalWidth, im.naturalHeight); URL.revokeObjectURL(url); };
-    im.onerror = function () { msg("Não consegui ler essa imagem.", true); URL.revokeObjectURL(url); };
+    im.onerror = function () { URL.revokeObjectURL(url); if (falhou) falhou(); else msg("Não consegui ler essa imagem.", true); };
     im.src = url;
   }
 
-  // ---------- enviar ----------
+  // ---------- enviar (uma a uma, na ordem) ----------
   var mandando = false;
   $("btnEnviar").addEventListener("click", function () {
-    if (mandando || !fotoData) return;
+    if (mandando || !fila.length) return;
     var nome = $("fNome").value.trim();
     if (nome.length < 2) { msg("Escreva quem está na foto 😊", true); $("fNome").focus(); return; }
     mandando = true;
     $("btnEnviar").disabled = true;
-    msg("Revelando a foto… 📸✨");
-    var corpo = { acao: "foto", nome: nome, legenda: $("fLeg").value.trim(), foto: fotoData };
-    if (ADMIN) corpo.admin = ADMIN;
-    fetch(C.SCRIPT_URL, { method: "POST", body: JSON.stringify(corpo) })
-      .then(function (r) { return r.json(); })
-      .then(function (d) {
-        mandando = false; $("btnEnviar").disabled = false;
-        if (!d || !d.ok) { msg((d && d.error) || "Não deu certo. Tente de novo!", true); return; }
+    var total = fila.length, legenda = $("fLeg").value.trim(), enviadas = 0;
+    function termina(tudoOk, erroTxt) {
+      mandando = false; $("btnEnviar").disabled = false;
+      if (enviadas) {
         try { localStorage.setItem("mural-nome", nome); } catch (e) {}
-        fotoData = "";
+        festa();
+        carrega(false);
+      }
+      if (tudoOk) {
+        fila = [];
         $("prevImg").hidden = true;
         $("coloca").style.display = "";
         $("ctrlPrev").hidden = true;
+        $("multiN").hidden = true;
         $("fLeg").value = "";
-        msg("Sua lembrança está no mural! 💚");
-        festa();
-        carrega(false);
+        msg(total > 1 ? "Suas " + total + " lembranças estão no mural! 💚" : "Sua lembrança está no mural! 💚");
         setTimeout(function () { document.querySelector(".muro-head").scrollIntoView({ behavior: "smooth" }); }, 800);
-      })
-      .catch(function () {
-        mandando = false; $("btnEnviar").disabled = false;
-        msg("Sem internet agora… tente de novo em instantes.", true);
-      });
+      } else {
+        mostraPrev(); // mostra a foto que faltou e atualiza o contador
+        msg(erroTxt, true);
+      }
+    }
+    (function manda() {
+      msg(total > 1 ? "Revelando a foto " + (enviadas + 1) + " de " + total + "… 📸✨" : "Revelando a foto… 📸✨");
+      var corpo = { acao: "foto", nome: nome, legenda: legenda, foto: fila[0] };
+      if (ADMIN) corpo.admin = ADMIN;
+      fetch(C.SCRIPT_URL, { method: "POST", body: JSON.stringify(corpo) })
+        .then(function (r) { return r.json(); })
+        .then(function (d) {
+          if (!d || !d.ok) {
+            termina(false, (d && d.error) || "Não deu certo. Toque de novo para tentar outra vez!");
+            return;
+          }
+          enviadas++;
+          fila.shift();
+          if (fila.length) manda(); else termina(true);
+        })
+        .catch(function () {
+          termina(false, "Sem internet agora… " +
+            (enviadas ? (enviadas > 1 ? enviadas + " fotos já foram" : "1 foto já foi") + " pro mural; " : "") +
+            "toque de novo para continuar.");
+        });
+    })();
   });
   function msg(t, erro) {
     var m = $("cabMsg");
@@ -455,7 +495,8 @@
 
   // gancho para testes
   window.__mural = {
-    setFoto: function (d) { fotoData = d; mostraPrev(); },
+    setFoto: function (d) { fila = [d]; mostraPrev(); },
+    setFotos: function (a) { fila = a.slice(); mostraPrev(); },
     enviar: function () { $("btnEnviar").click(); },
     carrega: carrega,
     get aberto() { return aberto; }
