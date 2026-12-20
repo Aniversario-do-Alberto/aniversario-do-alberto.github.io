@@ -94,6 +94,10 @@
   .lb-x{position:absolute;top:-14px;right:-10px;width:40px;height:40px;border-radius:50%;border:0;background:var(--orange);color:#fff;
     font-size:19px;font-weight:700;box-shadow:0 3px 0 #c25e05;cursor:pointer}
   .lb-del{position:absolute;top:-14px;left:-10px;width:40px;height:40px;border-radius:50%;border:0;background:#c0392b;color:#fff;font-size:17px;box-shadow:0 3px 0 #7f241a;cursor:pointer}
+  .lb-edt{position:absolute;top:-14px;left:36px;width:40px;height:40px;border-radius:50%;border:0;background:var(--green);color:#fff;font-size:17px;box-shadow:0 3px 0 #17511f;cursor:pointer}
+  .lb-edit input{width:100%;border:2.5px solid #e3d2ae;border-radius:12px;background:#fff;padding:9px 12px;font:inherit;font-size:15px;color:var(--ink);margin-top:8px}
+  .lb-edit input:focus{outline:none;border-color:var(--green)}
+  .lb-edit .controles{margin:10px 0 6px}
 
   /* ---------- portão (ainda não abriu) ---------- */
   .portao{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:20px;
@@ -165,9 +169,18 @@
   <div class="lb-pol">
     <button class="lb-x" id="lbX" aria-label="Fechar">✕</button>
     <button class="lb-del" id="lbDel" hidden aria-label="Apagar foto">🗑</button>
+    <button class="lb-edt" id="lbEdt" hidden aria-label="Editar nome e legenda">✏️</button>
     <img id="lbImg" alt="Foto do mural">
     <div class="ass" id="lbAss"></div>
     <div class="leg" id="lbLeg"></div>
+    <div class="lb-edit" id="lbEdit" hidden>
+      <input id="eNome" maxlength="40" placeholder="Quem está na foto?">
+      <input id="eLeg" maxlength="90" placeholder="Recadinho (opcional)">
+      <div class="controles">
+        <button class="btn ghost" id="eCancela" style="font-size:14px;padding:9px 16px">Cancelar</button>
+        <button class="btn lar" id="eSalva" style="font-size:15px;padding:10px 18px">💾 Salvar</button>
+      </div>
+    </div>
   </div>
 </div>
 
@@ -307,6 +320,11 @@
   }
   function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
 
+  // minhas fotos: a chave secreta de cada envio fica só neste aparelho
+  var minhas = {};
+  try { minhas = JSON.parse(localStorage.getItem("mural-minhas") || "{}") || {}; } catch (e) { minhas = {}; }
+  function salvaMinhas() { try { localStorage.setItem("mural-minhas", JSON.stringify(minhas)); } catch (e) {} }
+
   // lightbox (fecha no Voltar do celular)
   var lbAtual = "";
   function abreLb(id) {
@@ -316,27 +334,77 @@
     $("lbImg").onerror = function () { this.onerror = null; this.src = lh3(id, 1200); };
     $("lbAss").textContent = f.nome;
     $("lbLeg").textContent = f.legenda || "";
-    $("lbDel").hidden = !ADMIN;
+    var dona = !!(ADMIN || minhas[id]);
+    $("lbDel").hidden = !dona;
+    $("lbEdt").hidden = !dona;
+    modoEdita(false);
     $("lb").hidden = false;
     history.pushState({ lb: 1 }, "");
   }
-  function fechaLb() { $("lb").hidden = true; $("lbImg").src = ""; }
+  function fechaLb() { $("lb").hidden = true; $("lbImg").src = ""; modoEdita(false); }
   addEventListener("popstate", function () { fechaLb(); });
   $("lbX").addEventListener("click", function () { if (history.state && history.state.lb) history.back(); else fechaLb(); });
   $("lb").addEventListener("click", function (ev) { if (ev.target === this) $("lbX").click(); });
   $("lbDel").addEventListener("click", function () {
-    if (!ADMIN || !lbAtual) return;
-    if (!confirm("Apagar esta foto do mural?")) return;
     var id = lbAtual;
-    fetch(C.SCRIPT_URL + "?mural=1&admin=" + encodeURIComponent(ADMIN) + "&apagar=" + encodeURIComponent(id) + "&t=" + Date.now())
+    if (!id || !(ADMIN || minhas[id])) return;
+    if (!confirm("Apagar esta foto do mural?")) return;
+    var quem = ADMIN ? "&admin=" + encodeURIComponent(ADMIN) : "&chave=" + encodeURIComponent(minhas[id]);
+    fetch(C.SCRIPT_URL + "?mural=1&apagar=" + encodeURIComponent(id) + quem + "&t=" + Date.now())
       .then(function (r) { return r.json(); })
       .then(function (d) {
         var el = document.querySelector('.pol[data-id="' + id + '"]');
         if (el) el.remove();
         delete vistos[id];
+        delete minhas[id]; salvaMinhas();
         $("lbX").click();
         if (d && d.fotos) pinta(d.fotos);
       });
+  });
+
+  // editar nome/legenda da própria foto
+  function modoEdita(liga) {
+    $("lbEdit").hidden = !liga;
+    $("lbAss").hidden = liga;
+    $("lbLeg").hidden = liga;
+  }
+  $("lbEdt").addEventListener("click", function () {
+    var f = fotosMap[lbAtual]; if (!f) return;
+    $("eNome").value = f.nome;
+    $("eLeg").value = f.legenda || "";
+    modoEdita(true);
+  });
+  $("eCancela").addEventListener("click", function () { modoEdita(false); });
+  $("eSalva").addEventListener("click", function () {
+    var id = lbAtual, f = fotosMap[id]; if (!f) return;
+    var nome = $("eNome").value.trim(), legenda = $("eLeg").value.trim();
+    if (nome.length < 2) { $("eNome").focus(); return; }
+    $("eSalva").disabled = true;
+    var corpo = { acao: "editarFoto", id: id, nome: nome, legenda: legenda };
+    if (ADMIN) corpo.admin = ADMIN; else corpo.chave = minhas[id] || "";
+    fetch(C.SCRIPT_URL, { method: "POST", body: JSON.stringify(corpo) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        $("eSalva").disabled = false;
+        if (!d || !d.ok) { alert((d && d.error) || "Não deu certo. Tente de novo!"); return; }
+        f.nome = nome; f.legenda = legenda;
+        $("lbAss").textContent = nome;
+        $("lbLeg").textContent = legenda;
+        var el = document.querySelector('.pol[data-id="' + id + '"]');
+        if (el) {
+          el.querySelector(".ass").textContent = nome;
+          var lg = el.querySelector(".leg");
+          if (legenda) {
+            if (!lg) {
+              lg = document.createElement("div"); lg.className = "leg";
+              el.querySelector(".ass").insertAdjacentElement("afterend", lg);
+            }
+            lg.textContent = legenda;
+          } else if (lg) lg.remove();
+        }
+        modoEdita(false);
+      })
+      .catch(function () { $("eSalva").disabled = false; alert("Sem internet agora… tente de novo."); });
   });
 
   // ---------- câmera ----------
@@ -476,6 +544,7 @@
             termina(false, (d && d.error) || "Não deu certo. Toque de novo para tentar outra vez!");
             return;
           }
+          if (d.id && d.chave) { minhas[d.id] = d.chave; salvaMinhas(); }
           enviadas++;
           fila.shift();
           if (fila.length) manda(); else termina(true);
