@@ -30,8 +30,17 @@
   .pol-cam{width:min(320px,86%);margin:0 auto;background:#fff;border-radius:6px;padding:12px 12px 0;
     box-shadow:0 10px 24px rgba(0,0,0,.28), 0 2px 5px rgba(0,0,0,.15);transform:rotate(-1.2deg)}
   .janela{position:relative;width:100%;aspect-ratio:1;background:#1d2b20;border-radius:3px;overflow:hidden}
-  .janela video,.janela img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+  .janela video,.janela img,.janela canvas{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
   .janela video.espelho{transform:scaleX(-1)}
+  #prevCv{touch-action:none;cursor:grab}
+  .navf{position:absolute;top:50%;transform:translateY(-50%);width:42px;height:42px;border-radius:50%;border:0;z-index:2;
+    background:rgba(0,0,0,.55);color:#fff;font-size:22px;line-height:1;cursor:pointer}
+  #antF{left:8px}
+  #proxF{right:8px}
+  .rec-dica{text-align:center;font-size:13.5px;color:#8a6a45;margin:10px 0 0;font-weight:600}
+  .recorte{display:flex;align-items:center;gap:10px;margin:6px auto 0;width:min(320px,92%)}
+  .recorte span{font-size:18px}
+  .recorte input{flex:1;accent-color:var(--green)}
   .coloca{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;color:#cfe9c0;text-align:center;padding:14px}
   .coloca p{margin:0;font-size:15px}
   .flash{position:absolute;inset:0;background:#fff;opacity:0;pointer-events:none;transition:opacity .22s}
@@ -98,6 +107,17 @@
   .lb-edit input{width:100%;border:2.5px solid #e3d2ae;border-radius:12px;background:#fff;padding:9px 12px;font:inherit;font-size:15px;color:var(--ink);margin-top:8px}
   .lb-edit input:focus{outline:none;border-color:var(--green)}
   .lb-edit .controles{margin:10px 0 6px}
+  .lb-pol{max-height:92vh;overflow:auto}
+  .lb-coms{max-height:24vh;overflow:auto;margin:6px 2px 0;text-align:left}
+  .com{font-size:14.5px;line-height:1.35;margin:5px 0;color:#4a3520}
+  .com b{font-family:Caveat,cursive;font-size:19px;color:#37507e;margin-right:2px}
+  .com-x{border:0;background:#eadfc8;color:#8a4b3a;border-radius:50%;width:20px;height:20px;line-height:1;font-size:13px;cursor:pointer;margin-left:4px;vertical-align:middle}
+  .lb-cform{margin-top:8px;border-top:2px dashed #e9ddc2;padding-top:8px}
+  .lb-cform input{width:100%;border:2px solid #e3d2ae;border-radius:10px;background:#fff;padding:8px 10px;font:inherit;font-size:14px;color:var(--ink)}
+  .lb-cform input:focus{outline:none;border-color:var(--green)}
+  .lb-crow{display:flex;gap:6px;margin-top:6px}
+  .lb-crow input{flex:1}
+  .lb-crow .btn{padding:8px 14px;font-size:15px}
 
   /* ---------- portão (ainda não abriu) ---------- */
   .portao{position:fixed;inset:0;z-index:40;display:flex;align-items:center;justify-content:center;padding:20px;
@@ -123,6 +143,9 @@
       <div class="janela" id="janela">
         <video id="cam" playsinline muted autoplay hidden></video>
         <img id="prevImg" alt="Sua foto" hidden>
+        <canvas id="prevCv" hidden></canvas>
+        <button class="navf" id="antF" hidden aria-label="Foto anterior">‹</button>
+        <button class="navf" id="proxF" hidden aria-label="Próxima foto">›</button>
         <div class="coloca" id="coloca">
           <p>Tire uma foto agora, ou escolha<br>as que você registrou na festa! 🥳</p>
           <button class="btn" id="btnCam">📷 Ligar a câmera</button>
@@ -143,6 +166,8 @@
     </div>
 
     <div id="ctrlPrev" hidden>
+      <p class="rec-dica">Arraste a foto para enquadrar 🖐️</p>
+      <div class="recorte"><span>🔍</span><input type="range" id="zoomR" min="1" max="3" step="0.01" value="1" aria-label="Aproximar"></div>
       <label class="campo"><span>Quem está na foto?</span>
         <input id="fNome" maxlength="40" placeholder="Ex.: Tia Ana e o Pedro">
       </label>
@@ -179,6 +204,14 @@
       <div class="controles">
         <button class="btn ghost" id="eCancela" style="font-size:14px;padding:9px 16px">Cancelar</button>
         <button class="btn lar" id="eSalva" style="font-size:15px;padding:10px 18px">💾 Salvar</button>
+      </div>
+    </div>
+    <div class="lb-coms" id="lbComs"></div>
+    <div class="lb-cform" id="lbCform">
+      <input id="cNome" maxlength="40" placeholder="Seu nome">
+      <div class="lb-crow">
+        <input id="cTexto" maxlength="140" placeholder="Deixe um recadinho… 💬">
+        <button class="btn" id="cEnvia" aria-label="Enviar recadinho">💬</button>
       </div>
     </div>
   </div>
@@ -260,6 +293,7 @@
         }
         if (!aberto) abre();
         pinta(d.fotos || []);
+        if (d.coms) montaComs(d.coms);
       })
       .catch(function () {
         // sem internet para o script: decide pelo relógio daqui
@@ -308,7 +342,7 @@
       el.innerHTML = '<img loading="lazy" alt="Foto de ' + esc(f.nome) + '">' +
         '<div class="ass">' + esc(f.nome) + '</div>' +
         (f.legenda ? '<div class="leg">' + esc(f.legenda) + '</div>' : "") +
-        (quando ? '<div class="qdo">🕒 ' + quando + '</div>' : "");
+        '<div class="qdo">' + (quando ? '🕒 ' + quando : "") + '<span class="ncom"></span></div>';
       var img = el.querySelector("img");
       img.src = thumb(f.id, 500);
       img.onerror = (function (id) { return function () { this.onerror = null; this.src = lh3(id, 500); }; })(f.id);
@@ -338,6 +372,8 @@
     $("lbDel").hidden = !dona;
     $("lbEdt").hidden = !dona;
     modoEdita(false);
+    pintaComs(id);
+    try { $("cNome").value = $("cNome").value || localStorage.getItem("mural-nome") || ""; } catch (e) {}
     $("lb").hidden = false;
     history.pushState({ lb: 1 }, "");
   }
@@ -407,6 +443,80 @@
       .catch(function () { $("eSalva").disabled = false; alert("Sem internet agora… tente de novo."); });
   });
 
+  // ---------- recadinhos (comentários) nas fotos ----------
+  var comsMap = {}, meusComs = {};
+  try { meusComs = JSON.parse(localStorage.getItem("mural-meus-coms") || "{}") || {}; } catch (e) { meusComs = {}; }
+  function salvaMeusComs() { try { localStorage.setItem("mural-meus-coms", JSON.stringify(meusComs)); } catch (e) {} }
+  function montaComs(coms) {
+    comsMap = {};
+    for (var i = 0; i < coms.length; i++) {
+      var c = coms[i];
+      (comsMap[c.foto] = comsMap[c.foto] || []).push(c);
+    }
+    atualizaBadges();
+    if (!$("lb").hidden && lbAtual) pintaComs(lbAtual);
+  }
+  function atualizaBadges() {
+    var pols = document.querySelectorAll(".pol[data-id]");
+    for (var j = 0; j < pols.length; j++) {
+      var id = pols[j].getAttribute("data-id"), n = (comsMap[id] || []).length;
+      var el = pols[j].querySelector(".ncom");
+      if (el) el.textContent = n ? " 💬 " + n : "";
+    }
+  }
+  function pintaComs(id) {
+    var lista = comsMap[id] || [], html = "";
+    for (var i = 0; i < lista.length; i++) {
+      var c = lista[i], meu = ADMIN || meusComs[c.id];
+      html += '<div class="com"><b>' + esc(c.nome) + ':</b> ' + esc(c.texto) +
+        (meu ? ' <button class="com-x" data-cid="' + esc(c.id) + '" aria-label="Apagar recadinho">×</button>' : "") + '</div>';
+    }
+    $("lbComs").innerHTML = html;
+  }
+  $("cEnvia").addEventListener("click", function () {
+    var id = lbAtual; if (!id) return;
+    var nome = $("cNome").value.trim(), texto = $("cTexto").value.trim();
+    if (nome.length < 2) { $("cNome").focus(); return; }
+    if (!texto) { $("cTexto").focus(); return; }
+    $("cEnvia").disabled = true;
+    var corpo = { acao: "comentar", foto: id, nome: nome, texto: texto };
+    if (ADMIN) corpo.admin = ADMIN;
+    fetch(C.SCRIPT_URL, { method: "POST", body: JSON.stringify(corpo) })
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        $("cEnvia").disabled = false;
+        if (!d || !d.ok) { alert((d && d.error) || "Não deu certo… tente de novo!"); return; }
+        if (d.chave) { meusComs[d.id] = d.chave; salvaMeusComs(); }
+        (comsMap[id] = comsMap[id] || []).push({ id: d.id, foto: id, nome: nome, texto: texto, t: new Date().toISOString() });
+        $("cTexto").value = "";
+        try { localStorage.setItem("mural-nome", nome); } catch (e) {}
+        pintaComs(id);
+        atualizaBadges();
+        $("lbComs").scrollTop = $("lbComs").scrollHeight;
+      })
+      .catch(function () { $("cEnvia").disabled = false; alert("Sem internet agora… tente de novo."); });
+  });
+  $("cTexto").addEventListener("keydown", function (ev) { if (ev.key === "Enter") { ev.preventDefault(); $("cEnvia").click(); } });
+  $("lbComs").addEventListener("click", function (ev) {
+    var b = ev.target.closest ? ev.target.closest(".com-x") : null;
+    if (!b) return;
+    var cid = b.getAttribute("data-cid");
+    if (!cid || !(ADMIN || meusComs[cid])) return;
+    if (!confirm("Apagar este recadinho?")) return;
+    var quem = ADMIN ? "&admin=" + encodeURIComponent(ADMIN) : "&chave=" + encodeURIComponent(meusComs[cid]);
+    fetch(C.SCRIPT_URL + "?mural=1&apagarcom=" + encodeURIComponent(cid) + quem + "&t=" + Date.now())
+      .then(function (r) { return r.json(); })
+      .then(function (d) {
+        delete meusComs[cid]; salvaMeusComs();
+        if (d && d.coms) montaComs(d.coms);
+        else {
+          var lista = comsMap[lbAtual] || [];
+          for (var i = lista.length - 1; i >= 0; i--) if (lista[i].id === cid) lista.splice(i, 1);
+          pintaComs(lbAtual); atualizaBadges();
+        }
+      });
+  });
+
   // ---------- câmera ----------
   var stream = null, frente = true, video = $("cam");
   function ligaCam() {
@@ -418,6 +528,8 @@
       video.classList.toggle("espelho", frente);
       video.hidden = false;
       $("prevImg").hidden = true;
+      $("prevCv").hidden = true;
+      $("antF").hidden = true; $("proxF").hidden = true; $("multiN").hidden = true;
       $("coloca").style.display = "none";
       $("ctrlCam").hidden = false;
       $("ctrlPrev").hidden = true;
@@ -438,38 +550,115 @@
   });
   $("btnVira").addEventListener("click", function () { frente = !frente; ligaCam(); });
 
-  // tirar a foto: recorte quadrado central
-  var fila = []; // fotos esperando para ir ao mural (galeria aceita várias)
-  function quadrado(fonte, w, h, espelha) {
-    var lado = Math.min(w, h), alvoL = Math.min(1000, lado);
+  // fotos esperando para ir ao mural: cada uma guarda a imagem inteira (reduzida)
+  // e o enquadramento escolhido (cx, cy, zoom). O recorte sai só na hora do envio.
+  var fila = [], cur = 0, curImg = null;
+  function encolhe(fonte, w, h, espelha) {
+    var MAXL = 1400, esc = Math.min(1, MAXL / Math.max(w, h));
     var c = document.createElement("canvas");
-    c.width = c.height = alvoL;
+    c.width = Math.max(1, Math.round(w * esc)); c.height = Math.max(1, Math.round(h * esc));
     var g = c.getContext("2d");
-    if (espelha) { g.translate(alvoL, 0); g.scale(-1, 1); }
-    g.drawImage(fonte, (w - lado) / 2, (h - lado) / 2, lado, lado, 0, 0, alvoL, alvoL);
-    return c.toDataURL("image/jpeg", 0.84);
+    if (espelha) { g.translate(c.width, 0); g.scale(-1, 1); }
+    g.drawImage(fonte, 0, 0, w, h, 0, 0, c.width, c.height);
+    return { full: c.toDataURL("image/jpeg", 0.88), fw: c.width, fh: c.height };
   }
+  function novoItem(fonte, w, h, espelha) {
+    var e = encolhe(fonte, w, h, espelha);
+    return { full: e.full, fw: e.fw, fh: e.fh, cx: e.fw / 2, cy: e.fh / 2, zoom: 1 };
+  }
+  function recorteDe(it) { // região quadrada atual (na imagem reduzida)
+    var side = Math.min(it.fw, it.fh) / it.zoom;
+    var sx = Math.max(0, Math.min(it.fw - side, it.cx - side / 2));
+    var sy = Math.max(0, Math.min(it.fh - side, it.cy - side / 2));
+    it.cx = sx + side / 2; it.cy = sy + side / 2;
+    return { sx: sx, sy: sy, side: side };
+  }
+  function exporta(it, cb) { // gera o jpeg quadrado final de um item
+    var im = new Image();
+    im.onload = function () {
+      var r = recorteDe(it), alvoL = Math.max(60, Math.min(1000, Math.round(r.side)));
+      var c = document.createElement("canvas");
+      c.width = c.height = alvoL;
+      c.getContext("2d").drawImage(im, r.sx, r.sy, r.side, r.side, 0, 0, alvoL, alvoL);
+      cb(c.toDataURL("image/jpeg", 0.84));
+    };
+    im.src = it.full;
+  }
+
+  // ---- janela de enquadrar: arrastar posiciona, barra aproxima ----
+  var prevCv = $("prevCv"), pg = prevCv.getContext("2d");
+  prevCv.width = prevCv.height = 720;
+  function desenhaPrev() {
+    var it = fila[cur]; if (!it || !curImg) return;
+    var r = recorteDe(it);
+    pg.clearRect(0, 0, 720, 720);
+    pg.drawImage(curImg, r.sx, r.sy, r.side, r.side, 0, 0, 720, 720);
+  }
+  function carregaCur() {
+    var it = fila[cur]; if (!it) return;
+    curImg = null;
+    var im = new Image();
+    im.onload = function () { curImg = im; desenhaPrev(); };
+    im.src = it.full;
+    $("zoomR").value = it.zoom;
+  }
+  var arr = null;
+  prevCv.addEventListener("pointerdown", function (ev) {
+    if (!curImg) return;
+    arr = { x: ev.clientX, y: ev.clientY };
+    try { prevCv.setPointerCapture(ev.pointerId); } catch (e) {}
+    ev.preventDefault();
+  });
+  prevCv.addEventListener("pointermove", function (ev) {
+    if (!arr || !curImg) return;
+    var it = fila[cur], side = Math.min(it.fw, it.fh) / it.zoom;
+    var caixa = prevCv.getBoundingClientRect(), f = side / caixa.width;
+    it.cx -= (ev.clientX - arr.x) * f;
+    it.cy -= (ev.clientY - arr.y) * f;
+    arr = { x: ev.clientX, y: ev.clientY };
+    desenhaPrev();
+  });
+  addEventListener("pointerup", function () { arr = null; });
+  $("zoomR").addEventListener("input", function () {
+    var it = fila[cur]; if (!it) return;
+    it.zoom = Math.max(1, Math.min(3, parseFloat(this.value) || 1));
+    desenhaPrev();
+  });
+  function atualizaNav() {
+    var n = fila.length;
+    $("antF").hidden = n < 2; $("proxF").hidden = n < 2;
+    $("multiN").hidden = n < 2;
+    if (n > 1) $("multiN").textContent = "📸 " + (cur + 1) + " de " + n;
+  }
+  $("antF").addEventListener("click", function () { if (fila.length < 2) return; cur = (cur - 1 + fila.length) % fila.length; atualizaNav(); carregaCur(); });
+  $("proxF").addEventListener("click", function () { if (fila.length < 2) return; cur = (cur + 1) % fila.length; atualizaNav(); carregaCur(); });
+
   $("btnFoto").addEventListener("click", function () {
     if (!stream || !video.videoWidth) return;
     $("flash").style.opacity = .95;
     setTimeout(function () { $("flash").style.opacity = 0; }, 180);
-    fila = [quadrado(video, video.videoWidth, video.videoHeight, frente)];
+    fila = [novoItem(video, video.videoWidth, video.videoHeight, frente)];
     mostraPrev();
   });
   function mostraPrev() {
     desligaCam();
-    $("prevImg").src = fila[0];
-    $("prevImg").hidden = false;
+    cur = 0;
+    $("prevImg").hidden = true;
+    prevCv.hidden = false;
     $("coloca").style.display = "none";
     $("ctrlCam").hidden = true;
     $("ctrlPrev").hidden = false;
+    atualizaNav();
+    carregaCur();
     var n = fila.length;
-    $("multiN").hidden = n < 2;
-    if (n > 1) $("multiN").textContent = "📸 " + n + " fotos";
     $("btnEnviar").textContent = n > 1 ? "💌 Pôr as " + n + " no mural" : "💌 Pôr no mural";
     try { $("fNome").value = $("fNome").value || localStorage.getItem("mural-nome") || ""; } catch (e) {}
   }
-  $("btnOutra").addEventListener("click", function () { fila = []; $("multiN").hidden = true; ligaCam(); });
+  function escondePrev() {
+    prevCv.hidden = true; curImg = null;
+    $("antF").hidden = true; $("proxF").hidden = true; $("multiN").hidden = true;
+  }
+  $("btnOutra").addEventListener("click", function () { fila = []; escondePrev(); ligaCam(); });
 
   // galeria: aceita uma ou várias fotos de uma vez
   $("arquivo").addEventListener("change", function () {
@@ -487,7 +676,7 @@
       mostraPrev();
     }
     fs.forEach(function (f, i) {
-      var done = function (bmp, w, h) { prontas[i] = quadrado(bmp, w, h, false); conta(); };
+      var done = function (bmp, w, h) { prontas[i] = novoItem(bmp, w, h, false); conta(); };
       var falhou = function () { prontas[i] = null; conta(); };
       if (window.createImageBitmap) {
         createImageBitmap(f, { imageOrientation: "from-image" })
@@ -521,10 +710,9 @@
       }
       if (tudoOk) {
         fila = [];
-        $("prevImg").hidden = true;
+        escondePrev();
         $("coloca").style.display = "";
         $("ctrlPrev").hidden = true;
-        $("multiN").hidden = true;
         $("fLeg").value = "";
         msg(total > 1 ? "Suas " + total + " lembranças estão no mural! 💚" : "Sua lembrança está no mural! 💚");
         setTimeout(function () { document.querySelector(".muro-head").scrollIntoView({ behavior: "smooth" }); }, 800);
@@ -535,7 +723,8 @@
     }
     (function manda() {
       msg(total > 1 ? "Revelando a foto " + (enviadas + 1) + " de " + total + "… 📸✨" : "Revelando a foto… 📸✨");
-      var corpo = { acao: "foto", nome: nome, legenda: legenda, foto: fila[0] };
+      exporta(fila[0], function (data) {
+      var corpo = { acao: "foto", nome: nome, legenda: legenda, foto: data };
       if (ADMIN) corpo.admin = ADMIN;
       fetch(C.SCRIPT_URL, { method: "POST", body: JSON.stringify(corpo) })
         .then(function (r) { return r.json(); })
@@ -554,6 +743,7 @@
             (enviadas ? (enviadas > 1 ? enviadas + " fotos já foram" : "1 foto já foi") + " pro mural; " : "") +
             "toque de novo para continuar.");
         });
+      });
     })();
   });
   function msg(t, erro) {
