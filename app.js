@@ -203,7 +203,7 @@
     setSoundIcon();
     play(true);
   }
-  $("btnOpen").addEventListener("click", openInvite);
+  if ($("btnOpen")) $("btnOpen").addEventListener("click", openInvite);
   $("btnEgg").addEventListener("click", openInvite);
 
   btnSkip.addEventListener("click", function () {
