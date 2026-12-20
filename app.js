@@ -110,7 +110,7 @@
     var now = Date.now();
     var ini = new Date(C.inicio).getTime(), fim = new Date(C.fim).getTime();
     var html, htmlIntro;
-    if (now >= fim) html = htmlIntro = '<span class="today">Obrigado por celebrar com a gente! 💚</span>';
+    if (now >= fim) html = htmlIntro = '<span class="today">Obrigado por fazer parte desta história 💚</span>';
     else if (now >= ini) html = htmlIntro = '<span class="today">A festa está acontecendo agora! 🎉</span>';
     else {
       var s = Math.floor((ini - now) / 1000);
@@ -127,7 +127,7 @@
     // Chamada que muda conforme a data
     var dias = Math.floor((new Date(new Date(ini).toDateString()) - new Date(new Date().toDateString())) / 86400000);
     var t1 = "O grande dia se aproxima!", t2 = "Confirme sua presença 🦖";
-    if (now >= fim) { t1 = "Que festa incrível!"; t2 = "Obrigado por celebrar com o Alberto 💚"; }
+    if (now >= fim) { t1 = "Que festa incrível!"; t2 = "Você aceitou nosso convite e fez o dia do Alberto inesquecível 💚"; }
     else if (dias <= 0) { t1 = "É hoje! 🎉"; t2 = "Te esperamos às 15h"; }
     else if (dias === 1) { t1 = "É amanhã!"; t2 = "Confirme sua presença 🦖"; }
     if ($("introCta").getAttribute("data-t") !== t1) {
@@ -142,7 +142,7 @@
     var g1 = $("giftMini"), g2 = $("giftMini2");
     if (g1 || g2) {
       var gt;
-      if (now >= ini) gt = "está ABERTO! Toque aqui 🎉";
+      if (now >= ini) gt = "toque e deixe sua foto no mural 📸";
       else {
         var gs = Math.floor((ini - now) / 1000);
         var gd = Math.floor(gs / 86400), gh = Math.floor(gs % 86400 / 3600), gmin = Math.floor(gs % 3600 / 60);
@@ -238,10 +238,15 @@
 
   function refreshRsvpButton() {
     var s = loadSaved(), b = $("btnRsvp");
-    $("rsvpLabel").textContent = s ? "Presença registrada · ver" : "Confirmar presença";
-    b.classList.toggle("is-done", !!s);
-    $("rsvpIntroLabel").textContent = s ? "Presença registrada · ver" : "Confirmar presença";
-    $("btnRsvpIntro").classList.toggle("is-done", !!s);
+    if (b) {
+      $("rsvpLabel").textContent = s ? "Presença registrada · ver" : "Confirmar presença";
+      b.classList.toggle("is-done", !!s);
+    }
+    var bi = $("btnRsvpIntro");
+    if (bi) {
+      $("rsvpIntroLabel").textContent = s ? "Presença registrada · ver" : "Confirmar presença";
+      bi.classList.toggle("is-done", !!s);
+    }
   }
   refreshRsvpButton();
 
@@ -371,8 +376,8 @@
     if (s) showDone(s, false); else openNewForm();
   }
   function closeModal() { modal.hidden = true; refreshRsvpButton(); }
-  $("btnRsvp").addEventListener("click", openModal);
-  $("btnRsvpIntro").addEventListener("click", openModal);
+  if ($("btnRsvp")) $("btnRsvp").addEventListener("click", openModal);
+  if ($("btnRsvpIntro")) $("btnRsvpIntro").addEventListener("click", openModal);
   $("btnClose").addEventListener("click", closeModal);
   $("btnDoneOk").addEventListener("click", closeModal);
   modal.addEventListener("click", function (e) { if (e.target === modal) closeModal(); });

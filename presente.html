@@ -6,7 +6,7 @@
 <title>Uma surpresa! 🎁</title>
 <meta name="theme-color" content="#122d17">
 <meta property="og:title" content="Uma surpresa da festa do Alberto 🎁">
-<meta property="og:description" content="Tem um presente misterioso esperando… ele só abre às 15h do dia da festa!">
+<meta property="og:description" content="O presente teimoso finalmente abriu! Veja a surpresa e deixe sua foto no mural do Alberto 📸">
 <meta property="og:image" content="https://aniversario-do-alberto.github.io/assets/og.jpg">
 <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎁</text></svg>">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -158,8 +158,8 @@
 
 <div class="palco">
   <div class="cab" id="cab">
-    <h1 id="titulo">Uma surpresa para a festa!</h1>
-    <p class="sub" id="subt">Este presente só abre na hora da festa 🤫</p>
+    <h1 id="titulo">Mil desculpas! 🙏</h1>
+    <p class="sub" id="subt">O presente emperrou bem na hora da festa… mas agora abriu de vez!</p>
   </div>
 
   <div class="cena" id="cena">
@@ -249,7 +249,7 @@
   </div>
 
   <div class="cont" id="cont" hidden></div>
-  <div class="pronto-txt" id="prontoTxt"><b>Chegou a hora! 🎉</b><span>Toque no presente para abrir</span></div>
+  <div class="pronto-txt" id="prontoTxt"><b>Agora vai! 🎉</b><span>Toque no presente para abrir</span></div>
   <p class="hint" id="hint">A contagem já começou…</p>
 </div>
 
@@ -257,7 +257,7 @@
 
 <div class="fim" id="fim">
   <h2>Nosso maior presente é você! 💚</h2>
-  <p>Ter você como convidado é o que faz esta festa ser especial. Por isso, desejamos que compartilhe os momentos desta celebração: tire sua foto polaroide e deixe sua lembrança no mural do Alberto! 📸</p>
+  <p>Mil desculpas: bem na hora da festa, o presente emperrou e a surpresa ficou presa na caixa 😔 Mas o mais bonito ninguém segurou — você aceitou nosso convite, veio e encheu o dia do Alberto de alegria. Agora ele abriu de vez: tire sua foto polaroide e deixe sua lembrança no mural! 📸</p>
   <a class="btn-ir" id="btnIr" href="mural.html">Abrir o Fotossauro 📸</a>
 </div>
 
@@ -269,7 +269,7 @@
   var C = window.CONVITE || {};
   var HASH = (location.hash || "").replace(/^#/, "");
   var ADMIN = HASH.length >= 20 ? HASH : "";
-  var alvo = new Date(C.inicio || "2026-12-19T15:00:00-03:00").getTime();
+  var alvo = 0; // a festa já passou: o presente fica aberto para sempre
   var desvio = 0; // relógio do servidor - relógio daqui
   var aberto = false, abrindo = false, pronto = false;
 
@@ -329,7 +329,7 @@
     fetch(C.SCRIPT_URL + "?mural=1" + (ADMIN ? "&admin=" + encodeURIComponent(ADMIN) : "") + "&t=" + Date.now())
       .then(function (r) { return r.json(); })
       .then(function (d) {
-        if (d && d.agora) { desvio = d.agora - Date.now(); if (d.abre) alvo = d.abre; }
+        if (d && d.agora) { desvio = d.agora - Date.now(); }
         if (d && d.aberto && ADMIN) libera();
       }).catch(function () {});
   }
@@ -352,7 +352,9 @@
       '<div class="tcard"><b>' + pad(seg) + '</b><small>seg</small></div>';
     hint.textContent = d > 0 ? "O presente abre no dia da festa, às 15h 🎈" : "É HOJE! O presente abre às 15h 🎈";
   }
-  tic(); var relogio = setInterval(tic, 500);
+  // a 1ª chamada de tic() fica no fim do script: libera() usa "gift",
+  // que ainda não existe aqui (foi isso que travou o presente na festa)
+  var relogio = setInterval(tic, 500);
   if (ADMIN) { pronto = true; }
 
   function libera() {
@@ -363,8 +365,8 @@
     setTimeout(function () { cont.hidden = true; }, 600);
     hint.style.opacity = 0;
     $("prontoTxt").style.display = "block";
-    $("titulo").textContent = "O presente chegou! 🎉";
-    $("subt").textContent = "Ele está tremendo de vontade de abrir…";
+    $("titulo").textContent = "Mil desculpas! 🙏";
+    $("subt").textContent = "O presente emperrou bem na hora da festa… mas agora abriu de vez. Toque nele!";
     gift.classList.add("pronto");
     var c = centroCaixa();
     solta(c.x, c.y, 26, 4, "faisca");
@@ -503,6 +505,8 @@
     a.innerHTML = 'Já abriu o presente? <a href="mural.html' + (ADMIN ? "#" + ADMIN : "") + '">Ir direto para o mural →</a>';
     hint.parentNode.appendChild(a);
   }
+
+  tic(); // agora sim: tudo declarado, o presente já nasce liberado
 
   // gancho para testes
   window.__pres = { abrir: abrir, libera: libera, get aberto() { return aberto; } };
