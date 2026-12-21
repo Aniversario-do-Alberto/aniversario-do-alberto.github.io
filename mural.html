@@ -168,7 +168,7 @@
     <div id="ctrlPrev" hidden>
       <p class="rec-dica">Arraste a foto para enquadrar 🖐️</p>
       <div class="recorte"><span>🔍</span><input type="range" id="zoomR" min="1" max="3" step="0.01" value="1" aria-label="Aproximar"></div>
-      <label class="campo"><span>Quem está na foto?</span>
+      <label class="campo"><span>Quem está na foto? <em>(opcional)</em></span>
         <input id="fNome" maxlength="40" placeholder="Ex.: Tia Ana e o Pedro">
       </label>
       <label class="campo"><span>Recadinho <em>(opcional)</em></span>
@@ -339,8 +339,8 @@
         var dt = new Date(f.t);
         quando = ("0" + dt.getHours()).slice(-2) + ":" + ("0" + dt.getMinutes()).slice(-2);
       } catch (e) {}
-      el.innerHTML = '<img loading="lazy" alt="Foto de ' + esc(f.nome) + '">' +
-        '<div class="ass">' + esc(f.nome) + '</div>' +
+      el.innerHTML = '<img loading="lazy" alt="Foto' + (f.nome ? " de " + esc(f.nome) : " da festa") + '">' +
+        (f.nome ? '<div class="ass">' + esc(f.nome) + '</div>' : "") +
         (f.legenda ? '<div class="leg">' + esc(f.legenda) + '</div>' : "") +
         '<div class="qdo">' + (quando ? '🕒 ' + quando : "") + '<span class="ncom"></span></div>';
       var img = el.querySelector("img");
@@ -414,7 +414,6 @@
   $("eSalva").addEventListener("click", function () {
     var id = lbAtual, f = fotosMap[id]; if (!f) return;
     var nome = $("eNome").value.trim(), legenda = $("eLeg").value.trim();
-    if (nome.length < 2) { $("eNome").focus(); return; }
     $("eSalva").disabled = true;
     var corpo = { acao: "editarFoto", id: id, nome: nome, legenda: legenda };
     if (ADMIN) corpo.admin = ADMIN; else corpo.chave = minhas[id] || "";
@@ -428,12 +427,19 @@
         $("lbLeg").textContent = legenda;
         var el = document.querySelector('.pol[data-id="' + id + '"]');
         if (el) {
-          el.querySelector(".ass").textContent = nome;
+          var as = el.querySelector(".ass");
+          if (nome) {
+            if (!as) {
+              as = document.createElement("div"); as.className = "ass";
+              el.querySelector("img").insertAdjacentElement("afterend", as);
+            }
+            as.textContent = nome;
+          } else if (as) { as.remove(); as = null; }
           var lg = el.querySelector(".leg");
           if (legenda) {
             if (!lg) {
               lg = document.createElement("div"); lg.className = "leg";
-              el.querySelector(".ass").insertAdjacentElement("afterend", lg);
+              (as || el.querySelector("img")).insertAdjacentElement("afterend", lg);
             }
             lg.textContent = legenda;
           } else if (lg) lg.remove();
@@ -660,30 +666,40 @@
   }
   $("btnOutra").addEventListener("click", function () { fila = []; escondePrev(); ligaCam(); });
 
-  // galeria: aceita uma ou várias fotos de uma vez
+  // galeria: aceita uma ou várias fotos de uma vez.
+  // Processa UMA DE CADA VEZ (celular não aguenta decodificar todas juntas)
+  // e libera a memória de cada uma antes de passar à próxima.
   $("arquivo").addEventListener("change", function () {
     var fs = Array.prototype.slice.call(this.files || []).slice(0, 20);
     this.value = "";
     if (!fs.length) return;
-    msg(fs.length > 1 ? "Preparando " + fs.length + " fotos… ✨" : "");
-    var prontas = new Array(fs.length), falta = fs.length;
-    function conta() {
-      if (--falta) return;
-      var ok = prontas.filter(Boolean);
-      if (!ok.length) { msg("Não consegui ler essas imagens.", true); return; }
-      msg(ok.length < fs.length ? "Algumas imagens não deram… vieram " + ok.length + ". 🙂" : "");
-      fila = ok;
-      mostraPrev();
-    }
-    fs.forEach(function (f, i) {
-      var done = function (bmp, w, h) { prontas[i] = novoItem(bmp, w, h, false); conta(); };
-      var falhou = function () { prontas[i] = null; conta(); };
+    var prontas = [], i = 0;
+    (function umaPorVez() {
+      if (i >= fs.length) {
+        if (!prontas.length) { msg("Não consegui ler essas imagens… tente escolher de novo.", true); return; }
+        msg(prontas.length < fs.length ? "Algumas não deram… vieram " + prontas.length + ". 🙂" : "");
+        fila = prontas;
+        mostraPrev();
+        return;
+      }
+      var f = fs[i]; i++;
+      msg(fs.length > 1 ? "Preparando a foto " + i + " de " + fs.length + "… ✨" : "Preparando a foto… ✨");
+      var fez = false;
+      var done = function (bmp, w, h) {
+        if (fez) return; fez = true;
+        try { prontas.push(novoItem(bmp, w, h, false)); } catch (e) {}
+        if (bmp && bmp.close) { try { bmp.close(); } catch (e) {} }
+        setTimeout(umaPorVez, 30);
+      };
+      var falhou = function () { if (fez) return; fez = true; setTimeout(umaPorVez, 30); };
       if (window.createImageBitmap) {
-        createImageBitmap(f, { imageOrientation: "from-image" })
-          .then(function (b) { done(b, b.width, b.height); })
-          .catch(function () { viaImg(f, done, falhou); });
+        try {
+          createImageBitmap(f, { imageOrientation: "from-image" })
+            .then(function (b) { done(b, b.width, b.height); })
+            .catch(function () { viaImg(f, done, falhou); });
+        } catch (e) { viaImg(f, done, falhou); }
       } else viaImg(f, done, falhou);
-    });
+    })();
   });
   function viaImg(f, done, falhou) {
     var url = URL.createObjectURL(f), im = new Image();
@@ -696,15 +712,14 @@
   var mandando = false;
   $("btnEnviar").addEventListener("click", function () {
     if (mandando || !fila.length) return;
-    var nome = $("fNome").value.trim();
-    if (nome.length < 2) { msg("Escreva quem está na foto 😊", true); $("fNome").focus(); return; }
+    var nome = $("fNome").value.trim(); // opcional: a foto pode ir sem assinatura
     mandando = true;
     $("btnEnviar").disabled = true;
     var total = fila.length, legenda = $("fLeg").value.trim(), enviadas = 0;
     function termina(tudoOk, erroTxt) {
       mandando = false; $("btnEnviar").disabled = false;
       if (enviadas) {
-        try { localStorage.setItem("mural-nome", nome); } catch (e) {}
+        if (nome) { try { localStorage.setItem("mural-nome", nome); } catch (e) {} }
         festa();
         carrega(false);
       }
